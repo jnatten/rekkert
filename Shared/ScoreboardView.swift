@@ -65,7 +65,7 @@ struct ScoreboardView<Badge: View>: View {
                         RoundCountdownText(clock: countdown)
                     } else if let start = snapshot.clockStart {
                         Text(verbatim: "·").foregroundStyle(.secondary)
-                        clock(from: start)
+                        ElapsedClockText(start: start)
                     }
                 }
                 .font(.caption)
@@ -87,7 +87,7 @@ struct ScoreboardView<Badge: View>: View {
                 if let countdown = snapshot.countdown {
                     RoundCountdownText(clock: countdown).fixedSize()
                 } else if let start = snapshot.clockStart {
-                    clock(from: start).fixedSize()
+                    ElapsedClockText(start: start).fixedSize()
                 }
                 // The far end is where the watch draws the dots for the page below this one,
                 // at exactly this height. A line pushed across by a badge has to stop short
@@ -96,19 +96,6 @@ struct ScoreboardView<Badge: View>: View {
             }
             .scaledFont(size: 11)
         }
-    }
-
-    /// How long the round on the board has been going. Counted by the system rather than by
-    /// a ticking `State`, which is what keeps it moving on a wrist that has dimmed — the same
-    /// reason the workout clock is drawn this way. It cannot be told to stop, and does not
-    /// need to be: a board that is over carries no start.
-    ///
-    /// Clamped to now, because the start is the stamp the device that drew the round wrote,
-    /// and a device whose clock runs behind that one would otherwise be handed a future.
-    private func clock(from start: Date) -> some View {
-        Text(timerInterval: min(start, Date()) ... .distantFuture, countsDown: false)
-            .monospacedDigit()
-            .foregroundStyle(.secondary)
     }
 
     private func gameLine(_ games: BySide<Int>) -> some View {

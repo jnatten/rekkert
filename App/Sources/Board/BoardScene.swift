@@ -46,13 +46,19 @@ struct BoardRoot: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        BoardView(board: TVBoard.make(
-            from: model.store.state,
-            lastResult: model.store.lastResult,
-            display: model.store.display
-        ))
+        LookSwitch {
+            BoardView(board: board)
+        } refreshed: {
+            BoardView(board: board)
+        }
         .environment(\.teamPalette, TeamPalette(isSwapped: model.store.display.areColorsSwapped))
+        .environment(\.refreshedPalette, RefreshedPalette(isSwapped: model.store.display.areColorsSwapped))
+        .environment(\.look, model.look)
         .preferredColorScheme(.dark)
+    }
+
+    private var board: TVBoard {
+        TVBoard.make(from: model.store.state, lastResult: model.store.lastResult, display: model.store.display)
     }
 }
 

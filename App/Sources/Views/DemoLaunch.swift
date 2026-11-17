@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import RekkertCore
 
 /// Lets a launch argument put the UI into a state that normally needs tapping, so screens
 /// can be captured from `simctl`, which has no way to touch the screen.
@@ -9,6 +10,20 @@ import Foundation
 enum DemoLaunch {
     /// Opens the new-session sheet: -rekkert-demo-new americano
     static var newSession: String? { value(for: "-rekkert-demo-new") }
+
+    /// `-rekkert-demo-look classic|refreshed` draws that look for this launch without choosing it.
+    static var look: Look? { value(for: "-rekkert-demo-look").flatMap(Look.init(rawValue:)) }
+
+    /// `-rekkert-demo-flip-look` chooses the other look four seconds in, as the switch in
+    /// Settings would; `-rekkert-demo-settings-over-board` opens Settings over a match.
+    static var flipLook: Bool { ProcessInfo.processInfo.arguments.contains("-rekkert-demo-flip-look") }
+    static var settingsOverBoard: Bool {
+        ProcessInfo.processInfo.arguments.contains("-rekkert-demo-settings-over-board")
+    }
+
+    static var serviceBoxes: Bool {
+        ProcessInfo.processInfo.arguments.contains("-rekkert-demo-service-boxes")
+    }
 
     /// Turns the phone on its side. simctl cannot rotate and Xcode ships no Simulator app
     /// to do it from, so landscape has to be asked for at launch like everything else here.

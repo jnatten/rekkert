@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import RekkertCore
 import RekkertSync
 
 /// `-rekkert-demo-watch-page menu|standings|controls|workout|presets|code|follow-phone` opens
@@ -34,6 +35,16 @@ enum WatchDemoLaunch {
     /// `-rekkert-demo-watch-link reconnecting|down` puts the scoreboard's notice up, which
     /// otherwise takes somebody else's match and a phone walking away with it.
     static var link: String? { value(after: "-rekkert-demo-watch-link") }
+
+    static var look: Look? { value(after: "-rekkert-demo-look").flatMap(Look.init(rawValue:)) }
+
+    /// `-rekkert-demo-watch-layout stacked` and `-rekkert-demo-watch-serve boxes`.
+    static var watchLayout: String? { value(after: "-rekkert-demo-watch-layout") }
+    static var watchServe: String? { value(after: "-rekkert-demo-watch-serve") }
+
+    static var tapAnywhere: Bool {
+        ProcessInfo.processInfo.arguments.contains("-rekkert-demo-tap-anywhere")
+    }
 
     static var healthExplainer: Bool {
         ProcessInfo.processInfo.arguments.contains("-rekkert-demo-health-explainer")

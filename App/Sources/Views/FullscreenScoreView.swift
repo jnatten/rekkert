@@ -185,7 +185,7 @@ struct FullscreenScoreView: View {
     /// court is at the near end of the screen and the other's is at the far end. Which is
     /// which follows where the half is drawn, so flipping the scoreboard flips this too.
     private func servesFromTheTop(_ court: ServeCourt, side: TeamSide) -> Bool {
-        layout.order.first == side ? court == .ad : court == .deuce
+        ServiceBoxes.lit(court: court, placement: layout.order.first == side ? .left : .right) == .first
     }
 
     /// Lit, its partner sunk behind it, or neither when this team is not serving.
@@ -237,7 +237,7 @@ struct FullscreenScoreView: View {
             Spacer()
 
             if let friendly, let round = friendly.currentRound, round.isFinished {
-                upNext(friendly, after: round)
+                FriendlyUpNextPanel(session: friendly, after: round, panel: panel, onStart: revealControls)
                     .padding(.horizontal, 14)
                     .padding(.bottom, 14)
             }
@@ -282,53 +282,6 @@ struct FullscreenScoreView: View {
         }
         .animation(.easeInOut(duration: 0.35), value: showingControls)
         .onAppear { revealControls() }
-    }
-
-    /// Between rounds the phone stays propped up, so the partnership waiting to play and the
-    /// button that starts them are here as well as on the screen behind the cover. Nothing
-    /// here ends a round: a stray tap on a propped-up phone must never do that.
-    private func upNext(_ session: FriendlySession, after round: FriendlyRound) -> some View {
-        VStack(spacing: 12) {
-            if let next = session.nextDraw() {
-                VStack(spacing: 3) {
-                    Text("Up next")
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.7))
-                    HStack(spacing: 6) {
-                        Text(session.names(.a, in: next)).foregroundStyle(palette.color(.a))
-                        Text("vs").foregroundStyle(.white.opacity(0.7))
-                        Text(session.names(.b, in: next)).foregroundStyle(palette.color(.b))
-                    }
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    if !next.sitOuts.isEmpty {
-                        Text("Sitting out: \(session.sitOutNames(in: next).joined(separator: ", "))")
-                            .font(.system(size: 13, design: .rounded))
-                            .foregroundStyle(.white.opacity(0.7))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 9)
-                .background(panel, in: .rect(cornerRadius: 18, style: .continuous))
-            }
-
-            if model.store.canRunRounds {
-                Button {
-                    model.store.nextRound()
-                    revealControls()
-                } label: {
-                    Label("Start round \(round.index + 2)", systemImage: "play.fill")
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 12)
-                        .background(.white, in: .capsule)
-                }
-            }
-        }
     }
 
     private func controlButton(

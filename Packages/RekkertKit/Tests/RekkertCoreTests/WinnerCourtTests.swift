@@ -112,6 +112,20 @@ struct WinnerCourtTests {
         #expect(session(value)?.roundNumber == 1)
     }
 
+    @Test func theWhistleIsOnlyOfferedOnceTheRoundHasBeenPlayed() {
+        var value = log()
+        #expect(session(value)?.roundWasPlayed == false)
+
+        score(&value, [.a])
+        #expect(session(value)?.roundWasPlayed == true, "one point is enough")
+
+        score(&value, [.a, .a, .a])
+        #expect(session(value)?.roundWasPlayed == true, "a game won with no point in play still counts")
+
+        value.blowWhistle(from: device)
+        #expect(session(value)?.roundWasPlayed == false, "the next round starts untouched")
+    }
+
     @Test func roundsAndTotalsAddUpAcrossTheSession() {
         var value = log()
         score(&value, [.a, .a, .a, .a])

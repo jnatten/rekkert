@@ -63,27 +63,12 @@ struct WinnerCourtView: View {
                 #endif
             }
             .announcesScore(snapshot)
-            .confirmationDialog(endPrompt, isPresented: $showingEnd, titleVisibility: .visible) {
-                if hasResults {
-                    Button("Save to history", role: .destructive) { model.finishSession() }
-                    Button("Discard", role: .destructive) { model.discard() }
-                } else {
-                    Button("Discard", role: .destructive) { model.discard() }
-                }
-                Button("Keep playing", role: .cancel) {}
-            }
+            .endMatchDialog(isPresented: $showingEnd)
         }
     }
 
     private var snapshot: ScoreboardSnapshot? {
         model.store.state.flatMap { ScoreboardSnapshot.make(from: $0) }
-    }
-
-    /// Nothing played yet, so there is nothing worth filing.
-    private var hasResults: Bool { model.store.state?.hasResults ?? false }
-
-    private var endPrompt: String {
-        hasResults ? "Finish this session?" : "Call this off?"
     }
 
     private var session: WinnerCourtSession? {
@@ -104,7 +89,7 @@ struct WinnerCourtView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .disabled(session.score.games.total == 0 && session.score.points.total == 0)
+                .disabled(!session.roundWasPlayed)
             }
 
             tally(session)
@@ -138,19 +123,7 @@ struct WinnerCourtView: View {
     }
 
     private func suddenDeathBanner(_ snapshot: ScoreboardSnapshot) -> some View {
-        VStack(spacing: 8) {
-            Text("Sudden death — receivers choose the side")
-                .font(.footnote.weight(.semibold))
-            Picker("Serve to", selection: Binding(
-                get: { snapshot.suddenDeathCourt ?? .deuce },
-                set: { model.store.chooseServeSide($0) }
-            )) {
-                Text("Right (deuce)").tag(ServeCourt.deuce)
-                Text("Left (ad)").tag(ServeCourt.ad)
-            }
-            .pickerStyle(.segmented)
-            .disabled(!model.store.canScore)
-        }
+        DecidingPointPicker(snapshot: snapshot) { model.store.chooseServeSide($0) }
         .frame(maxWidth: .infinity)
         .padding(12)
         .background(.orange.opacity(0.2))

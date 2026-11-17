@@ -128,6 +128,10 @@ public struct WinnerCourtSession: Codable, Sendable, Hashable {
 
     public var roundNumber: Int { score.completedSets.count + 1 }
 
+    /// Something has been played in the round on the board, so the whistle has something to
+    /// close.
+    public var roundWasPlayed: Bool { score.games.total > 0 || score.points.total > 0 }
+
     public var completedRounds: [SetResult] { score.completedSets }
 
     /// Games won across every round, including the one in progress.

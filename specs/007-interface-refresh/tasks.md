@@ -78,8 +78,8 @@ classic view (research D-10).
 
 **Purpose**: A known-good baseline, and pictures of classic to hold it to.
 
-- [ ] T001 Run `swift test --package-path Packages/RekkertKit` and `scripts/verify.sh` on the commit this work starts from, and confirm both pass. Any failure found here is not this feature's, and must be raised with the user before going on.
-- [ ] T002 Take the classic baseline.
+- [X] T001 Run `swift test --package-path Packages/RekkertKit` and `scripts/verify.sh` on the commit this work starts from, and confirm both pass. Any failure found here is not this feature's, and must be raised with the user before going on.
+- [X] T002 Take the classic baseline.
   - **Shoot.** Run `scripts/shots.sh` (all sets), then copy `.build/shots/raw/` to `.build/shots/classic-baseline/`, which is not committed.
   - **Use.** These are what "classic is unchanged" is checked against after every task that edits a classic file (Rule 1; quickstart §2).
 
@@ -95,48 +95,48 @@ and glass. Every story needs these.
 
 ### The look as a value
 
-- [ ] T003 [P] Write `CoreTests/LookTests.swift` (`@Suite("The look")`). It fails to compile until T005. Cover:
+- [X] T003 [P] Write `CoreTests/LookTests.swift` (`@Suite("The look")`). It fails to compile until T005. Cover:
   - raw values `"classic"` and `"refreshed"`;
   - "An unknown raw value decodes as `.classic`", by decoding `"\"sparkly\""`;
   - `Look.default == .classic`. T090 changes this expectation, and nothing else may.
-- [ ] T004 [P] Write `CoreTests/AppearancePreferenceTests.swift` (`@Suite("Which look a phone and its watch draw")`). It fails to compile until T006. Cover:
+- [X] T004 [P] Write `CoreTests/AppearancePreferenceTests.swift` (`@Suite("Which look a phone and its watch draw")`). It fails to compile until T006. Cover:
   - a fresh value has `revision == 0`, and "`hasBeenSet` is `revision > 0`" is false;
   - "`effectiveLook` is `look` when `hasBeenSet`, else `Look.default`";
   - `choosing(.refreshed, at:)` gives `revision == 1`, then `choosing(.classic, at:)` gives `revision == 2`. It is absolute: choosing the same look twice still bumps the revision, and adopting a duplicate changes nothing;
   - `adopting` "takes the higher revision, then the later `updatedAt`", both ways round;
   - Codable round-trip; JSON missing `revision` or `updatedAt` decodes as revision 0 / `.distantPast`.
-- [ ] T005 Create `RekkertCore/Presentation/Look.swift`.
+- [X] T005 Create `RekkertCore/Presentation/Look.swift`.
   - `public enum Look: String, Codable, Sendable, Hashable, CaseIterable { case classic, refreshed }`, with `public static let default: Look = .classic`.
   - A hand-written `init(from:)` mapping unknown raw values to `.classic`.
   - No behaviour beyond that: "Holds no behaviour. Views branch on it at the seams".
-- [ ] T006 Create `RekkertCore/Persistence/AppearancePreference.swift` per data-model.md.
+- [X] T006 Create `RekkertCore/Persistence/AppearancePreference.swift` per data-model.md.
   - **Fields**: `look: Look`, `revision: UInt64`, `updatedAt: Date`.
   - **Members**: `hasBeenSet`, `effectiveLook`, `choosing(_:at:)`, `adopting(_:)`.
   - **Coding**: a hand-written decoder with `decodeIfPresent` defaults.
   - **Merge**: modelled on `HapticPreferences.adopting`, minus the schema step.
   - **Done when** T003 and T004 pass.
-- [ ] T007 Persist it in `RekkertCore/Persistence/SessionStore.swift`.
+- [X] T007 Persist it in `RekkertCore/Persistence/SessionStore.swift`.
   - Add `appearanceURL` (`appearance.json`), `public func loadAppearance() -> AppearancePreference` and `public func save(_ preferences: AppearancePreference) throws`, beside `loadDisplay` / `loadHaptics`.
   - "A missing or unreadable file reads as the default value (revision 0)."
   - Add a round-trip test, using `SessionStore(directory:)` on a temporary directory as `RoleTests` does, to `CoreTests/AppearancePreferenceTests.swift`. Cover a missing file, a garbage file, and save then load.
 
 ### Between a phone and its watch, and nobody else
 
-- [ ] T008 [P] Write the wire tests. They fail to compile until T009.
+- [X] T008 [P] Write the wire tests. They fail to compile until T009.
   - **`CoreTests/WireCompatibilityTests.swift`**: add `anAppearanceTravelsWhole`, where `Wire.appearance` round-trips through `encoded()` / `Wire.decode`. Add `anUnknownLookReadsAsClassic`, a hand-written payload with `"look":"sparkly"`.
   - **`SyncTests/AppearanceScopeTests.swift`**: create it (`@Suite("The look stays between a phone and its own watch")`), modelled on the scope checks in `SyncTests/SharingSignalTests.swift`. Assert `!FanOutTransport.Scope.sharedSession.carries(.appearance(…))` and `FanOutTransport.Scope.pairedDevice.carries(.appearance(…))`.
-- [ ] T009 Add the message.
+- [X] T009 Add the message.
   - **`RekkertCore/Sync/Wire.swift`**: add `case appearance(AppearancePreference)` beside `.display` and `.haptics`, with a doc comment: "Which look this phone draws; its own watch follows it. Personal: never to anybody else's device."
   - **`RekkertSync/FanOutTransport.swift`**: classify `.appearance` as `false` in `Scope.sharedSession`'s exhaustive switch, and extend the comment there.
   - **Done when** T008 passes.
-- [ ] T010 Write the sync tests in `SyncTests/SyncTests.swift`, under a new `// MARK: - Look` using the file's `Pair`. They fail until T011.
+- [X] T010 Write the sync tests in `SyncTests/SyncTests.swift`, under a new `// MARK: - Look` using the file's `Pair`. They fail until T011.
   - `theWatchFollowsItsPhonesLook`: the phone calls `setAppearance(.refreshed)`, and `eventually` the watch's `appearance.look == .refreshed` with the same revision.
   - `aLookChosenOutOfReachArrivesLater`: run only the phone's task, choose on the phone, then start the watch's task, and the watch adopts. This is the durable `queue` path.
   - `aNewMatchLeavesTheLookAlone`: after choosing, `configure` a new match, then resume one. The phone's and watch's `appearance` are unchanged. Contrast `pair.phone.display`, which resets.
   - `aDuplicateChangesNothing`: deliver the same value twice; the revision is unchanged.
   - **In a new `SyncTests/AppearanceSharedSessionTests.swift`** (`.serialized @MainActor`), using `CourtHarness`: a host phone and a guest phone on one shared match. The host chooses `.refreshed`. After a quiet period the guest's `appearance.revision == 0`. A score from either still reaches both, and each keeps its own look (spec US2-AS3).
   - **A relaunch**: a store built over a `SessionStore(directory:)` that saved `.refreshed` starts with it.
-- [ ] T011 Add the plumbing in `RekkertSync/MatchStore.swift`, as data-model.md "MatchStore additions" describes.
+- [X] T011 Add the plumbing in `RekkertSync/MatchStore.swift`, as data-model.md "MatchStore additions" describes.
   - **The value**: `public private(set) var appearance: AppearancePreference`, loaded at init with `store?.loadAppearance() ?? AppearancePreference()`.
   - **The setter**: `public func setAppearance(_ look: Look)`, a "No-op if unchanged". It calls `apply(_:publish: true)`, which saves, then `transport.queue` and `sendLive` of `.appearance`, mirroring the `DisplayPreferences` `apply`.
   - **Re-sending**: `shareAppearance()` is called wherever `shareDisplay()` / `shareHaptics()` are, "only when `hasBeenSet`".
@@ -146,31 +146,31 @@ and glass. Every story needs these.
 
 ### One rule for which service box is lit
 
-- [ ] T012 [P] Write `CoreTests/ServiceBoxesTests.swift` (`@Suite("Which service box is lit")`).
+- [X] T012 [P] Write `CoreTests/ServiceBoxesTests.swift` (`@Suite("Which service box is lit")`).
   - **Classic parity, first, green on today's formula.** For every serving side (a, b), court (deuce, ad) and `isMirrored` (true, false), compute the classic answer `servesFromTheTop = (order.first == side) ? court == .ad : court == .deuce`, where `order = isMirrored ? [.b, .a] : [.a, .b]`. Assert that `ServiceBoxes.lit(court:placement:)` with `placement = order.first == side ? .left : .right` returns `.first` exactly when `servesFromTheTop`.
   - **Stacked**: `.top` with `.deuce` → `.first`, `.top` with `.ad` → `.second`, `.bottom` with `.deuce` → `.second`, `.bottom` with `.ad` → `.first`.
   - **Not serving**: `court: nil` → `nil` for every placement.
 
   It fails to compile until T013.
-- [ ] T013 Create `RekkertCore/Presentation/ServiceBoxes.swift`.
+- [X] T013 Create `RekkertCore/Presentation/ServiceBoxes.swift`.
   - **Types**: `public enum ServiceBoxes` with `Placement` (`.left`, `.right`, `.top`, `.bottom`), `Box` (`.first`, `.second`), and `public static func lit(court: ServeCourt?, placement: Placement) -> Box?`.
   - **Reading order**: "top before bottom in a side-by-side layout, left before right in a stacked one".
   - **Doc comment**: explains the two geometries as data-model.md does.
   - **Done when** T012 passes.
-- [ ] T014 Point the classic full screen at the rule, with no change in behaviour.
+- [X] T014 Point the classic full screen at the rule, with no change in behaviour.
   - **In `App/Sources/Views/FullscreenScoreView.swift`**, make `servesFromTheTop(_:side:)` return `ServiceBoxes.lit(court: court, placement: layout.order.first == side ? .left : .right) == .first`. Keep the method and its doc comment, so the view's shape does not change.
   - **Check** with `-rekkert-demo-fullscreen` shots against the T002 baseline, serving from both courts on both sides.
 
 ### Team shades
 
-- [ ] T015 [P] Write `CoreTests/TeamShadesContrastTests.swift` (`@Suite("Team colours read in every light")`). It fails to compile until T016.
+- [X] T015 [P] Write `CoreTests/TeamShadesContrastTests.swift` (`@Suite("Team colours read in every light")`). It fails to compile until T016.
   - **A ratio helper.** Implement WCAG 2.x relative luminance and contrast in the test file, or use `TeamShades.contrast(_:_:)` if T016 makes it public.
   - **For each of the 8 pairs, each side, in light and dark:**
     - "The contrast of `ink` on the fill is ≥ 4.5:1 (names) and therefore ≥ 3:1 (digits)";
     - "The contrast of `blackoutInk` on black is ≥ 4.5:1";
     - the pair's two fills are "at least 1.25:1 apart in contrast with each other".
   - **Pin court 0 and 1.** Assert blue #0A56D0, orange #C24E08, purple #7233BC, green #1A7F37, ink white, and blackout inks #3D7FF0 and #E0661A for court 0.
-- [ ] T016 Create `RekkertCore/Presentation/TeamShades.swift` per data-model.md "TeamShades".
+- [X] T016 Create `RekkertCore/Presentation/TeamShades.swift` per data-model.md "TeamShades".
   - **Types**: `RGB` (0–1 doubles; `init(hex:)`), `Shade` (`light`, `dark`, `ink`, `blackoutInk`), `Pair` (`a`, `b`), and `public static let pairs: [Pair]` (8, indexed `court % 8`).
   - **A helper**: `public static func contrast(_:_:) -> Double`.
   - **Pairs 0 and 1**: as pinned in T015. Their light and dark fills are the same, per design-language.md.
@@ -179,37 +179,37 @@ and glass. Every story needs these.
 
 ### Seams, demo switches, tokens and glass
 
-- [ ] T017 Give the app one place to ask for the look, and one home path.
+- [X] T017 Give the app one place to ask for the look, and one home path.
   - **The look.** In `Shared/AppModel.swift` add `var look: Look`, returning `store.appearance.effectiveLook`. T018 adds the demo override.
   - **The path.** Move Home's `@State private var path: [HomeRoute]` from `App/Sources/Views/HomeView.swift` to `AppModel.homePath` (iOS only). `HomeView` binds `NavigationStack(path: Bindable(model).homePath)`, and its demo openers (`path = [.settings]` and friends) write `model.homePath`. It is a pure move (Rule 1), so both looks share the path and switching in Settings lands in Settings (D-9).
-- [ ] T018 Add the demo switches (data-model.md "DemoLaunch").
+- [X] T018 Add the demo switches (data-model.md "DemoLaunch").
   - **`App/Sources/Views/DemoLaunch.swift`**: `look: Look?` from `-rekkert-demo-look classic|refreshed`, and `serviceBoxes: Bool` from `-rekkert-demo-service-boxes`.
   - **`WatchApp/Sources/Views/WatchDemoLaunch.swift`**: `look` (same argument), `watchLayout` from `-rekkert-demo-watch-layout stacked`, `watchServe` from `-rekkert-demo-watch-serve boxes`, and `tapAnywhere` from `-rekkert-demo-tap-anywhere`.
   - "Sets the look for this launch without writing a revision".
   - **The override.** Make `AppModel.look` return the demo look first when one is given (`DemoLaunch.look` on iOS, `WatchDemoLaunch.look` on the watch, both `#if DEBUG`).
-- [ ] T019 Create `SharedNew/LookSwitch.swift`.
+- [X] T019 Create `SharedNew/LookSwitch.swift`.
   - **`EnvironmentValues.look`**: an `@Entry`, default `.classic`.
   - **`struct LookSwitch<Classic: View, Refreshed: View>: View`**: initialised with `classic:` and `refreshed:` builders, it draws one by `@Environment(\.look)`.
-- [ ] T020 The phone seam, in `App/Sources/Views/RootView.swift`.
+- [X] T020 The phone seam, in `App/Sources/Views/RootView.swift`.
   - **The environment.** Set `.environment(\.look, model.look)` beside the existing `\.teamPalette`.
   - **The root.** Wrap the root `Group`'s content in `LookSwitch(classic: { <today's switch, unchanged> }, refreshed: { RefreshedRoot() })`.
   - **The sheets.** Wrap each sheet and cover body (ShareCodeSheet, JoinMatchSheet, HelpSheet, TVGuideSheet, BoardCover) in `LookSwitch` with the classic view on both sides for now.
   - **The fallback.** Create `New/RefreshedRoot.swift`: the same switch over `model.store.state` as RootView's, every branch still returning the **classic** view. Each story replaces its branches.
   - **Done when** `-rekkert-demo-look refreshed` shows classic everywhere and classic shots match the baseline.
-- [ ] T021 The other two seams, each falling back to classic.
+- [X] T021 The other two seams, each falling back to classic.
   - **`App/Sources/Board/BoardScene.swift`**: `BoardRoot` sets `\.look` and wraps its body in `LookSwitch(classic: today's, refreshed: today's)`.
   - **`WatchApp/Sources/Views/WatchRootView.swift`**: the same, with `New`'s twin `WatchNew/RefreshedWatchRoot.swift` returning today's views.
   - The widget seam waits for `LiveScore.look` (T079).
-- [ ] T022 Create `SharedNew/GlassTokens.swift` from design-language.md "Colour", "Type" and "Shape and space".
+- [X] T022 Create `SharedNew/GlassTokens.swift` from design-language.md "Colour", "Type" and "Shape and space".
   - **Colours.** `enum Glass` with every colour token, as `Color`s that resolve dark and light: `UIColor { traits in … }` on iOS. On watchOS use the dark value only, since the watch is always dark.
   - **Other tokens.** The mode tints keyed by `GameMode`, radii, spacing, and the score font: `Font.system(size:weight: .bold, design: .rounded).monospacedDigit()`, sized by the caller.
   - **The palette.** `struct RefreshedPalette` reads `TeamShades` with the same API as `TeamPalette`: `color(_ side:)`, `court(_ index:)`, `name(_ side:)`, `isSwapped`, plus `ink(_:)` and `blackoutInk(_:)`. Add `EnvironmentValues.refreshedPalette`, set at the three seams from `display.areColorsSwapped`, as `teamPalette` is.
-- [ ] T023 Create `SharedNew/Glass.swift`.
+- [X] T023 Create `SharedNew/Glass.swift`.
   - **`glassSurface(in shape:)`**: on iOS 26, and inside `if #available(watchOS 26, *)` on the watch, it uses the system glass (`glassEffect`). Otherwise it uses a `Glass.raised` fill. The watch's 10.0 deployment target makes an unguarded call a compile error, which is intended (D-14).
   - **`GlassCircleButton`**: label, symbol and action; 44 pt; `accessibilityLabel` from the label.
   - **`GlassCapsuleGroup`**: 2–4 icon buttons in one capsule, each ≥ 44 pt.
   - **`DarkTintChip`**: black 18% with a light rim, for anything on a team colour (principle 3).
-- [ ] T024 Checkpoint. `scripts/verify.sh` is green. Classic shots match the T002 baseline. With `-rekkert-demo-look refreshed` every screen is still classic, and a phone's choice reaches its watch (T010).
+- [X] T024 Checkpoint. `scripts/verify.sh` is green. Classic shots match the T002 baseline. With `-rekkert-demo-look refreshed` every screen is still classic, and a phone's choice reaches its watch (T010).
 
 **Checkpoint**: Foundation ready. User stories can now begin, in parallel if staffed.
 
@@ -230,25 +230,25 @@ with and without service boxes. Every item in feature-inventory Part 2 for the f
 full screen is there, and every tap does what classic does (spec US1, quickstart §6, §6a phone
 half).
 
-- [ ] T025 [P] [US1] Create `SharedNew/ServiceBoxesView.swift`. It draws a half's two boxes for a `placement`, split along the centre service line, with outer corners rounded.
+- [X] T025 [P] [US1] Create `SharedNew/ServiceBoxesView.swift`. It draws a half's two boxes for a `placement`, split along the centre service line, with outer corners rounded.
   - **Lit**: "a white frame (95%), `max(8, 2.2% of the short side)` thick, with the ground left as it is".
   - **Partner**: "sunk (black 28%), hairline frame (white 12%)".
   - **Neither serving**: both boxes with a white 30% hairline.
   - **Which box** comes only from `ServiceBoxes.lit`, never from the view.
   - **Accessibility**: label "*name* serving from the deuce/ad court", as classic's `serveCourt` does.
-- [ ] T026 [P] [US1] Create `SharedNew/ServerChip.swift`: a `DarkTintChip` with the server's name and, unless service boxes are on, today's `ServeSideBadge`. Hold the chip's height on both halves, so the digits never move when service changes ends (as classic's `serverLine`).
-- [ ] T027 [US1] Create `SharedNew/TeamPanel.swift`, the half of a board.
+- [X] T026 [P] [US1] Create `SharedNew/ServerChip.swift`: a `DarkTintChip` with the server's name and, unless service boxes are on, today's `ServeSideBadge`. Hold the chip's height on both halves, so the digits never move when service changes ends (as classic's `serverLine`).
+- [X] T027 [US1] Create `SharedNew/TeamPanel.swift`, the half of a board.
   - **Drawing**: the team-colour fill from `refreshedPalette`; the name (`.headline`, `ink`); the point score in the rounded score font, sized `min(w × 0.42, h × 0.78)`, scaling down before clipping; the white server dot by the name; `ServerChip`; `ServiceBoxesView` behind the digits when boxes are on.
   - **Interaction**: one `Button` labelled "Point to *team*", valued with the score, plus `.accessibilityAction(named: "Undo")` and today's long-press undo. Taps go through the same store calls `ScoreButton` makes.
   - **A blackout variant** (used in T033): black fill, a 3 pt team-colour outline, the name in `blackoutInk`.
-- [ ] T028 [P] [US1] Create `New/Board/ScorecardStrip.swift`, a solid `card` between the portrait halves (FR-015).
+- [X] T028 [P] [US1] Create `New/Board/ScorecardStrip.swift`, a solid `card` between the portrait halves (FR-015).
   - **Rows**: the far team first, each with its colour dot.
   - **Columns**: one per set the match has, the current one highlighted (`selectedText` on the `raised` tint), unplayed sets "–".
   - **Beside them**: "Set n of m", the 40–40 rule, sets won.
   - **Data**: all from `ScoreboardSnapshot` (`games`, `completedSets`, set count, rule), never worked out in the view (Rule 2).
-- [ ] T029 [P] [US1] Create `New/Board/ContextCapsule.swift`: "Games 3–2 · Set 1", plus the rule or tiebreak line when the snapshot has one, as one small glass capsule. Add a `dark` variant (black 45% plus a hairline, or `card` at 88% in blackout) for full screen.
-- [ ] T030 [US1] Let the classic menu take extra items without changing it. Add `var trailing: AnyView? = nil` to `App/Sources/Views/MatchOptionsMenu.swift`, rendered at the end of the `Menu` after a `Divider` when not nil. Classic call sites pass nothing, so classic is unchanged (Rule 1).
-- [ ] T031 [US1] Create `New/Board/BoardChrome.swift`, the board's controls, kept off the panels.
+- [X] T029 [P] [US1] Create `New/Board/ContextCapsule.swift`: "Games 3–2 · Set 1", plus the rule or tiebreak line when the snapshot has one, as one small glass capsule. Add a `dark` variant (black 45% plus a hairline, or `card` at 88% in blackout) for full screen.
+- [X] T030 [US1] Let the classic menu take extra items without changing it. Add `var trailing: AnyView? = nil` to `App/Sources/Views/MatchOptionsMenu.swift`, rendered at the end of the `Menu` after a `Divider` when not nil. Classic call sites pass nothing, so classic is unchanged (Rule 1).
+- [X] T031 [US1] Create `New/Board/BoardChrome.swift`, the board's controls, kept off the panels.
   - **Watch circle**: wraps today's `ConnectionBadge`, `WorkoutBadge` and `SharingBadge`, with the same popovers.
   - **Title**: with "Shared · n" under it while sharing.
   - **A `GlassCapsuleGroup`**:
@@ -259,11 +259,11 @@ half).
   - **An Undo circle.**
   - **Placement**: portrait has a top bar and a bottom bar; landscape a single top bar.
   - **End and Leave always confirm** (D-15): Leave asks "Leave this match? …" before `model.sharing.stop()`. End keeps each mode's existing confirmation.
-- [ ] T032 [US1] Add `showsServiceBoxes` to `App/Sources/FullscreenPreferences.swift`.
+- [X] T032 [US1] Add `showsServiceBoxes` to `App/Sources/FullscreenPreferences.swift`.
   - `UserDefaults` key `showsServiceBoxes`, "Bool", default `false`, persisted like `isBlackout`.
   - "They are read by the new look only; classic ignores them."
   - Apply `DemoLaunch.serviceBoxes` at launch.
-- [ ] T033 [US1] Create `New/Board/RefreshedScoreboard.swift`, the board for one two-team snapshot, used by every mode in T035–T038.
+- [X] T033 [US1] Create `New/Board/RefreshedScoreboard.swift`, the board for one two-team snapshot, used by every mode in T035–T038.
   - **First, lift the picker** (Rule 2). The deciding-point side picker written inline in `TraditionalMatchView`, `WinnerCourtView` and the other boards that show it moves, unchanged, into `App/Sources/Views/DecidingPointPicker.swift`. The classic views use it, and classic screenshots still match the baseline.
   - **Order**: from `ScoreboardLayout.phone`.
   - **Portrait**: the far team is `layout.order.last`, on top; then `ScorecardStrip`; then the near team, `layout.order.first`.
@@ -271,22 +271,22 @@ half).
   - **Placements** passed to the panels: `.top` / `.bottom`, or `.left` / `.right`.
   - **Carried over** from classic `ScoreboardView`: the deciding-point side picker (the lifted `DecidingPointPicker`), the deciding-point and tiebreak labels, and locked or finished states.
   - **Size classes**: regular width keeps the iPad "Board" button.
-- [ ] T034 [US1] Create `New/Board/RefreshedFullscreen.swift` (FR-016).
+- [X] T034 [US1] Create `New/Board/RefreshedFullscreen.swift` (FR-016).
   - **Content**: the two `TeamPanel`s only, digits as large as the halves allow; `ContextCapsule(dark)` bottom-centre over the gap; glass circles for close and blackout (moon, `aria-pressed`) bottom-left and undo bottom-right.
   - **Behaviour**: the circles fade as classic's do once the phone is set down. Service boxes follow `showsServiceBoxes`, and blackout `isBlackout`, using the T027 variant. Halves are real buttons (D-15).
   - **Arguments**: `round`/`court`, as classic's, so the court sheet can use it (T058).
-- [ ] T035 [US1] Create `New/Modes/RefreshedTraditionalMatchView.swift` from `RefreshedScoreboard` and `BoardChrome`, with full screen presented as `.fullScreenCover { RefreshedFullscreen() }`. Cover inventory Part 2 "Traditional match", "Common in-play toolbar", "Match options menu" and "End / Leave". In `New/RefreshedRoot.swift`, point `.traditional` at it.
-- [ ] T036 [P] [US1] Create `New/Modes/RefreshedPointCountMatchView.swift`. The target and progress go in the scorecard or capsule (inventory Part 2 "Point count"). Point `.pointCount` at it.
-- [ ] T037 [P] [US1] Create `New/Modes/RefreshedWinnerCourtView.swift`. Point `.winnerCourt` at it. Cover inventory Part 2 "Winner court":
+- [X] T035 [US1] Create `New/Modes/RefreshedTraditionalMatchView.swift` from `RefreshedScoreboard` and `BoardChrome`, with full screen presented as `.fullScreenCover { RefreshedFullscreen() }`. Cover inventory Part 2 "Traditional match", "Common in-play toolbar", "Match options menu" and "End / Leave". In `New/RefreshedRoot.swift`, point `.traditional` at it.
+- [X] T036 [P] [US1] Create `New/Modes/RefreshedPointCountMatchView.swift`. The target and progress go in the scorecard or capsule (inventory Part 2 "Point count"). Point `.pointCount` at it.
+- [X] T037 [P] [US1] Create `New/Modes/RefreshedWinnerCourtView.swift`. Point `.winnerCourt` at it. Cover inventory Part 2 "Winner court":
   - the round and the tallies in the scorecard or capsule;
   - the whistle, which now confirms (D-15);
   - the timed or match variants.
-- [ ] T038 [P] [US1] Create `New/Modes/RefreshedFriendlyMatchView.swift`. Point `.friendly` at it. Cover inventory Part 2 "Friendly":
+- [X] T038 [P] [US1] Create `New/Modes/RefreshedFriendlyMatchView.swift`. Point `.friendly` at it. Cover inventory Part 2 "Friendly":
   - the Up next offer, with the pair named;
   - the rule notice under the scorecard or capsule, shrinking to fit at the largest sizes as classic's does;
   - "End round N now", which now confirms (D-15);
   - the rounds sheet, still classic until T061.
-- [ ] T039 [US1] Help: run `swift test --package-path Packages/RekkertKit --filter HelpTests`. Explain or waive in `RekkertCore/Help/HelpCatalog.swift` every symbol T025–T038 introduced (Rule 5), and add the service-box option to the help's scoreboard chapter.
+- [X] T039 [US1] Help: run `swift test --package-path Packages/RekkertKit --filter HelpTests`. Explain or waive in `RekkertCore/Help/HelpCatalog.swift` every symbol T025–T038 introduced (Rule 5), and add the service-box option to the help's scoreboard chapter.
 - [ ] T040 [US1] Checkpoint, with `-rekkert-demo-look refreshed`.
   - **Phone.** Walk feature-inventory Part 2 for the four boards, full screen, the toolbar, the menu and End/Leave, and tick each item. Run quickstart §6, and §6a's phone steps. Count taps per quickstart §7 for scoring a point, undoing it and opening full screen, in both looks (FR-006, SC-004).
   - **Classic.** Classic shots still match the baseline.
@@ -304,13 +304,13 @@ and leaves everything else alone. The watch follows; other phones don't (FR-020�
 **Independent Test**: quickstart §3 and §4. Switching takes ≤ 2 taps from Settings, works
 within 1 s, keeps Settings open, and changes no match, record or setting (SC-003).
 
-- [ ] T041 [US2] Add the switch to classic Settings, in `App/Sources/Views/SettingsView.swift`. This is the one visible classic change, besides the seams.
+- [X] T041 [US2] Add the switch to classic Settings, in `App/Sources/Views/SettingsView.swift`. This is the one visible classic change, besides the seams.
   - **Position**: a first `Section` with `Toggle(isOn:)`, "Classic look", `systemImage` "paintbrush".
   - **Binding**: get is `model.store.appearance.effectiveLook == .classic`; set calls `model.store.setAppearance($0 ? .classic : .refreshed)`.
   - **Header**: "Look".
   - **Footer**: "Draws Rekkert as it looked before the new design. Your watch follows this phone. Nothing else changes: matches, history and settings stay as they are."
   - **Help**: explain the symbol in HelpCatalog.
-- [ ] T042 [US2] Make switching seamless (spec edge cases).
+- [X] T042 [US2] Make switching seamless (spec edge cases).
   - **Same frame.** Changing the look re-renders the roots on the next frame: `model.look` is observed through the store.
   - **Sheets stay up.** An open sheet presented from `RootView` stays presented.
   - **Path survives.** Home's path survives (T017), so Settings is still open after the switch.
@@ -658,5 +658,17 @@ Then Phase 9, and only after T087 passes, T090 makes the new look the default.
   is a design error. Raise it, don't add one.
 - If a lift (T014, T044, T045, T054, or any Rule 2 move) changes a classic screenshot, the lift
   is wrong. Fix the lift, never the baseline.
+- As built: the tokens enum is `GlassTheme` in `SharedNew/GlassTheme.swift`, and the glass
+  helpers are in `SharedNew/GlassControls.swift`. SwiftUI's own `Glass` is the material type, so
+  the planned name `Glass` would have clashed. `LookSwitch` and `EnvironmentValues.look` are in
+  `SharedNew/LookSwitch.swift`. The watch seam (T021) draws today's deck on both sides until T076.
+- As built in US1: the scorecard and context capsule also show the running clock where classic
+  does (`ElapsedClockText`, lifted from `ScoreboardView`). The points target, Winner court tallies
+  and the friendly's notices sit in cards under the board. `BoardChrome` takes `endTitle` and
+  `endSymbol` ("Finish" for Winner court and Friendly, as classic), and `scopesUndo: false` for
+  a friendly, so its Undo still reaches a draw or an early end. Mid-match Settings and History
+  are presented from `RootView` (`AppModel.routeOverBoard`), so they stay open when the look
+  changes. The debug switches `-rekkert-demo-flip-look` and `-rekkert-demo-settings-over-board`
+  show that on a screenshot.
 - Unrecognized changes in the working copy are another agent's. Keep each task focused and,
   if they get in the way, stop and ask.

@@ -13,6 +13,16 @@ struct SettingsView: View {
         ScrollViewReader { proxy in
             List {
                 Section {
+                    Toggle(isOn: classicLook) {
+                        Label("Classic look", systemImage: "paintbrush")
+                    }
+                } header: {
+                    Text("Look")
+                } footer: {
+                    Text("Draws Rekkert as it looked before the new design. Your watch follows this phone. Nothing else changes: matches, history and settings stay as they are.")
+                }
+
+                Section {
                     Toggle(isOn: $fullscreen.isBlackout) {
                         Label("Black out the colours", systemImage: "moon.fill")
                     }
@@ -139,6 +149,13 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+    }
+
+    private var classicLook: Binding<Bool> {
+        Binding(
+            get: { model.store.appearance.effectiveLook == .classic },
+            set: { model.store.setAppearance($0 ? .classic : .refreshed) }
+        )
     }
 
     /// Written through the store rather than bound to it: the value travels to the watch and

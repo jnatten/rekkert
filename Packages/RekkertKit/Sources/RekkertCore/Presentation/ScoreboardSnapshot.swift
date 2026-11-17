@@ -48,6 +48,9 @@ public struct ScoreboardSnapshot: Sendable, Hashable {
     /// a changeover to call out is the one step it takes forward. One number cannot disagree
     /// with itself the way two derived flags can.
     public var changeovers = 0
+    /// The most sets the match can take; nil for the modes that do not play sets.
+    public var setsInMatch: Int?
+    public var deuceRule: DeuceRule?
 
     /// Which way round the court is standing now.
     public var endsSwapped: Bool { !changeovers.isMultiple(of: 2) }
@@ -73,7 +76,7 @@ public struct ScoreboardSnapshot: Sendable, Hashable {
         let serve = engine.serve(score)
         let names = BySide(a: session.teams.a.name, b: session.teams.b.name)
 
-        return ScoreboardSnapshot(
+        var snapshot = ScoreboardSnapshot(
             kind: .traditional,
             courtIndex: 0,
             courtLabel: nil,
@@ -95,6 +98,9 @@ public struct ScoreboardSnapshot: Sendable, Hashable {
             clockStart: score.isFinished ? nil : session.startedAt,
             changeovers: engine.changeovers(score)
         )
+        snapshot.setsInMatch = session.rules.setsToWin * 2 - 1
+        snapshot.deuceRule = session.rules.deuceRule
+        return snapshot
     }
 
     /// A friendly round is an ordinary match between partnerships drawn for it, so this is
@@ -158,7 +164,7 @@ public struct ScoreboardSnapshot: Sendable, Hashable {
         let score = session.score
         let serve = engine.serve(score)
 
-        return ScoreboardSnapshot(
+        var snapshot = ScoreboardSnapshot(
             kind: .winnerCourt,
             courtIndex: 0,
             courtLabel: nil,
@@ -181,6 +187,8 @@ public struct ScoreboardSnapshot: Sendable, Hashable {
             winner: nil,
             clockStart: session.isFinished ? nil : session.roundStartedAt
         )
+        snapshot.deuceRule = session.rules.deuceRule
+        return snapshot
     }
 
     private static func pointCount(_ session: PointCountSession) -> ScoreboardSnapshot {

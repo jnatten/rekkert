@@ -664,6 +664,70 @@ struct SyncTests {
         #expect(pair.phone.display.isMirrored, "and the flip is not reset like a new match")
     }
 
+    // MARK: - Look
+
+    @Test func theWatchFollowsItsPhonesLook() async throws {
+        let pair = Pair()
+        let tasks = pair.run()
+        defer { tasks.forEach { $0.cancel() } }
+        await quietPeriod()
+
+        pair.phone.setAppearance(.refreshed)
+        await eventually { pair.watch.appearance.look == .refreshed }
+        #expect(pair.watch.appearance == pair.phone.appearance, "the wrist draws what its phone draws")
+
+        pair.phone.setAppearance(.classic)
+        await eventually { pair.watch.appearance.look == .classic }
+        #expect(pair.watch.appearance.revision == 2)
+    }
+
+    @Test func aLookChosenOutOfReachArrivesLater() async throws {
+        let pair = Pair()
+        let phoneTask = Task { await pair.phone.run() }
+        defer { phoneTask.cancel() }
+        await quietPeriod()
+
+        pair.phone.setAppearance(.refreshed)
+        await quietPeriod()
+        #expect(pair.watch.appearance.revision == 0, "nothing has reached a watch that is not running")
+
+        let watchTask = Task { await pair.watch.run() }
+        defer { watchTask.cancel() }
+        await eventually { pair.watch.appearance.look == .refreshed }
+        #expect(pair.watch.appearance == pair.phone.appearance, "the queued choice lands when the watch is back")
+    }
+
+    @Test func aNewMatchLeavesTheLookAlone() async throws {
+        let pair = Pair()
+        let tasks = pair.run()
+        defer { tasks.forEach { $0.cancel() } }
+        await quietPeriod()
+
+        pair.phone.configure(setup)
+        pair.phone.setAppearance(.refreshed)
+        await eventually { pair.watch.appearance.look == .refreshed }
+        let chosen = pair.phone.appearance
+
+        pair.phone.startNewSession()
+        pair.phone.configure(setup)
+        await eventually { inStep(pair.phone, pair.watch) }
+
+        #expect(pair.phone.appearance == chosen, "a new match is no reason to change how the app looks")
+        #expect(pair.watch.appearance == chosen)
+    }
+
+    @Test func choosingTheLookAlreadyDrawnChangesNothing() async throws {
+        let pair = Pair()
+        let tasks = pair.run()
+        defer { tasks.forEach { $0.cancel() } }
+        await quietPeriod()
+
+        pair.phone.setAppearance(Look.default)
+        await quietPeriod()
+        #expect(pair.phone.appearance.revision == 0)
+        #expect(pair.watch.appearance.revision == 0)
+    }
+
     // MARK: - Buzzing
 
     @Test func howTheWatchBuzzesCanBeSetFromEitherDevice() async throws {

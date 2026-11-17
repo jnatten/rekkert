@@ -63,15 +63,7 @@ struct PointCountMatchView: View {
                 #endif
             }
             .announcesScore(snapshot)
-            .confirmationDialog(endPrompt, isPresented: $showingEnd, titleVisibility: .visible) {
-                if hasResults {
-                    Button("Save to history", role: .destructive) { model.finishSession() }
-                    Button("Discard", role: .destructive) { model.discard() }
-                } else {
-                    Button("Discard", role: .destructive) { model.discard() }
-                }
-                Button("Keep playing", role: .cancel) {}
-            }
+            .endMatchDialog(isPresented: $showingEnd)
         }
     }
 
@@ -86,15 +78,9 @@ struct PointCountMatchView: View {
 
     private var title: String { "Points" }
 
-    private var hasResults: Bool { model.store.state?.hasResults ?? false }
-
-    private var endPrompt: String {
-        hasResults ? "End this round?" : "Call this off?"
-    }
-
     private func footer(_ session: PointCountSession) -> some View {
         VStack(spacing: 12) {
-            Text(remaining(session))
+            PointCountRemainingText(session: session)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -103,15 +89,5 @@ struct PointCountMatchView: View {
         .padding(.top, 14)
         .padding(.bottom, 34)
         .background(.thinMaterial)
-    }
-
-    private func remaining(_ session: PointCountSession) -> String {
-        let left = session.engine.pointsRemaining(session.score)
-        switch session.rules.targetKind {
-        case .totalPointsPlayed:
-            return "\(left) of \(session.rules.target) points left to play"
-        case .firstToTarget:
-            return "First to \(session.rules.target) — \(left) more to win it"
-        }
     }
 }

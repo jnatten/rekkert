@@ -4,7 +4,6 @@ import SwiftUI
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var newMatch: GameMode?
-    @State private var path: [HomeRoute] = []
     @State private var editMode: EditMode = .inactive
     @State private var editingPreset: Preset?
     @State private var renaming: Preset?
@@ -12,7 +11,7 @@ struct HomeView: View {
     @State private var pendingPreset: Preset?
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack(path: Bindable(model).homePath) {
             List {
                 if !model.store.presets.isEmpty {
                     Section {
@@ -158,20 +157,7 @@ struct HomeView: View {
             .onChange(of: model.store.presets.isEmpty) { _, isEmpty in
                 if isEmpty { editMode = .inactive }
             }
-            .navigationDestination(for: HomeRoute.self) { route in
-                switch route {
-                case .list: HistoryView()
-                case .record(let id): HistoryDetailView(id: id)
-                case .voice: VoicePickerView()
-                case .settings: SettingsView()
-                case .appleHealth: AppleHealthView()
-                case .workouts: WorkoutsView()
-                case .workout(let workout): WorkoutDetailView(workout: workout)
-                case .players: PlayersView()
-                case .player(let person): PlayerStatsView(person: person)
-                case .sharingRecord: SharingRecordView()
-                }
-            }
+            .navigationDestination(for: HomeRoute.self) { HomeRouteDestination(route: $0) }
             .navigationTitle("Rekkert")
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
@@ -197,7 +183,7 @@ struct HomeView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Settings", systemImage: "gearshape") { path.append(.settings) }
+                    Button("Settings", systemImage: "gearshape") { model.homePath.append(.settings) }
                 }
             }
             .sheet(item: $newMatch) { mode in
@@ -231,35 +217,35 @@ struct HomeView: View {
                     newMatch = GameMode(rawValue: raw)
                 }
                 if DemoLaunch.openSettings {
-                    path = [.settings]
+                    model.homePath = [.settings]
                 }
                 if DemoLaunch.openAppleHealth {
-                    path = [.settings, .appleHealth]
+                    model.homePath = [.settings, .appleHealth]
                 }
                 if DemoLaunch.scrollToAppleHealth {
-                    path = [.settings]
+                    model.homePath = [.settings]
                 }
                 if DemoLaunch.healthExplainer {
                     model.workout.pretendExplaining()
                 }
                 if DemoLaunch.openVoices {
                     model.announcer.isEnabled = true
-                    path = [.settings, .voice]
+                    model.homePath = [.settings, .voice]
                 }
                 if DemoLaunch.openWorkouts {
-                    path = [.workouts]
+                    model.homePath = [.workouts]
                     if let index = DemoLaunch.openWorkoutRecord, model.workouts.indices.contains(index) {
-                        path.append(.workout(model.workouts[index]))
+                        model.homePath.append(.workout(model.workouts[index]))
                     }
                 }
                 if DemoLaunch.openPlayers {
-                    path = [.players]
-                    if let name = DemoLaunch.openPlayer { path.append(.player(.named(name))) }
+                    model.homePath = [.players]
+                    if let name = DemoLaunch.openPlayer { model.homePath.append(.player(.named(name))) }
                 }
                 if DemoLaunch.openHistory {
-                    path = [.list]
+                    model.homePath = [.list]
                     if let index = DemoLaunch.openHistoryRecord, model.history.indices.contains(index) {
-                        path.append(.record(model.history[index].id))
+                        model.homePath.append(.record(model.history[index].id))
                     }
                 }
                 #endif

@@ -15,9 +15,22 @@ final class FullscreenPreferences {
         }
     }
 
+    /// The serve drawn as the two service boxes rather than the small badge. The new look only.
+    var showsServiceBoxes: Bool {
+        didSet {
+            guard showsServiceBoxes != oldValue else { return }
+            UserDefaults.standard.set(showsServiceBoxes, forKey: Self.serviceBoxesKey)
+        }
+    }
+
     private static let blackoutKey = "fullscreenBlackout"
+    private static let serviceBoxesKey = "showsServiceBoxes"
 
     init() {
         isBlackout = UserDefaults.standard.bool(forKey: Self.blackoutKey)
+        showsServiceBoxes = UserDefaults.standard.bool(forKey: Self.serviceBoxesKey)
+        #if DEBUG
+        if DemoLaunch.serviceBoxes { showsServiceBoxes = true }
+        #endif
     }
 }

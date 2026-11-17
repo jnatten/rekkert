@@ -270,6 +270,21 @@ struct FriendlyRulesWireTests {
         let kind = EventKind.nextRound(after: 2, at: nil, sitOuts: nil, placed: placed)
         #expect(try JSONCoding.decoder.decode(EventKind.self, from: JSONCoding.encoder.encode(kind)) == kind)
     }
+
+    @Test func anAppearanceTravelsWhole() throws {
+        let chosen = AppearancePreference().choosing(.refreshed, at: Date(timeIntervalSince1970: 5_000))
+        #expect(try Wire.decode(Wire.appearance(chosen).encoded()) == .appearance(chosen))
+    }
+
+    @Test func anUnknownLookReadsAsClassic() throws {
+        let payload = Data(#"{"appearance":{"_0":{"look":"sparkly","revision":2}}}"#.utf8)
+        guard case .appearance(let preference) = try Wire.decode(payload) else {
+            Issue.record("not an appearance")
+            return
+        }
+        #expect(preference.look == .classic)
+        #expect(preference.revision == 2)
+    }
 }
 
 @Suite("Leaving early on the wire")

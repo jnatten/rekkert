@@ -254,6 +254,8 @@ public enum Wire: Codable, Sendable, Hashable {
     /// When the watch buzzes, so it can be set from whichever device is in your hand. Only
     /// the watch acts on it — the phone has no wrist to tap.
     case haptics(HapticPreferences)
+    /// Which look this phone draws; its own watch follows it. Never to anybody else's device.
+    case appearance(AppearancePreference)
     /// Joining somebody's match from the wrist: the code one way, how it is going the other.
     /// Between a phone and its own watch only — it carries the code.
     case sharing(SharingSignal)

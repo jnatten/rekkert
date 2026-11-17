@@ -17,6 +17,8 @@ struct MatchOptionsMenu: View {
     /// rather than in the toolbar, which is full: one more button squeezes the title down to an
     /// ellipsis on every screen that has one.
     var onShowRounds: (() -> Void)?
+    /// What the new look adds at the end of the menu.
+    var trailing: AnyView?
 
     private var snapshot: ScoreboardSnapshot? {
         model.store.state.flatMap { ScoreboardSnapshot.make(from: $0, round: round, court: court) }
@@ -102,6 +104,10 @@ struct MatchOptionsMenu: View {
             }
             Button("How Rekkert works", systemImage: "questionmark.circle") {
                 showingHelp = true
+            }
+            if let trailing {
+                Divider()
+                trailing
             }
         } label: {
             Image(systemName: "ellipsis.circle")

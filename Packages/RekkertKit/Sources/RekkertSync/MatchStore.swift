@@ -31,6 +31,8 @@ public final class MatchStore {
     /// When the watch buzzes for a point. Shared so either device can set it; only the watch
     /// acts on it, having the only wrist between them.
     public private(set) var haptics = HapticPreferences()
+    /// Which look the phone draws, followed by its own watch. Only the phone chooses it.
+    public private(set) var appearance = AppearancePreference()
     public private(set) var accessTable: ShareAccessTable?
     public private(set) var guests: [GuestCard]
     public private(set) var identity: String?
@@ -273,6 +275,7 @@ public final class MatchStore {
         self.presets = store?.loadPresets() ?? PresetLibrary()
         self.display = store?.loadDisplay() ?? DisplayPreferences()
         self.haptics = store?.loadHaptics() ?? HapticPreferences()
+        self.appearance = store?.loadAppearance() ?? AppearancePreference()
         self.state = SessionReducer.state(of: self.log)
         self.sessionInPlay = state == nil ? nil : log.sessionID
         updatePairHold()
@@ -996,6 +999,20 @@ public final class MatchStore {
         Task { _ = await sendLive(payload) }
     }
 
+    public func setAppearance(_ look: Look) {
+        guard look != appearance.effectiveLook else { return }
+        apply(appearance.choosing(look), publish: true)
+    }
+
+    private func apply(_ preferences: AppearancePreference, publish: Bool) {
+        appearance = preferences
+        try? store?.save(preferences)
+        guard publish else { return }
+        let payload = encode(.appearance(preferences))
+        transport.queue(payload)
+        Task { _ = await sendLive(payload) }
+    }
+
     private func apply(_ preferences: DisplayPreferences, publish: Bool) {
         display = preferences
         try? store?.save(preferences)
@@ -1527,6 +1544,7 @@ public final class MatchStore {
         sharePresets()
         shareDisplay()
         shareHaptics()
+        shareAppearance()
         shareAccess()
     }
 
@@ -2056,6 +2074,7 @@ public final class MatchStore {
                 sharePresets()
                 shareDisplay()
                 shareHaptics()
+                shareAppearance()
                 shareRoleOnReconnect()
                 shareAccess()
                 shareWorkoutOnReconnect()
@@ -2195,6 +2214,11 @@ public final class MatchStore {
                 apply(merged, publish: false)
                 identifyAsMe()
             }
+            packet.reply?(encode(ownHello))
+
+        case .appearance(let incoming):
+            let merged = appearance.adopting(incoming)
+            if merged != appearance { apply(merged, publish: false) }
             packet.reply?(encode(ownHello))
 
         case .workout(var signal):
@@ -2792,6 +2816,12 @@ public final class MatchStore {
     private func shareHaptics() {
         guard haptics.hasBeenSet else { return }
         let payload = encode(.haptics(haptics))
+        Task { _ = await sendLive(payload) }
+    }
+
+    private func shareAppearance() {
+        guard appearance.hasBeenSet else { return }
+        let payload = encode(.appearance(appearance))
         Task { _ = await sendLive(payload) }
     }
 

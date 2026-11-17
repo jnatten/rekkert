@@ -133,19 +133,7 @@ struct CourtScoreboardView: View {
     }
 
     private func suddenDeathBanner(_ snapshot: ScoreboardSnapshot, deciding: Bool) -> some View {
-        VStack(spacing: 8) {
-            Text(deciding ? "Deciding point — receivers choose the side" : "Sudden death — receivers choose the side")
-                .font(.footnote.weight(.semibold))
-            Picker("Serve to", selection: Binding(
-                get: { snapshot.suddenDeathCourt ?? .deuce },
-                set: { model.store.chooseServeSide($0, round: round, court: court) }
-            )) {
-                Text("Right (deuce)").tag(ServeCourt.deuce)
-                Text("Left (ad)").tag(ServeCourt.ad)
-            }
-            .pickerStyle(.segmented)
-            .disabled(!model.store.canScore)
-        }
+        DecidingPointPicker(snapshot: snapshot, deciding: deciding) { model.store.chooseServeSide($0, round: round, court: court) }
         .frame(maxWidth: .infinity)
         .padding(12)
         .background(.orange.opacity(0.2))

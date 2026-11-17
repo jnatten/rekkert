@@ -59,7 +59,8 @@ nonisolated public final class FanOutTransport: PeerTransport, @unchecked Sendab
             // anybody else in. It goes between a phone and the wrist in the same pocket,
             // and stops there.
             // What was played on somebody's own wrist is for their own phone's history.
-            case .presets, .display, .role, .workout, .left, .haptics, .sharing, .displaced: false
+            // Which look somebody likes is theirs and their watch's.
+            case .presets, .display, .role, .workout, .left, .haptics, .sharing, .displaced, .appearance: false
             }
         }
     }
@@ -281,8 +282,8 @@ nonisolated public final class FanOutTransport: PeerTransport, @unchecked Sendab
     /// Whether a live send that missed its moment is still worth delivering late.
     static func keepsOverDelay(_ wire: Wire) -> Bool {
         switch wire {
-        case .events, .snapshot, .retired, .left, .role, .presets, .display, .haptics, .displaced, .access,
-             .sharingStopped: true
+        case .events, .snapshot, .retired, .left, .role, .presets, .display, .haptics, .appearance, .displaced,
+             .access, .sharingStopped: true
         case .workout(.finished), .workout(.series), .workout(.rated): true
         case .workout(.stop), .workout(.pause), .workout(.resume), .workout(.running),
              .workout(.paused), .workout(.idle), .workout(.skipped): false

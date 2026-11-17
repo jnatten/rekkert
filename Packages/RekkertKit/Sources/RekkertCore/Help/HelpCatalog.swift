@@ -880,6 +880,12 @@ public enum HelpCatalog {
                     example: "Midday sun washes the team colours out."
                 ),
                 HelpItem(
+                    "Service boxes",
+                    symbol: "square.split.2x1",
+                    what: "Each half drawn as its two service boxes, the one served from framed.",
+                    example: "See at a glance which box the serve goes from."
+                ),
+                HelpItem(
                     "Show on a TV",
                     symbol: "airplay.video",
                     also: ["appletv", "rectangle.on.rectangle", "switch.2"],
@@ -974,6 +980,12 @@ public enum HelpCatalog {
             picture: .phoneButtons,
             readme: ["Workouts", "Apple Health"],
             items: [
+                HelpItem(
+                    "Classic look",
+                    symbol: "paintbrush",
+                    what: "Rekkert as it looked before the redesign. Your watch follows.",
+                    example: "You'd rather keep the screens you know."
+                ),
                 HelpItem(
                     "Call the score",
                     symbol: "speaker.wave.2",

@@ -26,6 +26,11 @@ final class AppModel {
     var showingBoard = false
     var showingTVGuide = false
     var showingHelp = false
+    /// Home's navigation, held here so either look's Home opens where the other left off.
+    var homePath: [HomeRoute] = []
+    /// Settings or History opened over a match. Presented from the root, so it stays open when
+    /// the look changes under it.
+    var routeOverBoard: HomeRoute?
     /// Joined with the watch out of reach and notifications not allowed: the phone says the watch
     /// shows the match once Rekkert is opened on it (FR-027).
     var watchFollowsWhenOpened = false
@@ -51,6 +56,17 @@ final class AppModel {
     /// Joining is reachable from the start screen and from a match already in progress —
     /// somebody inviting you does not wait for you to have nothing on.
     var showingJoin = false
+
+    var look: Look {
+        #if DEBUG
+        #if os(watchOS)
+        if let look = WatchDemoLaunch.look { return look }
+        #else
+        if let look = DemoLaunch.look { return look }
+        #endif
+        #endif
+        return store.appearance.effectiveLook
+    }
     private let sessionStore: SessionStore?
     private var runTask: Task<Void, Never>?
 

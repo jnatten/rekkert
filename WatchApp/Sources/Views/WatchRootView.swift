@@ -10,8 +10,10 @@ struct WatchRootView: View {
     @State private var seenIdleStop: Date?
 
     var body: some View {
-        content
+        LookSwitch { content } refreshed: { content }
             .environment(\.teamPalette, TeamPalette(isSwapped: model.store.display.areColorsSwapped))
+            .environment(\.refreshedPalette, RefreshedPalette(isSwapped: model.store.display.areColorsSwapped))
+            .environment(\.look, model.look)
             // The workout page is only in the deck while one is running, so stopping it from
             // that page would otherwise leave the selection pointing at a page that has gone.
             .onChange(of: model.workout.isTracking) { _, isTracking in

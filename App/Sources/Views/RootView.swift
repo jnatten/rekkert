@@ -14,65 +14,11 @@ struct RootView: View {
     @State private var linkedCode: SessionCode?
 
     var body: some View {
-        Group {
-            if let since = model.store.state?.warmingUpSince {
-                WarmupView(since: since)
-            } else {
-                switch model.store.state {
-                case .none:
-                    if let result = model.store.lastResult {
-                        MatchResultView(state: result)
-                    } else {
-                        HomeView()
-                    }
-                case .traditional:
-                    TraditionalMatchView()
-                case .tournament:
-                    TournamentView()
-                case .winnerCourt:
-                    WinnerCourtView()
-                case .pointCount:
-                    PointCountMatchView()
-                case .friendly:
-                    FriendlyMatchView()
-                }
-            }
-        }
-        .environment(\.teamPalette, TeamPalette(isSwapped: model.store.display.areColorsSwapped))
-        .externalBoard(model)
-        .sheet(isPresented: Binding(
-            get: { model.showingShareCode },
-            set: { model.showingShareCode = $0 }
-        )) {
-            ShareCodeSheet()
-        }
-        .fullScreenCover(isPresented: Binding(
-            get: { model.showingBoard },
-            set: { model.showingBoard = $0 }
-        )) {
-            BoardCover()
-        }
-        .sheet(isPresented: Binding(
-            get: { model.showingTVGuide },
-            set: { model.showingTVGuide = $0 }
-        )) {
-            TVGuideSheet()
-        }
-        .sheet(isPresented: Binding(
-            get: { model.showingHelp },
-            set: { model.showingHelp = $0 }
-        )) {
-            HelpSheet()
-        }
-        .sheet(isPresented: Binding(
-            get: { model.showingJoin },
-            set: { model.showingJoin = $0 }
-        ), onDismiss: { linkedCode = nil }) {
-            JoinMatchSheet(
-                prefilled: linkedCode?.letters ?? "",
-                submitsImmediately: linkedCode != nil
-            )
-        }
+        content.environment(\.look, model.look)
+    }
+
+    private var content: some View {
+        presentations
         .onOpenURL(perform: open)
         // A link from the Camera arrives as a browsing activity, which `onOpenURL` never sees.
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
@@ -96,12 +42,17 @@ struct RootView: View {
             if DemoLaunch.board { model.showingBoard = true }
             if DemoLaunch.tvGuide { model.showingTVGuide = true }
             if DemoLaunch.help { model.showingHelp = true }
+            if DemoLaunch.settingsOverBoard { model.routeOverBoard = .settings }
             if DemoLaunch.tvShot { BoardCapture.start() }
             if DemoLaunch.isLandscape, let scene = UIApplication.shared.phoneScene {
                 scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
             }
             if DemoLaunch.isPortrait, let scene = UIApplication.shared.phoneScene {
                 scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
+            }
+            if DemoLaunch.flipLook {
+                try? await Task.sleep(for: .seconds(4))
+                model.store.setAppearance(model.store.appearance.effectiveLook == .classic ? .refreshed : .classic)
             }
             #endif
         }
@@ -281,6 +232,83 @@ struct RootView: View {
         }
         .sheet(isPresented: $explainingHealth, onDismiss: { model.workout.answerExplainer(false) }) {
             HealthExplainer { model.workout.answerExplainer($0) }
+        }
+    }
+
+    private var presentations: some View {
+        LookSwitch {
+            classicRoot
+        } refreshed: {
+            RefreshedRoot()
+        }
+        .environment(\.teamPalette, TeamPalette(isSwapped: model.store.display.areColorsSwapped))
+        .environment(\.refreshedPalette, RefreshedPalette(isSwapped: model.store.display.areColorsSwapped))
+        .externalBoard(model)
+        .sheet(isPresented: Binding(
+            get: { model.showingShareCode },
+            set: { model.showingShareCode = $0 }
+        )) {
+            LookSwitch { ShareCodeSheet() } refreshed: { ShareCodeSheet() }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { model.showingBoard },
+            set: { model.showingBoard = $0 }
+        )) {
+            LookSwitch { BoardCover() } refreshed: { BoardCover() }
+        }
+        .sheet(isPresented: Binding(
+            get: { model.showingTVGuide },
+            set: { model.showingTVGuide = $0 }
+        )) {
+            LookSwitch { TVGuideSheet() } refreshed: { TVGuideSheet() }
+        }
+        .sheet(isPresented: Binding(
+            get: { model.routeOverBoard != nil },
+            set: { if !$0 { model.routeOverBoard = nil } }
+        )) {
+            if let route = model.routeOverBoard { HomeRouteSheet(root: route) }
+        }
+        .sheet(isPresented: Binding(
+            get: { model.showingHelp },
+            set: { model.showingHelp = $0 }
+        )) {
+            LookSwitch { HelpSheet() } refreshed: { HelpSheet() }
+        }
+        .sheet(isPresented: Binding(
+            get: { model.showingJoin },
+            set: { model.showingJoin = $0 }
+        ), onDismiss: { linkedCode = nil }) {
+            LookSwitch {
+                JoinMatchSheet(prefilled: linkedCode?.letters ?? "", submitsImmediately: linkedCode != nil)
+            } refreshed: {
+                JoinMatchSheet(prefilled: linkedCode?.letters ?? "", submitsImmediately: linkedCode != nil)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var classicRoot: some View {
+        if let since = model.store.state?.warmingUpSince {
+            WarmupView(since: since)
+        } else {
+            switch model.store.state {
+            case .none:
+                if let result = model.store.lastResult {
+                    MatchResultView(state: result)
+                } else {
+                    HomeView()
+                }
+            case .traditional:
+                TraditionalMatchView()
+            case .tournament:
+                TournamentView()
+            case .winnerCourt:
+                WinnerCourtView()
+            case .pointCount:
+                PointCountMatchView()
+            case .friendly:
+                FriendlyMatchView()
+            }
         }
     }
 

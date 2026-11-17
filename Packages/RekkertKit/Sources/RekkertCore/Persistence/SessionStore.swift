@@ -439,6 +439,19 @@ public struct SessionStore: Sendable {
         try write(try encoder.encode(preferences), to: hapticsURL)
     }
 
+    private var appearanceURL: URL { directory.appending(path: "appearance.json") }
+
+    public func loadAppearance() -> AppearancePreference {
+        guard let data = try? Data(contentsOf: appearanceURL),
+              let preferences = try? decoder.decode(AppearancePreference.self, from: data)
+        else { return AppearancePreference() }
+        return preferences
+    }
+
+    public func save(_ preferences: AppearancePreference) throws {
+        try write(try encoder.encode(preferences), to: appearanceURL)
+    }
+
     private var shareAccessURL: URL { directory.appending(path: "share-access.json") }
 
     public func loadShareAccess() -> ShareAccess {
