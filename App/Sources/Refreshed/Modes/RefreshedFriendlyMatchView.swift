@@ -53,7 +53,7 @@ struct RefreshedFriendlyMatchView: View {
         }
         .fullScreenCover(isPresented: $fullscreen) { RefreshedFullscreen() }
         .sheet(isPresented: $showingRounds) {
-            if let session { FriendlyRoundsSheet(session: session) }
+            if let session { RefreshedFriendlyRoundsSheet(session: session) }
         }
         .task {
             #if DEBUG

@@ -105,9 +105,27 @@ struct BoardChrome<Board: View>: View {
 
     @ViewBuilder
     private var menuExtras: some View {
+        ServiceBoxesToggle()
+        SettingsAndHistoryItems()
+    }
+}
+
+struct ServiceBoxesToggle: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
         Toggle(isOn: Bindable(model.fullscreen).showsServiceBoxes) {
             Label("Service boxes", systemImage: "square.split.2x1")
         }
+    }
+}
+
+/// Settings and History over whatever is in play, presented from the root so they stay open
+/// when the look changes.
+struct SettingsAndHistoryItems: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
         Button("Settings…", systemImage: "gearshape") { model.routeOverBoard = .settings }
         Button("History…", systemImage: "clock.arrow.circlepath") { model.routeOverBoard = .list }
     }

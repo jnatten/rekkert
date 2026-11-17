@@ -235,7 +235,7 @@ final class AppModel {
         sharing.onJoined = { [weak self] in self?.beckonTheWatch() }
         sharing.onStoppedByHost = { [store] host, reason in Task { await store.sendDurably(.hostStoppedSharing(host: host, reason: reason)) } }
         store.onSharing = { [weak self] signal in self?.joinFromWatch(signal) }
-        liveScore.follow(store)
+        liveScore.follow(store, look: { [unowned self] in self.look })
         #endif
         #if os(watchOS)
         // The store carries the points and holds no opinion about them; the wrist has the

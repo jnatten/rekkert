@@ -123,6 +123,11 @@ enum DemoLaunch {
         ProcessInfo.processInfo.arguments.contains("-rekkert-demo-health-explainer")
     }
 
+    /// Opens the new look's Presets sheet from Home.
+    static var editPresets: Bool {
+        ProcessInfo.processInfo.arguments.contains("-rekkert-demo-edit-presets")
+    }
+
     /// Opens a friendly's rounds-and-standings sheet.
     static var openRounds: Bool {
         ProcessInfo.processInfo.arguments.contains("-rekkert-demo-rounds-sheet")
@@ -159,6 +164,9 @@ enum DemoLaunch {
         guard parts.count == 2 else { return nil }
         return CourtRef(round: parts[0], court: parts[1])
     }
+
+    /// Opens a tournament on another tab: -rekkert-demo-tab standings|rounds
+    static var tab: String? { value(for: "-rekkert-demo-tab") }
 
     /// Asks whether to finish as if the planned last round had just been played out.
     static var finishOffer: Bool {

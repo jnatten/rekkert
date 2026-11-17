@@ -127,9 +127,25 @@ struct LiveScoreTests {
         #expect(decoded == score)
     }
 
+    @Test func theLookTravels() throws {
+        let state = match { $0.initialState() }
+        let score = LiveScore.make(from: state, display: DisplayPreferences(), look: .refreshed)
+        #expect(score.look == .refreshed)
+        let decoded = try JSONDecoder().decode(LiveScore.self, from: JSONEncoder().encode(score))
+        #expect(decoded.look == .refreshed)
+    }
+
+    @Test func contentFromBeforeTheLookDrawsClassic() throws {
+        let state = match { $0.initialState() }
+        let older = LiveScore.make(from: state, display: DisplayPreferences())
+        let data = try JSONEncoder().encode(older)
+        #expect(!String(decoding: data, as: UTF8.self).contains("\"look\""))
+        #expect(try JSONDecoder().decode(LiveScore.self, from: data).look == nil)
+    }
+
     @Test func aBigAmericanoFitsInsideTheLimit() throws {
         let log = tournament(players: 32, courts: 8) { "Kristoffersen-Haugland \($0)" }
-        let score = LiveScore.make(from: try #require(SessionReducer.state(of: log)), display: DisplayPreferences())
+        let score = LiveScore.make(from: try #require(SessionReducer.state(of: log)), display: DisplayPreferences(), look: .refreshed)
 
         #expect(score.boards.count == 8)
         #expect(try JSONEncoder().encode(score).count < 4096, "ActivityKit refuses content over 4 KB")

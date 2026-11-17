@@ -299,6 +299,32 @@ propped up with a side of the court in front of it — but the button is on both
 watch flips the phone from the wrist without anyone walking over to it. Flipping also turns
 the games line round, so it reads the same direction as the numbers above it.
 
+## The look
+
+Rekkert comes in two looks. The new one is Apple's own current style, taken all the way:
+floating glass controls, calm cards, rounded figures. The scoreboard in portrait puts the
+far team on top and the near team below, with a scorecard between them holding the games of
+every set, the set and the 40–40 rule. Full screen shows the point score and nothing else
+but a small capsule with the games and the set. The classic look is the app as it was
+before, screen for screen.
+
+**Classic look**, at the top of Settings, switches between them at once, mid-match too, and
+nothing else changes: not the match, not History, not any other setting. A phone's own
+watch follows it. Nobody else's phone does: on a shared match each phone draws its own look,
+and the look never travels with a match, a preset or a code. The Lock Screen and the TV
+follow the phone they belong to.
+
+The new look can draw the serve as the court itself. **Service boxes**, in Settings and in
+the match menu, splits each team's half into its two service boxes and frames the one the
+serve is struck from, in place of the small two-cell badge; it is kept on that phone alone,
+like blackout. The watch has its own two settings in its menu, kept on that watch:
+**Serve**, the badge or service boxes, and **Layout**, the two teams side by side or one
+above the other. Whichever way a board is drawn, the lit box is the one the server is
+standing in, seen from where that screen is.
+
+The new look also puts Settings and History in the match menu, and asks first before
+anything that ends, leaves or deletes something.
+
 ## Full screen
 
 Any scoreboard has a full-screen button. It fills the display with the two numbers, turns

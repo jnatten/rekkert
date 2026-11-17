@@ -34,7 +34,7 @@ struct StandingRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(standing.player.name)
-                Text(subtitle)
+                Text(standing.summary(isLadder: isLadder))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if let away = AwayText.stretches(standing.away) {
@@ -46,20 +46,8 @@ struct StandingRow: View {
 
             Spacer()
 
-            Text("\(isLadder ? standing.roundsWon : standing.total)")
+            Text("\(standing.figure(isLadder: isLadder))")
                 .font(.title3.bold().monospacedDigit())
         }
-    }
-
-    private var subtitle: String {
-        if isLadder {
-            var parts = [standing.court.map { "Court \($0 + 1)" } ?? "Sat out", "\(standing.roundsWon) of \(standing.roundsPlayed) won"]
-            parts.append(standing.differential >= 0 ? "+\(standing.differential)" : "\(standing.differential)")
-            return parts.joined(separator: " · ")
-        }
-        var parts = ["\(standing.roundsPlayed) played"]
-        if standing.sitOuts > 0 { parts.append("\(standing.sitOuts) sat out (+\(standing.compensation))") }
-        parts.append(standing.differential >= 0 ? "+\(standing.differential)" : "\(standing.differential)")
-        return parts.joined(separator: " · ")
     }
 }

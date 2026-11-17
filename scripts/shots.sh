@@ -5,6 +5,8 @@
 #   scripts/shots.sh --docs       # only the ones docs/index.html shows
 #   scripts/shots.sh --store      # only the App Store set
 #   scripts/shots.sh --no-build   # reuse whatever is already in .build/shots
+#   scripts/shots.sh --classic    # the same set in the classic look, into .build/shots/raw-classic
+#                                 # only, to compare against; nothing is published from it
 #
 # Docs images land in docs/images/ at the sizes index.html declares. App Store images
 # land in fastlane/screenshots/en-US/ at the simulator's own resolution, which is where
@@ -20,11 +22,14 @@ cd "$(dirname "$0")/.."
 DO_DOCS=1
 DO_STORE=1
 BUILD=1
+LOOK=refreshed
+PUBLISH=1
 for arg in "$@"; do
   case "$arg" in
     --docs) DO_STORE=0 ;;
     --store) DO_DOCS=0 ;;
     --no-build) BUILD=0 ;;
+    --classic) LOOK=classic; PUBLISH=0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -39,6 +44,7 @@ IPAD_NAME=${REKKERT_SHOTS_IPAD:-"iPad Pro 13-inch (M5)"}
 
 DD=.build/shots
 RAW=.build/shots/raw
+[ "$LOOK" = classic ] && RAW=.build/shots/raw-classic
 STORE=fastlane/screenshots/en-US
 CREATIVE=fastlane/creative/en-US
 IOS_ID=dev.natten.rekkert
@@ -115,7 +121,7 @@ shoot() {
   xcrun simctl terminate "$udid" "$bundle" >/dev/null 2>&1 || true
   xcrun simctl uninstall "$udid" "$bundle" >/dev/null 2>&1 || true
   xcrun simctl install "$udid" "$app"
-  xcrun simctl launch "$udid" "$bundle" "$@" >/dev/null
+  xcrun simctl launch "$udid" "$bundle" "$@" -rekkert-demo-look "$LOOK" >/dev/null
   sleep "$SETTLE"
   xcrun simctl io "$udid" screenshot "$out" >/dev/null 2>&1
   echo "  $out"
@@ -139,8 +145,18 @@ if [ "$DO_STORE" = 1 ]; then
   shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/player.png" -rekkert-demo-players Jonas
   shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/workout.png" -rekkert-demo-workouts 0
 fi
+if [ "$LOOK" = refreshed ]; then
+  # The new look's own options, for review rather than for the listing.
+  shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/match-portrait-new.png" "${SCORE[@]}" -rekkert-demo-portrait
+  shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/match-boxes-portrait.png" "${SCORE[@]}" -rekkert-demo-service-boxes -rekkert-demo-portrait
+fi
 # Landscape last: the simulator stays turned until something turns it back.
 shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/match.png" "${SCORE[@]}" -rekkert-demo-landscape
+if [ "$LOOK" = refreshed ]; then
+  shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/match-boxes.png" "${SCORE[@]}" -rekkert-demo-service-boxes -rekkert-demo-landscape
+  shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/fullscreen-boxes.png" "${SCORE[@]}" -rekkert-demo-fullscreen -rekkert-demo-service-boxes -rekkert-demo-landscape
+  shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/board-serve.png" "${SCORE[@]}" -rekkert-demo-board -rekkert-demo-service-boxes -rekkert-demo-landscape
+fi
 if [ "$DO_STORE" = 1 ]; then
   # The listing's first image. Search results show a landscape first shot on its own.
   shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/match-workout.png" "${SCORE[@]}" -rekkert-demo-workout -rekkert-demo-landscape
@@ -152,6 +168,11 @@ fi
 echo "==> Apple Watch"
 shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch.png" "${SCORE[@]}"
 shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-controls.png" "${SCORE[@]}" -rekkert-demo-watch-page controls
+if [ "$LOOK" = refreshed ]; then
+  shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-stacked.png" "${SCORE[@]}" -rekkert-demo-watch-layout stacked
+  shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-boxes.png" "${SCORE[@]}" -rekkert-demo-watch-serve boxes
+  shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-tap-anywhere.png" "${SCORE[@]}" -rekkert-demo-tap-anywhere
+fi
 # The workout, counting and held. Only the counting one is shipped; the held one and its
 # menu stay raw, because a stopped clock needs a sentence to explain and neither the page
 # nor the listing has one to spare.
@@ -185,7 +206,7 @@ if [ "$DO_STORE" = 1 ]; then
   shoot "$IPAD" "$IOS_APP" "$IOS_ID" "$RAW/ipad-board.png" -rekkert-demo americano -rekkert-demo-courts 4 -rekkert-demo-rounds -rekkert-demo-board
 fi
 
-if [ "$DO_DOCS" = 1 ]; then
+if [ "$PUBLISH" = 1 ] && [ "$DO_DOCS" = 1 ]; then
   echo "==> docs/images"
   cp "$RAW/watch.png" "$RAW/watch-controls.png" "$RAW/watch-workout.png" docs/images/
   for name in home americano friendly; do
@@ -215,7 +236,7 @@ print(f"  ok: {len(declared)} images match the sizes index.html declares")
 PY
 fi
 
-if [ "$DO_STORE" = 1 ]; then
+if [ "$PUBLISH" = 1 ] && [ "$DO_STORE" = 1 ]; then
   echo "==> $STORE"
   # One flat folder per locale is deliver's own layout: it reads the device from each
   # image's pixel size, so the names only decide the order they appear in the listing.

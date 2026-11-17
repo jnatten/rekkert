@@ -10,7 +10,7 @@ struct WatchRootView: View {
     @State private var seenIdleStop: Date?
 
     var body: some View {
-        LookSwitch { content } refreshed: { content }
+        LookSwitch { content } refreshed: { RefreshedWatchRoot(selection: $selection) }
             .environment(\.teamPalette, TeamPalette(isSwapped: model.store.display.areColorsSwapped))
             .environment(\.refreshedPalette, RefreshedPalette(isSwapped: model.store.display.areColorsSwapped))
             .environment(\.look, model.look)
@@ -87,7 +87,8 @@ struct WatchRootView: View {
                 get: { model.workout.explaining != nil },
                 set: { if !$0 { model.workout.answerExplainer(false) } }
             )) {
-                WatchHealthExplainer()
+                LookSwitch { WatchHealthExplainer() } refreshed: { RefreshedWatchHealthExplainer() }
+                    .environment(\.look, model.look)
             }
     }
 
@@ -219,7 +220,7 @@ struct WatchPhonesMatchBanner: View {
     var body: some View {
         if let elsewhere {
             VStack(spacing: 4) {
-                Text(model.standIn.phonesHostName.map { "Your iPhone is on \($0)'s match" } ?? "Your iPhone is on a shared match")
+                Text(WatchCourt.phonesMatch(host: model.standIn.phonesHostName))
                     .font(.footnote.weight(.semibold))
                     .multilineTextAlignment(.center)
                 switch elsewhere {
@@ -274,7 +275,7 @@ private struct AsksBeforeTakingThePhoneOff: ViewModifier {
     }
 }
 
-private extension View {
+extension View {
     func asksBeforeTakingThePhoneOff(_ pending: Binding<(() -> Void)?>) -> some View {
         modifier(AsksBeforeTakingThePhoneOff(pending: pending))
     }

@@ -14,6 +14,7 @@ struct WatchCourtPage: View {
     @State private var page = WatchCourtPage.startPage
 
     private var palette: TeamPalette { base.court(court) }
+    private var watchBoard: WatchBoard { WatchBoard(model: model, round: round, court: court) }
 
     var body: some View {
         content
@@ -24,21 +25,7 @@ struct WatchCourtPage: View {
             .environment(\.nearTeam, nearTeam)
     }
 
-    /// The board this page is showing, which is what an answer about sides belongs to.
-    private var board: WatchSidePreferences.Board {
-        WatchSidePreferences.Board(session: model.store.log.sessionID, round: round, court: court)
-    }
-
-    /// The team of whoever the wearer said they are in a tournament, when they are on this
-    /// court; otherwise the answer given for this board.
-    private var nearTeam: TeamSide {
-        playingAs ?? model.sides.nearTeam(display: model.store.display, board: board)
-    }
-
-    private var playingAs: TeamSide? {
-        guard let me = model.store.me, case .tournament(let tournament)? = model.store.state else { return nil }
-        return tournament.side(of: me, round: round, court: court)
-    }
+    private var nearTeam: TeamSide { watchBoard.nearTeam }
 
     @ViewBuilder
     private var content: some View {
@@ -56,24 +43,7 @@ struct WatchCourtPage: View {
         }
     }
 
-    private var tapsAnywhere: Bool { model.store.haptics.tapAnywhere }
-
-    private var linkNotice: String? {
-        #if DEBUG
-        if WatchDemoLaunch.link == "reconnecting" { return WatchStandIn.Status.lookingForTheMatch.line }
-        if WatchDemoLaunch.link == "down" { return WatchStandIn.Status.phoneOutOfReach.line }
-        if WatchDemoLaunch.phonesMatchElsewhere != nil { return "Your iPhone is on a shared match" }
-        #endif
-        // One line fits, and the match comes first: in step, nothing is said at all.
-        if let line = model.standIn.statuses.first(where: { $0 != .onTheHostsPhone })?.line { return line }
-        // A match of the wrist's own, with its phone on the shared one (FR-016).
-        if model.standIn.phonesMatchElsewhere != nil {
-            return model.standIn.phonesHostName.map { "Your iPhone is on \($0)'s match" } ?? "Your iPhone is on a shared match"
-        }
-        // The host's: how many are on, in reach or not, as everywhere else (spec 005, FR-014).
-        guard model.store.canEndSession, let hosting = model.standIn.hosting, hosting.isSharing else { return nil }
-        return "Sharing · \(hosting.countLine)"
-    }
+    private var tapsAnywhere: Bool { watchBoard.tapsAnywhere }
 
     @ViewBuilder
     private func scoreboard(_ snapshot: ScoreboardSnapshot) -> some View {
@@ -95,7 +65,7 @@ struct WatchCourtPage: View {
                 compact: true,
                 layout: layout,
                 takesTaps: !tapsAnywhere && model.store.canScore,
-                notice: linkNotice,
+                notice: watchBoard.linkNotice,
                 onTap: score,
                 onUndo: undo,
                 badge: { heartRate }
@@ -214,21 +184,9 @@ struct WatchCourtPage: View {
         }
     }
 
-    private var snapshot: ScoreboardSnapshot? {
-        model.store.state.flatMap { ScoreboardSnapshot.make(from: $0, round: round, court: court) }
-    }
+    private var snapshot: ScoreboardSnapshot? { watchBoard.snapshot }
 
-    /// Whichever way this wrist has asked to read the court. Blue reads first by default:
-    /// the watch is glanced at rather than studied, and on a screen this size the colour you
-    /// are is the thing you are looking for — so swapping the colours swaps the sides with
-    /// them, and a court that turns over moves nothing until somebody says it should.
-    private var layout: ScoreboardLayout {
-        model.sides.layout(
-            court: snapshot?.endsSwapped ?? false,
-            display: model.store.display,
-            session: model.store.log.sessionID
-        )
-    }
+    private var layout: ScoreboardLayout { watchBoard.layout(snapshot) }
 
     private func courtControls(_ snapshot: ScoreboardSnapshot) -> some View {
         VStack(spacing: 4) {
@@ -251,10 +209,10 @@ struct WatchCourtPage: View {
             // Which of the two you are, which decides the end the serve is drawn from. Blue
             // unless you say otherwise, so this is only for somebody who would rather not be.
             // Already answered by who you are, when you have said and this is your court.
-            if playingAs == nil {
+            if watchBoard.playingAs == nil {
                 Button("I'm the \(palette.name(nearTeam.other)) team", systemImage: "person.fill") {
                     WKInterfaceDevice.current().play(.click)
-                    model.sides.chooseOtherSide(display: model.store.display, board: board)
+                    model.sides.chooseOtherSide(display: model.store.display, board: watchBoard.board)
                 }
                 .accessibilityHint("You are the \(palette.name(nearTeam)) team")
             }
@@ -263,13 +221,7 @@ struct WatchCourtPage: View {
     }
 
     private func serveSideButton(_ title: String, court: ServeCourt, snapshot: ScoreboardSnapshot) -> some View {
-        Button(title) {
-            if isOneOfSeveralCourts {
-                model.store.chooseServeSide(court, round: round, court: self.court)
-            } else {
-                model.store.chooseServeSide(court)
-            }
-        }
+        Button(title) { watchBoard.chooseServeSide(court) }
             .font(.system(size: 12))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -280,28 +232,11 @@ struct WatchCourtPage: View {
             .tint(snapshot.suddenDeathCourt == court ? .orange : nil)
     }
 
-    private func score(_ side: TeamSide) {
-        guard model.store.canScore else { return }
-        // Silent when the buzz is on: it lands a moment later and says more, and a click in
-        // front of it is the same news twice.
-        if model.haptics.clicksOnTap { WKInterfaceDevice.current().play(.click) }
-        model.store.tap(round: round, court: court, team: side)
-    }
+    private func score(_ side: TeamSide) { watchBoard.score(side) }
 
-    /// A tournament court is one of several, and somebody else's court is not this one's to
-    /// take back.
-    private var isOneOfSeveralCourts: Bool {
-        if case .tournament = model.store.state { true } else { false }
-    }
+    private var canUndo: Bool { watchBoard.canUndo }
 
-    private var canUndo: Bool {
-        isOneOfSeveralCourts ? model.store.canUndo(round: round, court: court) : model.store.canUndo
-    }
-
-    private func undo() {
-        WKInterfaceDevice.current().play(.retry)
-        if isOneOfSeveralCourts { model.store.undoLast(round: round, court: court) } else { model.store.undoLast() }
-    }
+    private func undo() { watchBoard.undo() }
 
     /// Set before the tab view exists rather than in a task: handed a selection after its
     /// pages have registered, it falls back to the first one.
@@ -316,14 +251,14 @@ struct WatchCourtPage: View {
     /// Crown-driven correction. watchOS Steppers bind to the Digital Crown when focused.
     @ViewBuilder
     private func correction(_ snapshot: ScoreboardSnapshot) -> some View {
-        if model.store.canScore, case .tournament(let tournament)? = model.store.state, !tournament.isLadder, !snapshot.isLocked {
+        if watchBoard.canCorrect(snapshot) {
             VStack(spacing: 4) {
                 Text("Fix score").font(.system(size: 11)).foregroundStyle(.secondary)
                 ForEach(layout.order, id: \.self) { side in
-                    Stepper(value: binding(side, snapshot: snapshot), in: 0 ... 99) {
+                    Stepper(value: watchBoard.pointsBinding(side, snapshot: snapshot), in: 0 ... 99) {
                         HStack {
                             Circle().fill(palette.color(side)).frame(width: 6, height: 6)
-                            Text("\(points(snapshot)[side])").monospacedDigit()
+                            Text("\(watchBoard.points(snapshot)[side])").monospacedDigit()
                         }
                         .font(.footnote)
                     }
@@ -331,21 +266,6 @@ struct WatchCourtPage: View {
             }
             .padding(.top, 4)
         }
-    }
-
-    private func points(_ snapshot: ScoreboardSnapshot) -> BySide<Int> {
-        BySide(a: Int(snapshot.primary.a) ?? 0, b: Int(snapshot.primary.b) ?? 0)
-    }
-
-    private func binding(_ side: TeamSide, snapshot: ScoreboardSnapshot) -> Binding<Int> {
-        Binding(
-            get: { points(snapshot)[side] },
-            set: { newValue in
-                var updated = points(snapshot)
-                updated[side] = newValue
-                model.store.setScore(round: round, court: court, points: updated)
-            }
-        )
     }
 }
 

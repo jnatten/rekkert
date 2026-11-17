@@ -7,7 +7,7 @@ import WatchKit
 /// scoring screen so a stray tap cannot finish a round.
 struct WatchMenuView: View {
     @Environment(AppModel.self) private var model
-    @State private var confirming: Confirmation?
+    @State private var confirming: WatchMenu.Confirmation?
     @State private var choosingMe = false
     @State private var joiningAgain = false
     @State private var showingCode = false
@@ -16,28 +16,8 @@ struct WatchMenuView: View {
     @State private var confirmingLeave = false
     @State private var joiningAnother = false
 
-    private enum Confirmation: String, Identifiable {
-        case endRound, nextRound, finish, discard
-        var id: String { rawValue }
-
-        var question: String {
-            switch self {
-            case .endRound: "End this round?"
-            case .nextRound: "Finish the round and draw the next?"
-            case .finish: "Finish and save?"
-            case .discard: "Call this off without saving?"
-            }
-        }
-
-        var confirmLabel: String {
-            switch self {
-            case .endRound: "End round"
-            case .nextRound: "Next round"
-            case .finish: "Finish"
-            case .discard: "Discard"
-            }
-        }
-    }
+    private var state: WatchMenuState { WatchMenuState(model: model) }
+    private var menu: WatchMenu { state.menu }
 
     var body: some View {
         ScrollView {
@@ -61,51 +41,17 @@ struct WatchMenuView: View {
 
                 WatchWorkoutButton()
 
-                if isWinnerCourt, !isWarmingUp, model.store.canRunRounds {
-                    action("End round", systemImage: "flag.pattern.checkered", tint: .orange) {
-                        confirming = .endRound
+                ForEach(menu.roundActions) { row in
+                    action(row.title, systemImage: row.symbol, tint: tint(row)) {
+                        confirming = state.tap(row)
                     }
+                    .disabled(!row.isEnabled)
                 }
                 if case .tournament(let tournament)? = model.store.state {
-                    if model.store.canRunRounds, !isWarmingUp, tournament.isLadder, let round = tournament.currentRound,
-                       !round.isCancelled, !round.isEnded {
-                        if let clock = round.clock {
-                            action(clock.isPaused ? "Resume" : "Pause", systemImage: clock.isPaused ? "play.fill" : "pause.fill") {
-                                WKInterfaceDevice.current().play(.click)
-                                if clock.isPaused { model.store.resumeRound() } else { model.store.pauseRound() }
-                            }
-                            action("Add 2 min", systemImage: "plus.circle") {
-                                WKInterfaceDevice.current().play(.click)
-                                model.store.snoozeRound(minutes: 2)
-                            }
-                        }
-                        if !tournament.isDone(round) {
-                            action("End round", systemImage: "flag.pattern.checkered", tint: .orange) {
-                                confirming = .endRound
-                            }
-                        }
-                    }
-                    if finishesFirst {
-                        action("Finish & save", systemImage: "stop.circle", tint: .red) {
-                            confirming = .finish
-                        }
-                    }
-                    if model.store.canRunRounds, !isWarmingUp {
-                        action(
-                            tournament.plan?.isReached == true ? "Another round" : "Next round",
-                            systemImage: "arrow.right.circle.fill", tint: .blue
-                        ) {
-                            confirming = .nextRound
-                        }
-                        .disabled(tournament.isLadder && !tournament.canDrawNextRound)
-                    }
-                    action(
-                        "Me: \(model.store.me.flatMap(tournament.player)?.name ?? "Not set")",
-                        systemImage: "person.crop.circle"
-                    ) {
+                    action(WatchMenu.me(model.store.me, in: tournament), systemImage: "person.crop.circle") {
                         choosingMe = true
                     }
-                    .accessibilityHint("Only your court buzzes, and your team follows you each round")
+                    .accessibilityHint(WatchMenu.meHint)
                     .sheet(isPresented: $choosingMe) {
                         List {
                             Button("Nobody") { choose(nil) }
@@ -115,20 +61,6 @@ struct WatchMenuView: View {
                         }
                     }
                 }
-                if model.store.canRunRounds, !isWarmingUp, let round = friendlyRound {
-                    // One button, whichever the round is asking for: draw the next one when
-                    // this is over, stop this one where it stands while it is not.
-                    if round.isFinished {
-                        action("Next round", systemImage: "arrow.right.circle.fill", tint: .blue) {
-                            confirming = .nextRound
-                        }
-                    } else {
-                        action("End round", systemImage: "flag.pattern.checkered", tint: .orange) {
-                            confirming = .endRound
-                        }
-                        .disabled(!round.wasPlayed)
-                    }
-                }
 
                 // This wrist. Cycles rather than opening a picker: the page is a column of
                 // buttons rather than a form, and there are only three of them to walk past.
@@ -136,14 +68,14 @@ struct WatchMenuView: View {
                     WKInterfaceDevice.current().play(.click)
                     model.sides.mode = model.sides.mode.next
                 }
-                .accessibilityHint(sidesHint)
+                .accessibilityHint(state.sidesHint)
 
                 // Whatever the mode, this means this watch: it takes it to manual and turns
                 // the board from wherever it is now.
                 action("Swap sides", systemImage: "rectangle.2.swap") {
                     WKInterfaceDevice.current().play(.click)
                     model.sides.flip(
-                        from: layout,
+                        from: state.layout,
                         display: model.store.display,
                         session: model.store.log.sessionID
                     )
@@ -164,7 +96,7 @@ struct WatchMenuView: View {
                     model.store.toggleScoreboardMirrored()
                 }
 
-                if !isWarmingUp {
+                if menu.offersUndo {
                     action("Undo", systemImage: "arrow.uturn.backward") {
                         WKInterfaceDevice.current().play(.retry)
                         model.store.undoLast()
@@ -172,20 +104,9 @@ struct WatchMenuView: View {
                     .disabled(!model.store.canUndo)
                 }
 
-                if model.store.canEndSession {
-                    if hasResults, !finishesFirst {
-                        action("Finish & save", systemImage: "stop.circle", tint: .red) {
-                            confirming = .finish
-                        }
-                    }
-
-                    action(hasResults ? "Discard" : "Call it off", systemImage: "trash", tint: .red) {
-                        confirming = .discard
-                    }
-                } else {
-                    // Somebody else's match: step off it rather than end it for them.
-                    action("Leave", systemImage: "rectangle.portrait.and.arrow.right") {
-                        confirmingLeave = true
+                ForEach(menu.endings) { ending in
+                    action(ending.title, systemImage: ending.symbol, tint: ending.confirmation?.endsSession == true ? .red : nil) {
+                        if let confirmation = ending.confirmation { confirming = confirmation } else { confirmingLeave = true }
                     }
                 }
 
@@ -211,7 +132,7 @@ struct WatchMenuView: View {
         .sheet(isPresented: $joiningAgain) { WatchJoinView() }
         .sheet(isPresented: $joiningAnother) { WatchJoinView() }
         .confirmationDialog(
-            model.store.hostName.map { "Leave \($0)'s sharing? Your iPhone leaves too." } ?? "Leave the host's sharing? Your iPhone leaves too.",
+            state.leaveQuestion,
             isPresented: $confirmingLeave,
             titleVisibility: .visible
         ) {
@@ -228,7 +149,7 @@ struct WatchMenuView: View {
             #endif
         }
         .sheet(isPresented: $showingGuests) { NavigationStack { WatchGuestsView() } }
-        .confirmationDialog("Stop sharing? Everyone else stops following your matches.", isPresented: $confirmingStopSharing, titleVisibility: .visible) {
+        .confirmationDialog(WatchMenu.stopSharingQuestion, isPresented: $confirmingStopSharing, titleVisibility: .visible) {
             Button("Stop sharing", role: .destructive) {
                 WKInterfaceDevice.current().play(.click)
                 model.standIn.stopHosting()
@@ -239,14 +160,14 @@ struct WatchMenuView: View {
         // captures it. Reading `confirming` inside the action instead would race the
         // dialog's own dismissal, which clears it — and the button would do nothing.
         .confirmationDialog(
-            confirming.map(question) ?? "",
+            confirming.map(state.question) ?? "",
             isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
             titleVisibility: .visible,
             presenting: confirming
         ) { pending in
             Button(
                 pending.confirmLabel,
-                role: pending == .finish || pending == .discard ? .destructive : nil
+                role: pending.endsSession ? .destructive : nil
             ) {
                 perform(pending)
             }
@@ -254,41 +175,11 @@ struct WatchMenuView: View {
         }
     }
 
-    /// A friendly ends a round rather than a set, and draws rather than finishes — so the
-    /// questions the dialog asks are its own.
-    private func question(_ pending: Confirmation) -> String {
-        if pending == .nextRound, case .tournament(let tournament)? = model.store.state,
-           tournament.plan?.isReached == true {
-            return tournament.length == .fullRotation
-                ? "Everyone has partnered everyone. Play another round?"
-                : "The planned rounds are played. Play another?"
-        }
-        if case .tournament(let tournament)? = model.store.state, tournament.isLadder {
-            switch pending {
-            case .endRound: return "End the round on every court?"
-            case .nextRound: return "Draw the next round?"
-            case .finish, .discard: return pending.question
-            }
-        }
-        guard friendlyRound != nil else { return pending.question }
-        switch pending {
-        case .endRound: return "Stop this round where it stands?"
-        case .nextRound: return "Draw the next round?"
-        case .finish, .discard: return pending.question
-        }
-    }
-
-    /// Once the planned rounds are played, finishing is what comes next.
-    private var finishesFirst: Bool {
-        guard case .tournament(let tournament)? = model.store.state else { return false }
-        return tournament.plan?.isReached == true && model.store.canEndSession && hasResults
-    }
-
     /// The host's: a match of the wrist's own, which the phone shares or can. None of it shows on
     /// a guest's watch (FR-020).
     @ViewBuilder
     private var sharing: some View {
-        if model.store.state != nil, model.store.canEndSession {
+        if menu.offersSharing {
             if model.standIn.hosting?.isSharing == true {
                 action("Code", systemImage: "qrcode") { showingCode = true }
                 action("Who's on", systemImage: "person.2") { showingGuests = true }
@@ -312,7 +203,7 @@ struct WatchMenuView: View {
             )
             .foregroundStyle(model.store.isPairReachable ? .green : .secondary)
 
-            ForEach(model.standIn.statuses.filter { $0 != .phoneOutOfReach }, id: \.line) { status in
+            ForEach(state.matchStatuses, id: \.line) { status in
                 Label(status.line, systemImage: "applewatch.radiowaves.left.and.right")
                     .foregroundStyle(status == .onTheHostsPhone ? .green : .orange)
                     .multilineTextAlignment(.center)
@@ -347,65 +238,17 @@ struct WatchMenuView: View {
         choosingMe = false
     }
 
-    private func perform(_ action: Confirmation) {
-        switch action {
-        case .endRound:
-            WKInterfaceDevice.current().play(.success)
-            model.store.endRound()
-        case .nextRound:
-            WKInterfaceDevice.current().play(.success)
-            if case .tournament(let tournament)? = model.store.state, !tournament.isLadder,
-               let round = tournament.currentRound {
-                model.store.setRoundConfirmed(round.index, true)
-            }
-            model.store.nextRound()
-        case .finish:
-            WKInterfaceDevice.current().play(.success)
-            model.finishSession()
-        case .discard:
-            WKInterfaceDevice.current().play(.success)
-            model.discard()
-        }
+    private func perform(_ action: WatchMenu.Confirmation) {
+        state.perform(action)
         confirming = nil
     }
 
-    /// What the scoreboard page is drawing now, so "Swap sides" turns the board the wearer
-    /// is actually looking at rather than one worked out a second way.
-    private var layout: ScoreboardLayout {
-        model.sides.layout(
-            court: model.store.state
-                .flatMap { ScoreboardSnapshot.make(from: $0, round: currentRoundIndex, court: 0) }?
-                .endsSwapped ?? false,
-            display: model.store.display,
-            session: model.store.log.sessionID
-        )
-    }
-
-    /// Named apart from the `round` a friendly binds above, which is the round itself.
-    private var currentRoundIndex: Int {
-        guard case .friendly(let session)? = model.store.state else { return 0 }
-        return session.currentIndex
-    }
-
-    private var sidesHint: String {
-        switch model.sides.mode {
-        case .fixed: "Blue stays on the left"
-        case .followPhone: "Turns over whenever the phone does"
-        case .manual: "Turns over only when you say so"
+    private func tint(_ row: WatchMenu.RoundAction) -> Color? {
+        switch row {
+        case .endRound: .orange
+        case .finish: .red
+        case .nextRound: .blue
+        case .pause, .resume, .addTime: nil
         }
-    }
-
-    private var hasResults: Bool { !isWarmingUp && model.store.state?.hasResults ?? false }
-
-    private var isWarmingUp: Bool { model.store.state?.warmingUpSince != nil }
-
-    private var isWinnerCourt: Bool {
-        if case .winnerCourt? = model.store.state { return true }
-        return false
-    }
-
-    private var friendlyRound: FriendlyRound? {
-        guard case .friendly(let session)? = model.store.state else { return nil }
-        return session.currentRound
     }
 }

@@ -6,8 +6,7 @@ struct HomeView: View {
     @State private var newMatch: GameMode?
     @State private var editMode: EditMode = .inactive
     @State private var editingPreset: Preset?
-    @State private var renaming: Preset?
-    @State private var renameText = ""
+    @State private var renaming = PresetRenaming()
     @State private var pendingPreset: Preset?
 
     var body: some View {
@@ -19,10 +18,8 @@ struct HomeView: View {
                             Button {
                                 if editMode.isEditing {
                                     editingPreset = preset
-                                } else if model.store.startingOwnMatchLeavesSharing {
-                                    pendingPreset = preset
                                 } else {
-                                    model.store.start(preset)
+                                    model.start(preset, orHoldIn: &pendingPreset)
                                 }
                             } label: {
                                 Label {
@@ -38,10 +35,7 @@ struct HomeView: View {
                             }
                             .contextMenu {
                                 Button("Edit…", systemImage: "slider.horizontal.3") { editingPreset = preset }
-                                Button("Rename…", systemImage: "pencil") {
-                                    renameText = preset.name
-                                    renaming = preset
-                                }
+                                Button("Rename…", systemImage: "pencil") { renaming.begin(preset) }
                                 Button("Delete", systemImage: "trash", role: .destructive) {
                                     model.store.removePreset(preset.id)
                                 }
@@ -57,11 +51,7 @@ struct HomeView: View {
                     } footer: {
                         VStack(alignment: .leading, spacing: 4) {
                             SharedWithLine()
-                            Text(editMode.isEditing
-                                 ? "Drag to reorder. Tap one to change it."
-                                 : AppModel.canPairWatch
-                                 ? "Saved setups, ready on your Apple Watch in the same order. Press and hold one to edit or rename it."
-                                 : "Saved setups. Press and hold one to edit or rename it.")
+                            Text(PresetsFooter.text(editing: editMode.isEditing))
                         }
                     }
                 }
@@ -93,34 +83,32 @@ struct HomeView: View {
                     Section {
                         if model.workout.isTracking {
                             Button {
-                                model.workout.isPaused ? model.workout.resume() : model.workout.pause()
+                                model.workout.toggleHold()
                             } label: {
                                 Label {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(model.workout.isPaused ? "Pick it back up" : "Hold the workout")
+                                        Text(model.workout.holdTitle)
                                             .foregroundStyle(.primary)
-                                        Text(model.workout.isPaused
-                                             ? "The clock is stopped and nothing is being collected"
-                                             : "For a break that should not count towards it")
+                                        Text(model.workout.holdSubtitle)
                                             .font(.caption).foregroundStyle(.secondary)
                                     }
                                 } icon: {
-                                    Image(systemName: model.workout.isPaused ? "play.circle" : "pause.circle")
+                                    Image(systemName: model.workout.holdSymbol)
                                 }
                             }
                         }
                         Button {
-                            model.workout.isTracking ? model.workout.stop() : model.workout.start()
+                            model.workout.startOrStop()
                         } label: {
                             Label {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(workoutTitle)
+                                    Text(model.workout.homeTitle)
                                         .foregroundStyle(.primary)
-                                    Text(subtitle)
+                                    Text(model.workout.homeSubtitle)
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             } icon: {
-                                Image(systemName: model.workout.isTracking ? "stop.circle" : "figure.tennis")
+                                Image(systemName: model.workout.homeSymbol)
                             }
                         }
                         .disabled(model.workout.isStarting)
@@ -131,7 +119,7 @@ struct HomeView: View {
                             AppleHealthMark()
                         }
                     } footer: {
-                        Text(model.workout.failure ?? "Records your heart rate and energy on your Apple Watch and saves it to Apple Health as tennis, the nearest thing Apple Health has to padel. It runs on its own: start it when you walk on, stop it when you walk off, and play as many matches in between as you like. Settings can have it start and stop with the match instead.")
+                        Text(model.workout.homeFooter)
                     }
                 }
 
@@ -189,86 +177,19 @@ struct HomeView: View {
             .sheet(item: $newMatch) { mode in
                 NewSessionView(mode: mode)
             }
-            .stepOffConfirmation(isPresented: Binding(
-                get: { pendingPreset != nil },
-                set: { if !$0 { pendingPreset = nil } }
-            )) {
-                if let pendingPreset { model.store.start(pendingPreset) }
-                pendingPreset = nil
-            }
+            .presetStepOffConfirmation($pendingPreset)
             .sheet(item: $editingPreset) { preset in
                 NewSessionView(editing: preset)
             }
-            .alert(
-                "Rename preset",
-                isPresented: Binding(
-                    get: { renaming != nil },
-                    set: { if !$0 { renaming = nil } }
-                )
-            ) {
-                TextField("Name", text: $renameText)
-                    .textInputAutocapitalization(.words)
-                Button("Cancel", role: .cancel) {}
-                Button("Save") { rename() }
-            }
+            .presetRenameAlert($renaming)
             .task {
                 #if DEBUG
                 if let raw = DemoLaunch.newSession {
                     newMatch = GameMode(rawValue: raw)
                 }
-                if DemoLaunch.openSettings {
-                    model.homePath = [.settings]
-                }
-                if DemoLaunch.openAppleHealth {
-                    model.homePath = [.settings, .appleHealth]
-                }
-                if DemoLaunch.scrollToAppleHealth {
-                    model.homePath = [.settings]
-                }
-                if DemoLaunch.healthExplainer {
-                    model.workout.pretendExplaining()
-                }
-                if DemoLaunch.openVoices {
-                    model.announcer.isEnabled = true
-                    model.homePath = [.settings, .voice]
-                }
-                if DemoLaunch.openWorkouts {
-                    model.homePath = [.workouts]
-                    if let index = DemoLaunch.openWorkoutRecord, model.workouts.indices.contains(index) {
-                        model.homePath.append(.workout(model.workouts[index]))
-                    }
-                }
-                if DemoLaunch.openPlayers {
-                    model.homePath = [.players]
-                    if let name = DemoLaunch.openPlayer { model.homePath.append(.player(.named(name))) }
-                }
-                if DemoLaunch.openHistory {
-                    model.homePath = [.list]
-                    if let index = DemoLaunch.openHistoryRecord, model.history.indices.contains(index) {
-                        model.homePath.append(.record(model.history[index].id))
-                    }
-                }
+                model.openHomeDemos()
                 #endif
             }
-        }
-    }
-
-    private func rename() {
-        let name = renameText.trimmingCharacters(in: .whitespaces)
-        guard let renaming, !name.isEmpty else { return }
-        model.store.updatePreset(renaming.id) { $0.name = name }
-    }
-
-    private var workoutTitle: String {
-        if model.workout.isTracking { return "Stop the workout" }
-        return model.workout.isStarting ? "Starting a workout…" : "Start a workout"
-    }
-
-    private var subtitle: String {
-        switch (model.workout.isTracking, model.workout.isPaused) {
-        case (false, _): model.workout.isStarting ? "Waiting for your Apple Watch" : "On your Apple Watch"
-        case (true, false): "Running on your Apple Watch"
-        case (true, true): "Paused on your Apple Watch"
         }
     }
 }

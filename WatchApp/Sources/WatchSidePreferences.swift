@@ -48,6 +48,46 @@ final class WatchSidePreferences {
         }
     }
 
+    /// How the new look draws the serve on this wrist. Classic ignores it.
+    enum ServeStyle: String, CaseIterable {
+        case badge
+        case serviceBoxes
+
+        var title: String {
+            switch self {
+            case .badge: "Badge"
+            case .serviceBoxes: "Service boxes"
+            }
+        }
+    }
+
+    /// Whether the new look puts the teams side by side or one above the other. Classic ignores it.
+    enum BoardLayout: String, CaseIterable {
+        case sideBySide
+        case stacked
+
+        var title: String {
+            switch self {
+            case .sideBySide: "Side by side"
+            case .stacked: "Stacked"
+            }
+        }
+    }
+
+    var serveStyle: ServeStyle {
+        didSet {
+            guard serveStyle != oldValue else { return }
+            UserDefaults.standard.set(serveStyle.rawValue, forKey: Self.serveStyleKey)
+        }
+    }
+
+    var boardLayout: BoardLayout {
+        didSet {
+            guard boardLayout != oldValue else { return }
+            UserDefaults.standard.set(boardLayout.rawValue, forKey: Self.boardLayoutKey)
+        }
+    }
+
     /// Read only in `.manual`. Kept against the match it was made for: turning the watch
     /// round answers where you are standing today, the same way the phone's own flip does,
     /// and the phone drops that at the start of a new match.
@@ -146,13 +186,19 @@ final class WatchSidePreferences {
     private static let modeKey = "watchSideMode"
     private static let flippedKey = "watchSidesFlippedFor"
     private static let mineKey = "watchSidesChosen"
+    private static let serveStyleKey = "watchServeStyle"
+    private static let boardLayoutKey = "watchBoardLayout"
 
     init() {
         let defaults = UserDefaults.standard
         mode = defaults.string(forKey: Self.modeKey).flatMap(Mode.init(rawValue:)) ?? .fixed
         flippedFor = defaults.string(forKey: Self.flippedKey)
         chosen = defaults.dictionary(forKey: Self.mineKey) as? [String: String] ?? [:]
+        serveStyle = defaults.string(forKey: Self.serveStyleKey).flatMap(ServeStyle.init(rawValue:)) ?? .badge
+        boardLayout = defaults.string(forKey: Self.boardLayoutKey).flatMap(BoardLayout.init(rawValue:)) ?? .sideBySide
         #if DEBUG
+        if WatchDemoLaunch.watchServe == "boxes" { serveStyle = .serviceBoxes }
+        if WatchDemoLaunch.watchLayout == "stacked" { boardLayout = .stacked }
         if let picked = WatchDemoLaunch.sides.flatMap(Mode.init(rawValue:)) { mode = picked }
         #endif
     }

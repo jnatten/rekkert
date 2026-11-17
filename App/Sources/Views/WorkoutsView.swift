@@ -6,6 +6,8 @@ import SwiftUI
 /// matches in it at all.
 struct WorkoutsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.look) private var look
+    @State private var deleting: [UUID] = []
 
     var body: some View {
         List {
@@ -16,8 +18,12 @@ struct WorkoutsView: View {
                     }
                 }
                 .onDelete { offsets in
-                    for index in offsets {
-                        model.deleteWorkout(model.workouts[index].id)
+                    if look == .refreshed {
+                        deleting = offsets.map { model.workouts[$0].id }
+                    } else {
+                        for index in offsets {
+                            model.deleteWorkout(model.workouts[index].id)
+                        }
                     }
                 }
             } footer: {
@@ -25,6 +31,19 @@ struct WorkoutsView: View {
                     Text("Deleting one here removes Rekkert's copy. The workout itself stays in Apple Health.")
                 }
             }
+        }
+        .confirmationDialog(
+            "Delete this workout?",
+            isPresented: Binding(get: { !deleting.isEmpty }, set: { if !$0 { deleting = [] } }),
+            titleVisibility: .visible,
+            presenting: deleting
+        ) { ids in
+            Button("Delete", role: .destructive) {
+                for id in ids { model.deleteWorkout(id) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("Rekkert's copy goes from this phone. The workout itself stays in Apple Health.")
         }
         .navigationTitle("Workouts")
         .navigationBarTitleDisplayMode(.inline)

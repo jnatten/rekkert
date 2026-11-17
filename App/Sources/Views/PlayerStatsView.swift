@@ -45,6 +45,7 @@ struct PlayerStatsView: View {
 
 private struct PlayerDetail: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.look) private var look
     let person: PersonStats
     let everything: PersonStats
     let all: PlayerStats
@@ -54,6 +55,7 @@ private struct PlayerDetail: View {
     @State private var separating: Set<Seat>?
     @State private var editingNote = false
     @State private var noteText = ""
+    @State private var unmerging: MergedName?
 
     var body: some View {
         List {
@@ -110,8 +112,10 @@ private struct PlayerDetail: View {
                                 }
                             }
                             Spacer()
-                            Button("Unmerge") { model.unmerge(merged.id) }
-                                .buttonStyle(.borderless)
+                            Button("Unmerge") {
+                                if look == .refreshed { unmerging = merged } else { model.unmerge(merged.id) }
+                            }
+                            .buttonStyle(.borderless)
                         }
                     }
                 } header: {
@@ -162,6 +166,17 @@ private struct PlayerDetail: View {
             set: { separating = $0?.seats }
         )) { preselection in
             SeparatePlayerView(person: everything, stats: all, chosen: preselection.seats)
+        }
+        .confirmationDialog(
+            unmerging.map { "Unmerge \($0.name)?" } ?? "",
+            isPresented: Binding(get: { unmerging != nil }, set: { if !$0 { unmerging = nil } }),
+            titleVisibility: .visible,
+            presenting: unmerging
+        ) { merged in
+            Button("Unmerge") { model.unmerge(merged.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: { merged in
+            Text("\(merged.name) is counted apart from \(person.name) again. You can merge them back later.")
         }
         .alert("Note", isPresented: $editingNote) {
             TextField("e.g. from work", text: $noteText)

@@ -10,45 +10,35 @@ struct SharingSection: View {
 
     var body: some View {
         Section {
-            if model.store.role == .guest {
-                guestRows
-            } else if let code = model.sharing.code {
-                hostRows(code)
-            } else {
+            switch PlayTogether(model) {
+            case .guest(let hostName):
+                guestRows(hostName)
+            case .hosting(let code, let on):
+                hostRows(code, on: on)
+            case .notSharing(let kept):
                 Button {
-                    model.sharing.host()
-                    model.showingShareCode = true
+                    model.shareFromHome()
                 } label: {
-                    row("Share", "Others at the court follow and score your matches until you stop", "person.2.wave.2")
+                    row(PlayTogether.share)
                 }
-                joinRows
+                joinRows(kept)
             }
         } header: {
             Text("Play together")
         } footer: {
-            Text("Everyone at the court sees the same scoreboard and can score it. Sharing lasts until it's stopped, or until 30 minutes go by with no match on.")
+            Text(PlayTogether.footer)
         }
-        .confirmationDialog(
-            "Stop sharing? Everyone else stops following your matches.",
-            isPresented: $confirmingStop,
-            titleVisibility: .visible
-        ) {
-            Button("Stop sharing", role: .destructive) { model.sharing.stop() }
-        }
-        .confirmationDialog(leaveTitle, isPresented: $confirmingLeave, titleVisibility: .visible) {
-            Button("Leave", role: .destructive) { model.sharing.stop() }
-        }
+        .playTogetherConfirmations(stopping: $confirmingStop, leaving: $confirmingLeave)
     }
 
     @ViewBuilder
-    private func hostRows(_ code: SessionCode) -> some View {
-        let on = "\(model.store.participantStates().count) of \(model.store.guestLimit) on"
+    private func hostRows(_ code: SessionCode, on: String) -> some View {
         Button {
             model.showingShareCode = true
         } label: {
-            row("Sharing on \(code.readOut)", "\(on) · until you stop", "person.2.wave.2")
+            row(PlayTogether.sharing(code, on: on))
         }
-        .accessibilityLabel("Sharing on \(code.digitByDigit), \(on)")
+        .accessibilityLabel(PlayTogether.sharingLabel(code, on: on))
         Button(role: .destructive) {
             confirmingStop = true
         } label: {
@@ -57,16 +47,16 @@ struct SharingSection: View {
     }
 
     @ViewBuilder
-    private var guestRows: some View {
-        let host = model.store.hostName
+    private func guestRows(_ hostName: String?) -> some View {
+        let line = PlayTogether.onSharing(hostName: hostName)
         Label {
             VStack(alignment: .leading, spacing: 2) {
-                Text(host.map { "On \($0)'s sharing" } ?? "On a shared match").foregroundStyle(.primary)
-                Text(host.map { "Waiting for \($0)'s next match" } ?? "Waiting for the host's next match")
+                Text(line.title).foregroundStyle(.primary)
+                Text(line.subtitle)
                     .font(.caption).foregroundStyle(.secondary)
             }
         } icon: {
-            Image(systemName: "person.2.wave.2")
+            Image(systemName: line.symbol)
         }
         .accessibilityElement(children: .combine)
         Button(role: .destructive) {
@@ -77,25 +67,24 @@ struct SharingSection: View {
     }
 
     @ViewBuilder
-    private var joinRows: some View {
+    private func joinRows(_ kept: SessionCode?) -> some View {
         Button {
             model.showingJoin = true
         } label: {
             row("Join a match", "Scan or type the host's code", "arrow.right.circle")
         }
-        if let kept = model.sharing.keptGuestCode {
+        if let kept {
             Button {
                 model.sharing.join(kept)
             } label: {
-                row("Join again", "Back on \(kept.readOut), no code to type", "arrow.right.circle")
+                row(PlayTogether.joinAgain(kept))
             }
-            .accessibilityLabel("Join again on \(kept.digitByDigit), no code to type")
+            .accessibilityLabel(PlayTogether.joinAgainLabel(kept))
         }
     }
 
-    private var leaveTitle: String {
-        let whose = model.store.hostName.map { "\($0)'s sharing" } ?? "this sharing"
-        return AppModel.canPairWatch ? "Leave \(whose)? Your watch leaves too." : "Leave \(whose)?"
+    private func row(_ line: PlayTogether.Line) -> some View {
+        row(line.title, line.subtitle, line.symbol)
     }
 
     private func row(_ title: String, _ subtitle: String, _ symbol: String) -> some View {

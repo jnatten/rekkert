@@ -7,19 +7,19 @@ struct RefreshedRoot: View {
 
     var body: some View {
         if let since = model.store.state?.warmingUpSince {
-            WarmupView(since: since)
+            RefreshedWarmupView(since: since)
         } else {
             switch model.store.state {
             case .none:
                 if let result = model.store.lastResult {
-                    MatchResultView(state: result)
+                    RefreshedMatchResultView(state: result)
                 } else {
-                    HomeView()
+                    RefreshedHomeView()
                 }
             case .traditional:
                 RefreshedTraditionalMatchView()
             case .tournament:
-                TournamentView()
+                RefreshedTournamentView()
             case .winnerCourt:
                 RefreshedWinnerCourtView()
             case .pointCount:

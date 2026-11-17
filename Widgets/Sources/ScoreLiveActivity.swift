@@ -11,9 +11,16 @@ struct ScoreLiveActivity: Widget {
             let score = context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        LiveHeader(score: score)
-                        LiveBody(score: score)
+                    if score.isRefreshed {
+                        VStack(alignment: .leading, spacing: 8) {
+                            RefreshedLiveHeader(score: score)
+                            RefreshedLiveBody(score: score)
+                        }
+                    } else {
+                        VStack(alignment: .leading, spacing: 8) {
+                            LiveHeader(score: score)
+                            LiveBody(score: score)
+                        }
                     }
                 }
             } compactLeading: {
@@ -33,10 +40,11 @@ private struct LockScreenOrWrist: View {
     @Environment(\.activityFamily) private var family
 
     var body: some View {
-        if family == .small {
-            LiveScoreSmall(score: score)
-        } else {
-            LiveScoreLockScreen(score: score)
+        switch (family == .small, score.isRefreshed) {
+        case (true, false): LiveScoreSmall(score: score)
+        case (true, true): RefreshedLiveScoreSmall(score: score)
+        case (false, false): LiveScoreLockScreen(score: score)
+        case (false, true): RefreshedLiveScoreLockScreen(score: score)
         }
     }
 }
@@ -63,7 +71,7 @@ private struct CompactSide: View {
             Text(board.points[side])
                 .fontWeight(.bold)
                 .monospacedDigit()
-                .foregroundStyle(score.palette.color(side))
+                .foregroundStyle(score.isRefreshed ? score.refreshedPalette.ink(side) : score.palette.color(side))
         } else if position == 0 {
             Image(systemName: score.symbol)
         } else if let start = score.clockStart {

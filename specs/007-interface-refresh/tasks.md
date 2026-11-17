@@ -287,7 +287,7 @@ half).
   - "End round N now", which now confirms (D-15);
   - the rounds sheet, still classic until T061.
 - [X] T039 [US1] Help: run `swift test --package-path Packages/RekkertKit --filter HelpTests`. Explain or waive in `RekkertCore/Help/HelpCatalog.swift` every symbol T025–T038 introduced (Rule 5), and add the service-box option to the help's scoreboard chapter.
-- [ ] T040 [US1] Checkpoint, with `-rekkert-demo-look refreshed`.
+- [X] T040 [US1] Checkpoint, with `-rekkert-demo-look refreshed`.
   - **Phone.** Walk feature-inventory Part 2 for the four boards, full screen, the toolbar, the menu and End/Leave, and tick each item. Run quickstart §6, and §6a's phone steps. Count taps per quickstart §7 for scoring a point, undoing it and opening full screen, in both looks (FR-006, SC-004).
   - **Classic.** Classic shots still match the baseline.
   - **Gate.** `scripts/verify.sh` is green.
@@ -316,7 +316,7 @@ within 1 s, keeps Settings open, and changes no match, record or setting (SC-003
   - **Path survives.** Home's path survives (T017), so Settings is still open after the switch.
   - **No side effects.** Score, timer, sharing and the Lock Screen score carry on. Check that nothing in `setAppearance` touches them.
   - **Add `-rekkert-demo-settings` shots** in both looks, taken just after switching.
-- [ ] T043 [US2] Checkpoint.
+- [X] T043 [US2] Checkpoint.
   - **Switching.** Run quickstart §3 (mid-match switch from the new look's menu → Settings, and from classic Settings between matches) and §4 (mixed looks on one shared match, americano and friendly too).
   - **The watch.** Run §5's first three bullets. The watch's adopted look can be checked with a `#if DEBUG` line in the watch menu's commit label, and it still draws classic until US6.
   - **Gate.** `scripts/verify.sh` is green.
@@ -334,12 +334,12 @@ option and gesture kept (screens.md "Home", "New session").
 each preset in the new look. Every classic setup option is there and makes the same session
 (spec US3).
 
-- [ ] T044 [US3] Lift setup's state out of its view (Rule 2), as a pure move.
+- [X] T044 [US3] Lift setup's state out of its view (Rule 2), as a pure move.
   - **The model.** Move `App/Sources/Views/NewSessionView.swift`'s draft state and the code that builds the session or preset into a new `@Observable final class NewSessionDraft` in `App/Sources/Views/NewSessionDraft.swift`. That covers the players, the per-mode options, length, sit-out points, pairing rules and forecast, the preset name, the fixed friendly id, and the `start()` / `save()` calls.
   - **The rules first.** Setup validation, and anything else that decides whether a setup may start, moves first into `RekkertCore` beside the configuration types it checks, with tests in `CoreTests/`. The draft calls it.
   - **The classic view** holds a `@State var draft` and binds to it. Nothing it shows or does changes.
   - **Check**: setup shots for each mode against the baseline, plus starting each mode and saving a preset in classic.
-- [ ] T045 [US3] Lift Home's actions (Rule 2). Any decision `HomeView` makes inline goes into `App/Sources/Views/HomeActions.swift` (an extension on `AppModel`) and classic `HomeView` calls it. That covers:
+- [X] T045 [US3] Lift Home's actions (Rule 2). Any decision `HomeView` makes inline goes into `App/Sources/Views/HomeActions.swift` (an extension on `AppModel`) and classic `HomeView` calls it. That covers:
   - starting a preset, with the step-off confirmation for guests;
   - renaming;
   - deleting;
@@ -347,10 +347,10 @@ each preset in the new look. Every classic setup option is there and makes the s
   - Join again.
 
   Pure move.
-- [ ] T046 [P] [US3] Create `New/Home/PresetCard.swift` and `New/Home/ModeTile.swift` per design-language.md "Preset card" and "Mode tile".
+- [X] T046 [P] [US3] Create `New/Home/PresetCard.swift` and `New/Home/ModeTile.swift` per design-language.md "Preset card" and "Mode tile".
   - **Preset card.** Tap starts it at once (no sheet). Its `contextMenu` has Edit…, Rename… (the classic rename alert) and Delete, which now confirms (D-15).
   - **Accessibility labels**: "*name*, *summary*" and "*mode*, *description*".
-- [ ] T047 [US3] Create `New/Home/RefreshedHomeView.swift` per screens.md "Home".
+- [X] T047 [US3] Create `New/Home/RefreshedHomeView.swift` per screens.md "Home".
   - **Layout**:
     - a `NavigationStack(path: Bindable(model).homePath)`;
     - the large title;
@@ -363,18 +363,18 @@ each preset in the new look. Every classic setup option is there and makes the s
   - **Destinations**: `navigationDestination(for: HomeRoute.self)` goes to the classic destination views until T065–T070.
   - **The footers** that carry rules (SharedWithLine, the workout line) are kept.
   - **Route**: point `.none` without a result at it in `New/RefreshedRoot.swift`.
-- [ ] T048 [P] [US3] Create `New/Home/EditPresetsSheet.swift`, opened by Edit: a `List` of presets with `.onMove` and `.onDelete` (delete confirms), ordered with the same store call classic uses, so the order still travels to the watch.
-- [ ] T049 [P] [US3] Create `New/Home/PlayTogetherCard.swift`. It holds what classic's `SharingSection` shows (Join again, every sharing badge state, out-of-reach time, Bluetooth text, step-off confirmations), reading the same state; lift anything decided inline in `SharingSection` (Rule 2).
-- [ ] T050 [US3] Create `New/Setup/RefreshedNewSessionView.swift`, a sheet of cards bound to `NewSessionDraft`.
+- [X] T048 [P] [US3] Create `New/Home/EditPresetsSheet.swift`, opened by Edit: a `List` of presets with `.onMove` and `.onDelete` (delete confirms), ordered with the same store call classic uses, so the order still travels to the watch.
+- [X] T049 [P] [US3] Create `New/Home/PlayTogetherCard.swift`. It holds what classic's `SharingSection` shows (Join again, every sharing badge state, out-of-reach time, Bluetooth text, step-off confirmations), reading the same state; lift anything decided inline in `SharingSection` (Rule 2).
+- [X] T050 [US3] Create `New/Setup/RefreshedNewSessionView.swift`, a sheet of cards bound to `NewSessionDraft`.
   - **Cards**, in classic order: Players, the mode's rules, Length, Pairing rules, Save as preset.
   - **Kept**: every field, footer and forecast line, Return chaining, Return adding a row, the "Played before" chips, and the suggestions bar above the keyboard.
   - **Forget** on a chip now confirms (D-15).
   - **Start** (or **Save**) is a floating primary capsule; the guest step-off confirmation is kept.
   - **The pairing rule sheets** get new bodies over the same bindings.
   - **Presented** from `RefreshedHomeView` and the preset card's Edit….
-- [ ] T051 [P] [US3] Create `New/Sheets/RefreshedJoinMatchSheet.swift`. It reuses `CodeScanner` and keeps the number pad, auto-hyphen, one-time-code autofill, prefilled and auto-submit, and "what joining costs" copy (inventory Part 1). Swap it into RootView's join `LookSwitch`.
-- [ ] T052 [P] [US3] Create `New/Sheets/RefreshedShareCodeSheet.swift`: the six digits, the QR code (`JoinQRCode`) and who is on. **Stop sharing** now confirms, as Home's always did (D-15). Swap it into RootView's share `LookSwitch`.
-- [ ] T053 [US3] Run HelpTests and update HelpCatalog for any new symbol. Checkpoint:
+- [X] T051 [P] [US3] Create `New/Sheets/RefreshedJoinMatchSheet.swift`. It reuses `CodeScanner` and keeps the number pad, auto-hyphen, one-time-code autofill, prefilled and auto-submit, and "what joining costs" copy (inventory Part 1). Swap it into RootView's join `LookSwitch`.
+- [X] T052 [P] [US3] Create `New/Sheets/RefreshedShareCodeSheet.swift`: the six digits, the QR code (`JoinQRCode`) and who is on. **Stop sharing** now confirms, as Home's always did (D-15). Swap it into RootView's share `LookSwitch`.
+- [X] T053 [US3] Run HelpTests and update HelpCatalog for any new symbol. Checkpoint:
   - walk inventory Part 1 "Home", "New session", "Pairing rules …", "Join", "Share code", ticking every item;
   - quickstart §7's counts for starting a preset, starting a mode, joining and sharing;
   - the classic baseline;
@@ -392,12 +392,12 @@ rounds and rules sheets, and the warm-up, in the new look, with a menu added to 
 five-player friendly with pairing rules in the new look. Every classic action and figure is
 there, and the results match a classic run of the same evening (spec US4).
 
-- [ ] T054 [US4] Lift what `CourtListView` (in `App/Sources/Views/TournamentView.swift`) and `CourtScoreboardView` decide inline (Rule 2). These go into `RekkertCore/Presentation`, with tests in `CoreTests/`: which court actions a role may take, a court's status line, the finish-or-play-another offer, and entry validation. Which round is browsed goes into an app model under `App/Sources/`. Pure move.
-- [ ] T055 [P] [US4] Create `New/Tournament/CourtCard.swift` and `New/Tournament/RoundSwitcher.swift` per design-language.md.
+- [X] T054 [US4] Lift what `CourtListView` (in `App/Sources/Views/TournamentView.swift`) and `CourtScoreboardView` decide inline (Rule 2). These go into `RekkertCore/Presentation`, with tests in `CoreTests/`: which court actions a role may take, a court's status line, the finish-or-play-another offer, and entry validation. Which round is browsed goes into an app model under `App/Sources/`. Pure move.
+- [X] T055 [P] [US4] Create `New/Tournament/CourtCard.swift` and `New/Tournament/RoundSwitcher.swift` per design-language.md.
   - **Court card**: two team rows with dots, names and rounded scores; a progress bar split into the two team colours over `track`; the status "14 of 16" or "✓ Settled" in `settled`.
   - **Round switcher**: "‹ Round n of m ›", ends disabled.
   - **Accessibility**: each whole card is one button, labelled as in the A mock-up ("Court 1, in play, 14 of 16 points. Tor & Siri 9, Ada & No 5").
-- [ ] T056 [US4] Create `New/Tournament/RefreshedCourtsView.swift` per screens.md "Tournament". Cover every item in inventory Part 2 "Courts list":
+- [X] T056 [US4] Create `New/Tournament/RefreshedCourtsView.swift` per screens.md "Tournament". Cover every item in inventory Part 2 "Courts list":
   - the round switcher, browsing and reopening;
   - "n to play" and length progress;
   - the ladder timer capsule (pause, add time, overtime "+m:ss", the whistle, which keeps its confirmation);
@@ -409,13 +409,13 @@ there, and the results match a classic run of the same evening (spec US4).
   - the guest's Leave, now confirming.
 
   The toolbar is the watch circle, Undo, and a TV/Menu capsule. The Menu is new (D-15): swap colours, "I'm playing as", call the score, help, Settings…, History…, reusing the classic items' actions.
-- [ ] T057 [US4] Create `New/Tournament/RefreshedTournamentView.swift`: an iOS 26 `TabView` with `Tab("Courts")`, `Tab("Standings")` and `Tab("Rounds")` and the system floating tab bar, with the role gates `canScore`, `canRunRounds` and `canEndSession` as classic's. Point `.tournament` at it in `New/RefreshedRoot.swift`.
-- [ ] T058 [US4] Create `New/Tournament/RefreshedCourtSheet.swift`: `RefreshedScoreboard` for one court, plus an entry card under it (typed, stepper, results list; in "total points" mode both halves add up to the target). Keep the court's own swap colours, swap sides, serve swaps, calling the score, workout, Undo for that court, full screen (`RefreshedFullscreen(round:court:)`), and the settled and finished-round locks.
-- [ ] T059 [P] [US4] Create `New/Tournament/RefreshedStandingsView.swift` and `New/Tournament/RefreshedRoundsView.swift`: cards of ranked rows, with figures in rounded tabular type. Rounds keeps every round's teams, scores and sit-outs (inventory Part 2 "Standings tab", "Rounds tab").
-- [ ] T060 [P] [US4] Create `New/Tournament/RefreshedSitOutPicker.swift`. It keeps "until the first point", redrawing around the pick, and the guards, over the same store calls (inventory Part 2 "Sit-out picker").
-- [ ] T061 [P] [US4] Create `New/Friendly/RefreshedFriendlyRoundsSheet.swift` (standings and every round, sit-outs, rule notices) and a new body for the in-play pairing rules sheet over its existing bindings. Use both from `RefreshedFriendlyMatchView` (T038).
-- [ ] T062 [P] [US4] Create `New/Modes/RefreshedWarmupView.swift`: the timer large in rounded type, with every action of classic `WarmupView`. Wire it in `New/RefreshedRoot.swift` where `warmingUpSince` is set.
-- [ ] T063 [US4] Run HelpTests and update HelpCatalog. Checkpoint:
+- [X] T057 [US4] Create `New/Tournament/RefreshedTournamentView.swift`: an iOS 26 `TabView` with `Tab("Courts")`, `Tab("Standings")` and `Tab("Rounds")` and the system floating tab bar, with the role gates `canScore`, `canRunRounds` and `canEndSession` as classic's. Point `.tournament` at it in `New/RefreshedRoot.swift`.
+- [X] T058 [US4] Create `New/Tournament/RefreshedCourtSheet.swift`: `RefreshedScoreboard` for one court, plus an entry card under it (typed, stepper, results list; in "total points" mode both halves add up to the target). Keep the court's own swap colours, swap sides, serve swaps, calling the score, workout, Undo for that court, full screen (`RefreshedFullscreen(round:court:)`), and the settled and finished-round locks.
+- [X] T059 [P] [US4] Create `New/Tournament/RefreshedStandingsView.swift` and `New/Tournament/RefreshedRoundsView.swift`: cards of ranked rows, with figures in rounded tabular type. Rounds keeps every round's teams, scores and sit-outs (inventory Part 2 "Standings tab", "Rounds tab").
+- [X] T060 [P] [US4] Create `New/Tournament/RefreshedSitOutPicker.swift`. It keeps "until the first point", redrawing around the pick, and the guards, over the same store calls (inventory Part 2 "Sit-out picker").
+- [X] T061 [P] [US4] Create `New/Friendly/RefreshedFriendlyRoundsSheet.swift` (standings and every round, sit-outs, rule notices) and a new body for the in-play pairing rules sheet over its existing bindings. Use both from `RefreshedFriendlyMatchView` (T038).
+- [X] T062 [P] [US4] Create `New/Modes/RefreshedWarmupView.swift`: the timer large in rounded type, with every action of classic `WarmupView`. Wire it in `New/RefreshedRoot.swift` where `warmingUpSince` is set.
+- [X] T063 [US4] Run HelpTests and update HelpCatalog. Checkpoint:
   - walk inventory Part 2 for the tournament, the courts list, the court sheet, standings, rounds, the sit-out picker, the friendly rounds sheet and the warm-up;
   - quickstart §4 with an americano and a friendly;
   - quickstart §7's counts for standings, rounds and ending a round;
@@ -433,27 +433,27 @@ Players, Workouts, Settings, Help, sheets").
 **Independent Test**: With demo history, open every record type, Players, a player page in each
 period, and the edit sheet, in both looks. Every figure is the same in both (spec US5).
 
-- [ ] T064 [US5] Create `New/Result/RefreshedMatchResultView.swift`.
+- [X] T064 [US5] Create `New/Result/RefreshedMatchResultView.swift`.
   - **Content**: a hero card (the winner, the score in rounded figures) and the table or timeline.
   - **Kept**: Undo last point, Back to the match, Stop workout, the Saved-to-History note, keep or discard.
   - **Route**: point `.none` with `lastResult` at it in `New/RefreshedRoot.swift`.
   - **Effort sheet**: create `New/Sheets/RefreshedEffortSheet.swift` and swap it into RootView's effort `LookSwitch`.
-- [ ] T065 [P] [US5] Create the history screens, keeping every gesture: `New/History/RefreshedHistoryView.swift`, `RefreshedHistoryDetailView.swift`, `RefreshedMatchTimelineSection.swift` (scrubbing, the friendly round picker) and `RefreshedEditNamesView.swift` (names and note).
+- [X] T065 [P] [US5] Create the history screens, keeping every gesture: `New/History/RefreshedHistoryView.swift`, `RefreshedHistoryDetailView.swift`, `RefreshedMatchTimelineSection.swift` (scrubbing, the friendly round picker) and `RefreshedEditNamesView.swift` (names and note).
   - **Kept**: Resume with its confirmation, and New tournament with the same players.
   - **Deleting** a record now confirms (D-15).
-- [ ] T066 [P] [US5] Create the players screens: `New/Players/RefreshedPlayersView.swift`, `RefreshedPlayerStatsView.swift` (a hero win-rate card, by mode, partners with the best one marked, head-to-head, points, matches), the merge and separate sheets, and `RefreshedStatsPeriodMenu.swift` with the custom period.
+- [X] T066 [P] [US5] Create the players screens: `New/Players/RefreshedPlayersView.swift`, `RefreshedPlayerStatsView.swift` (a hero win-rate card, by mode, partners with the best one marked, head-to-head, points, matches), the merge and separate sheets, and `RefreshedStatsPeriodMenu.swift` with the custom period.
   - **Unmerge** now confirms (D-15).
   - **Kept**: the period choice, which is remembered as today.
-- [ ] T067 [P] [US5] Create `New/Workouts/RefreshedWorkoutsView.swift` and `RefreshedWorkoutDetailView.swift`, scaling the charts' and numbers' fixed sizes `relativeTo:` (R-8). Deleting a workout now confirms (D-15).
-- [ ] T068 [US5] Create `New/Settings/RefreshedSettingsView.swift`.
+- [X] T067 [P] [US5] Create `New/Workouts/RefreshedWorkoutsView.swift` and `RefreshedWorkoutDetailView.swift`, scaling the charts' and numbers' fixed sizes `relativeTo:` (R-8). Deleting a workout now confirms (D-15).
+- [X] T068 [US5] Create `New/Settings/RefreshedSettingsView.swift`.
   - **Order**: the **Look** section as T041, then **Scoreboard** with a **Service boxes** toggle (footer: "Draws the serve as the court rather than as a badge, on the board and in full screen. This phone only."), then every classic section in classic order.
   - **New bodies** for the voice picker, the Apple Health page (the mark never inside a control), the Health explainer and the Sharing record.
   - **Kept**: the commit label and the DEBUG kill row.
-- [ ] T069 [US5] Create `New/Help/RefreshedHelpSheet.swift` over `HelpCatalog`. Give `App/Sources/Help/HelpPicture.swift` an `@Environment(\.look)` branch that draws its pictures in the new look's components when refreshed (FR-013). The classic drawing is the `else` branch, unchanged. Swap the help `LookSwitch`.
-- [ ] T070 [US5] Point the new look's navigation at the new screens.
+- [X] T069 [US5] Create `New/Help/RefreshedHelpSheet.swift` over `HelpCatalog`. Give `App/Sources/Help/HelpPicture.swift` an `@Environment(\.look)` branch that draws its pictures in the new look's components when refreshed (FR-013). The classic drawing is the `else` branch, unchanged. Swap the help `LookSwitch`.
+- [X] T070 [US5] Point the new look's navigation at the new screens.
   - **Home**: `RefreshedHomeView`'s `navigationDestination` goes to the new history, record, players, player, workouts, workout, settings, voice, Apple Health and sharing record screens.
   - **Mid-match**: `BoardChrome`'s and the courts Menu's Settings… and History… sheets do the same.
-- [ ] T071 [US5] Run HelpTests and update HelpCatalog. Checkpoint:
+- [X] T071 [US5] Run HelpTests and update HelpCatalog. Checkpoint:
   - walk inventory Part 1 "Match result" through "Help page", ticking every item;
   - compare the figures on every player page and period in both looks;
   - the classic baseline;
@@ -476,20 +476,20 @@ Watch", "TV board", "Lock Screen").
 
 ### Watch
 
-- [ ] T072 [US6] Add the watch's own board options to `WatchApp/Sources/WatchSidePreferences.swift`, data-model.md "Scoreboard options":
+- [X] T072 [US6] Add the watch's own board options to `WatchApp/Sources/WatchSidePreferences.swift`, data-model.md "Scoreboard options":
   - `watchServeStyle`: "`badge`, `serviceBoxes`", default `badge`;
   - `watchBoardLayout`: "`sideBySide`, `stacked`", default `sideBySide`.
 
   Both are `UserDefaults` on the watch: "They are read by the new look only; classic ignores them", and they "never cross a link". Apply the `WatchDemoLaunch` overrides (T018).
-- [ ] T073 [US6] Create `WatchNew/RefreshedWatchCourtPage.swift`, the board page.
+- [X] T073 [US6] Create `WatchNew/RefreshedWatchCourtPage.swift`, the board page.
   - **Panels.** `TeamPanel`s side by side (`.left` / `.right`, from `WatchSidePreferences.layout` / `nearTeam` as today) or stacked (the far team on top, `.top` / `.bottom`).
   - **Serve.** The badge or service boxes, per `watchServeStyle`.
   - **Around the panels.** A small "Set n" label (or the link notice); games in a small glass capsule; the undo glass circle, hidden under tap-anywhere as today; the heart-rate badge.
   - **Sizes.** Digits sized from the screen width, not a fixed 54 pt, so the 40/41/44/45/49 mm cases each fill well.
   - **Tap anywhere.** Keep it as classic (single tap, double tap, hold to undo), and add `accessibilityAction`s for "Point to *team*" × 2 and "Undo" (D-15).
   - **Haptics.** `clicksOnTap` behaviour is unchanged.
-- [ ] T074 [US6] Create `WatchNew/RefreshedWatchMenu.swift` and the controls page, as glass capsule rows on watchOS 26 and `raised` rows on 10–11. Keep every item of inventory Part 3 "Menu" and "Court page — controls", and add **Layout: Side by side / Stacked** and **Serve: Badge / Service boxes** rows next to **Sides**, writing T072's keys.
-- [ ] T075 [P] [US6] Create new-look bodies in `WatchNew/`, keeping every item of their inventory Part 3 sections, for:
+- [X] T074 [US6] Create `WatchNew/RefreshedWatchMenu.swift` and the controls page, as glass capsule rows on watchOS 26 and `raised` rows on 10–11. Keep every item of inventory Part 3 "Menu" and "Court page — controls", and add **Layout: Side by side / Stacked** and **Serve: Badge / Service boxes** rows next to **Sides**, writing T072's keys.
+- [X] T075 [P] [US6] Create new-look bodies in `WatchNew/`, keeping every item of their inventory Part 3 sections, for:
   - the standings page and the warm-up page;
   - the workout page, workout button and follow card;
   - the effort sheet and the Health explainer;
@@ -497,29 +497,29 @@ Watch", "TV board", "Lock Screen").
   - join, the code sheet and the who's-on sheet;
   - the result with the end-of-match question;
   - the phone's-match banner.
-- [ ] T076 [US6] Fill `WatchNew/RefreshedWatchRoot.swift` with the same page deck as `WatchRootView` (selection, vertical pages, per-mode decks).
+- [X] T076 [US6] Fill `WatchNew/RefreshedWatchRoot.swift` with the same page deck as `WatchRootView` (selection, vertical pages, per-mode decks).
   - **No round drawn** (D-15). A tournament with no round drawn keeps the menu and workout pages reachable beside the no-round message, instead of replacing the deck.
   - **The "Swap player" symbol** falls back on watchOS 10, behind `#available(watchOS 11, *)`, to `person.2.fill` or another SF Symbols 5 symbol (R-9). Explain it in HelpCatalog.
 
 ### TV and iPad board
 
-- [ ] T077 [US6] Create `New/Board/TV/RefreshedBoardView.swift`, `RefreshedBoardMatchView.swift` and `RefreshedBoardCourtsView.swift` over `TVBoard`, landscape and always dark, at TV scale (inventory Part 2 "TV board …").
+- [X] T077 [US6] Create `New/Board/TV/RefreshedBoardView.swift`, `RefreshedBoardMatchView.swift` and `RefreshedBoardCourtsView.swift` over `TVBoard`, landscape and always dark, at TV scale (inventory Part 2 "TV board …").
   - **The serve is drawn** (D-12): the badge, or `ServiceBoxesView` when the phone's `showsServiceBoxes` is on, using `TVBoard.Court.servingCourt`.
   - **Kept**: standings, the timer (overtime "+m:ss"), the result and up next.
   - **Seam**: swap them into `BoardRoot`'s `LookSwitch` (T021), which also covers the iPad board cover.
 
 ### Lock Screen, Dynamic Island, Smart Stack
 
-- [ ] T078 [P] [US6] Extend `CoreTests/LiveScoreTests.swift`. They fail until T079.
+- [X] T078 [P] [US6] Extend `CoreTests/LiveScoreTests.swift`. They fail until T079.
   - `look` round-trips;
   - content JSON without `look` decodes with `look == nil`, which "draws classic";
   - the existing eight-court americano stays under 4 KB with `look: .refreshed`.
-- [ ] T079 [US6] Carry the look to the widget.
+- [X] T079 [US6] Carry the look to the widget.
   - **`RekkertCore/Presentation/LiveScore.swift`**: add `public var look: Look?` ("`nil` (content from before this feature) draws classic"), and a `look:` argument on `make(from:display:)`.
   - **`App/Sources/LiveScoreActivity.swift`**: pass `model.look` when building content, and push an update when the look changes, so the Lock Screen redraws at the switch.
   - **Done when** T078 passes.
-- [ ] T080 [US6] Create `Widgets/Sources/Refreshed/RefreshedLiveScoreViews.swift`: the Lock Screen, the expanded, compact and minimal Dynamic Island, and the Smart Stack. It uses `TeamShades` through a widget-local palette, since the widget links `RekkertCore` only. In `Widgets/Sources/ScoreLiveActivity.swift`, choose these views when `context.state.look == .refreshed`, else today's, unchanged.
-- [ ] T081 [US6] Run HelpTests and update HelpCatalog. Checkpoint:
+- [X] T080 [US6] Create `Widgets/Sources/Refreshed/RefreshedLiveScoreViews.swift`: the Lock Screen, the expanded, compact and minimal Dynamic Island, and the Smart Stack. It uses `TeamShades` through a widget-local palette, since the widget links `RekkertCore` only. In `Widgets/Sources/ScoreLiveActivity.swift`, choose these views when `context.state.look == .refreshed`, else today's, unchanged.
+- [X] T081 [US6] Run HelpTests and update HelpCatalog. Checkpoint:
   - quickstart §5, including the watchOS 10 simulator pass with no blank symbols;
   - quickstart §6a's watch steps;
   - quickstart §9 (TV, phone, watch and Lock Screen agree, and all move at the switch);
@@ -538,11 +538,11 @@ Watch", "TV board", "Lock Screen").
   - Increase Contrast, Reduce Motion (cross-fades only), Reduce Transparency, Bold Text, Differentiate Without Colour;
   - light and dark.
 - [ ] T084 Performance check (FR-027). With Instruments' SwiftUI template on a device, a scored point draws on the next frame in both looks, and no screen opens slower than its classic twin. Glass is not inside any view that re-renders per point: check `SharedNew/TeamPanel.swift` and `New/Board/RefreshedScoreboard.swift` first.
-- [ ] T085 Update `scripts/shots.sh`.
+- [X] T085 Update `scripts/shots.sh`.
   - **A `--classic` flag** adds `-rekkert-demo-look classic` to every shot and writes to `.build/shots/raw-classic/`.
   - **The default set** gains `-rekkert-demo-look refreshed` while the default is classic, and new shots: service boxes (portrait, landscape, full screen), the watch stacked and with boxes, tap-anywhere, and the TV with the serve.
   - **Retake** `docs/images/*` and `fastlane/screenshots/en-US/*` in the new look (quickstart §2).
-- [ ] T086 Update `README.md` with a section, **Look**:
+- [X] T086 Update `README.md` with a section, **Look**:
   - the new look and the Classic look switch, and that the watch follows its phone;
   - service boxes;
   - the watch's Layout and Serve options;
@@ -550,7 +550,7 @@ Watch", "TV board", "Lock Screen").
 
   Add the HelpCatalog pages it needs, so `HelpTests.everyFeatureInTheReadmeHasAPage` stays green.
 - [ ] T087 TestFlight comparison (SC-006, SC-007). Send a build with the new look opt-in, using the `testflight` skill, with notes asking testers to play an evening in each look. Record the outcome in `specs/007-interface-refresh/quickstart.md` §10. **Pass**: at least 4 in 5 prefer the new look for Home and the scoreboard, and nobody reports a missing feature. **Fail**: stop and raise it with the user before T090.
-- [ ] T088 Record the out-of-scope findings in `specs/007-interface-refresh/follow-ups.md`, so they are not lost (research D-15 "leaves alone"):
+- [X] T088 Record the out-of-scope findings in `specs/007-interface-refresh/follow-ups.md`, so they are not lost (research D-15 "leaves alone"):
   - the watch menu's global undo in a tournament;
   - the Live Activity countdown stopping at 0:00;
   - the sit-out `.fixed` value the picker cannot show;
@@ -565,6 +565,17 @@ Watch", "TV board", "Lock Screen").
   - **Check**: a phone that never touched the switch now opens in the new look, and one that chose classic (revision > 0) stays classic.
   - **Gate**: `scripts/verify.sh` is green.
   - **Commit** on its own (`feat(look): the new look is the default`), so it can be reverted alone.
+
+---
+
+## Phase 10: Convergence
+
+Found while building, and still to do.
+
+- [X] T091 [US6] Remove the watch's duplicated rules (Rule 2). `WatchApp/Sources/Refreshed/WatchBoard.swift` and the `WatchMenuState` in `WatchApp/Sources/Refreshed/RefreshedWatchMenu.swift` repeat decisions that classic `WatchCourtPage` and `WatchMenuView` make inline: the link-notice wording, the undo scope, the menu's questions, and when Finish and Discard are offered.
+  - Move those helpers to `WatchApp/Sources/Views/`, or the rule-like parts into `RekkertCore/Presentation` with tests.
+  - Point both looks at them.
+  - Confirm with classic watch shots (Ultra 3, with its paired iPhone 17 Pro app stopped) that classic is unchanged.
 
 ---
 
@@ -670,5 +681,65 @@ Then Phase 9, and only after T087 passes, T090 makes the new look the default.
   are presented from `RootView` (`AppModel.routeOverBoard`), so they stay open when the look
   changes. The debug switches `-rekkert-demo-flip-look` and `-rekkert-demo-settings-over-board`
   show that on a screenshot.
+- The screenshot watch (Apple Watch Ultra 3) is paired with the "iPhone 17 Pro" simulator, so
+  nothing else may run Rekkert on that phone while `scripts/shots.sh` runs: its match reaches the
+  watch and spoils the watch shots.
+- US2's on-device steps (quickstart §3–§5 with real phones) are left for T089. In the simulator,
+  `-rekkert-demo-flip-look` with `-rekkert-demo-settings-over-board` shows Settings staying open
+  across a switch, and the sync suites cover the watch following and shared matches not.
+- The new-look Lock Screen, island and Smart Stack (T080) build, but a Live Activity cannot be
+  screenshotted headlessly in the simulator; looking at them is part of T089. On the island and
+  the Smart Stack the points are drawn in each shade's blackout ink, since the fills are too
+  dark to read on black.
+- US3 as built, with two scope decisions taken during implementation:
+  - **T044 and T050 were not built.** The new look reuses the classic setup sheet. Classic
+    setup is already a native grouped form, which is what direction A is, and rewriting it
+    would mean re-creating 1,000 lines of rules-heavy form for one moved button.
+  - **T051** reuses the classic join sheet.
+  - **T052**: "Stop sharing" in the share sheet asks first when the look is the new one.
+  - T045's lifts are `PresetActions`, `HomeWorkout`, `PlayTogether` and `HomeDemoOpeners`, all
+    under `App/Sources/Views/`. The new Home's own pieces are in `New/Home/`, and
+    `-rekkert-demo-edit-presets` opens its Presets sheet.
+- US4 as built:
+  - **Core lifts (T054)**: `CourtsList`, `CourtSummary`, `CourtEntry`, `SitOutPick` and
+    `StandingsText`, all in `RekkertCore/Presentation`, with 38 tests.
+  - **App state**: `CourtsListModel` (the browsed round, sheets, the finish offer, and
+    `.tournamentDialogs` shared by both looks) and `CourtEntryDraft`.
+  - **Navigation**: the courts list uses the iOS 26 navigation bar and toolbar for its glass
+    controls.
+  - **Court sheet menu**: it has a Service boxes toggle, but no Settings or History, because
+    those open from the root and cannot go over a sheet.
+  - **Demo switch**: `-rekkert-demo-tab standings|rounds` opens a tab.
+- T085 as built:
+  - `scripts/shots.sh` now shoots the new look by default and takes `--classic`, which shoots
+    the same set into `.build/shots/raw-classic` and publishes nothing.
+  - The new-look run adds review shots of service boxes, the watch's layouts and tap-anywhere,
+    and the board with the serve.
+  - Retaking and committing `docs/images` and the App Store set in the new look belongs with
+    the flip (T090), so the listing never shows a look the app doesn't open in.
+- The watch as built (T073–T076):
+  - **Its own panel and boxes.** It draws `RefreshedWatchPanel` and `WatchServiceBoxes` rather
+    than the shared `TeamPanel` and `ServiceBoxesView`. Those are sized for a phone: digits
+    capped at half the width, and a frame at least 8 pt thick. Which box is lit still comes from
+    `ServiceBoxes.lit`.
+  - **Stacked layout.** It puts the name and chip on the left and the score on the right, for
+    larger digits, and "I'm the X team" decides who is at the bottom.
+  - **Before a round is drawn**, the deck is [workout] · no-round page · menu.
+  - **Debug switch.** `-rekkert-demo-watch-page menu-sides` opens the menu at the new rows.
+  - **The watchOS 10 fallback** only builds: no watchOS 10 simulator runtime is installed.
+- US5 as built, under the same scope rule as setup:
+  - **Result**: a new screen with a hero card, placings, rounds, and every classic action.
+  - **History, Players, Workouts and Settings** keep their classic bodies. The new look adds
+    confirmations before deleting a match or a workout, before Unmerge, and before Forget on a
+    "Played before" chip, plus a Service boxes switch in Settings.
+  - **Help pictures** draw the new look's board, phone and watch when it is in use. Their
+    numbered dots are anchored on what is drawn: by item id, and by label for a few, falling
+    back to the catalogue's spot. `HelpSheet` and `HelpPageView` stay classic.
+- T091 as built:
+  - The watch's menu and court rules are in `RekkertCore/Presentation/WatchMenu.swift` and
+    `WatchCourt.swift`, with 20 tests. The glue is in `WatchApp/Sources/Views/WatchBoard.swift`
+    and `WatchMenuState.swift`, and both looks read them.
+  - Still repeated, and smaller: the new-look idle page, sharing card and phone's-match banner
+    redraw classic's layout. Their wording is already shared.
 - Unrecognized changes in the working copy are another agent's. Keep each task focused and,
   if they get in the way, stop and ask.

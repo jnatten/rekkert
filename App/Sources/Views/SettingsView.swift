@@ -5,6 +5,7 @@ import SwiftUI
 /// score is read out.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.look) private var look
 
     var body: some View {
         @Bindable var announcer = model.announcer
@@ -20,6 +21,18 @@ struct SettingsView: View {
                     Text("Look")
                 } footer: {
                     Text("Draws Rekkert as it looked before the new design. Your watch follows this phone. Nothing else changes: matches, history and settings stay as they are.")
+                }
+
+                if look == .refreshed {
+                    Section {
+                        Toggle(isOn: $fullscreen.showsServiceBoxes) {
+                            Label("Service boxes", systemImage: "square.split.2x1")
+                        }
+                    } header: {
+                        Text("Scoreboard")
+                    } footer: {
+                        Text("Draws the serve as the court rather than as a badge, on the board and in full screen. This phone only.")
+                    }
                 }
 
                 Section {

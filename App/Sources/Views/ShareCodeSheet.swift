@@ -6,6 +6,8 @@ import SwiftUI
 struct ShareCodeSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.look) private var look
+    @State private var confirmingStop = false
 
     var body: some View {
         NavigationStack {
@@ -52,12 +54,17 @@ struct ShareCodeSheet: View {
             }
             .safeAreaBar(edge: .bottom) {
                 Button("Stop sharing", role: .destructive) {
-                    model.sharing.stop()
-                    dismiss()
+                    if look == .refreshed { confirmingStop = true } else { stopSharing() }
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
                 .padding(.bottom)
+                .confirmationDialog("Stop sharing?", isPresented: $confirmingStop, titleVisibility: .visible) {
+                    Button("Stop sharing", role: .destructive) { stopSharing() }
+                    Button("Keep sharing", role: .cancel) {}
+                } message: {
+                    Text("Everybody on the code drops off this match.")
+                }
             }
             .navigationTitle("Sharing")
             .navigationBarTitleDisplayMode(.inline)
@@ -67,6 +74,11 @@ struct ShareCodeSheet: View {
                 }
             }
         }
+    }
+
+    private func stopSharing() {
+        model.sharing.stop()
+        dismiss()
     }
 
     private var whoMayDoWhat: some View {

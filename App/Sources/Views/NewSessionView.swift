@@ -5,6 +5,7 @@ struct NewSessionView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.teamPalette) private var palette
+    @Environment(\.look) private var look
     let mode: GameMode
     private let editing: Preset?
 
@@ -107,6 +108,7 @@ struct NewSessionView: View {
     @State private var pairingRules: [PairingRule] = []
     @State private var editingRule: PairingRuleEdit?
     @State private var warmup = false
+    @State private var forgetting: String?
     @FocusState private var focused: Field?
 
     private static let warmupKey = "newSessionWarmup"
@@ -668,7 +670,7 @@ struct NewSessionView: View {
                             // every chip offered to forget whoever came first.
                             Menu {
                                 Button("Forget \(known.name)", systemImage: "trash", role: .destructive) {
-                                    model.forgetPlayer(known.name)
+                                    if look == .refreshed { forgetting = known.name } else { model.forgetPlayer(known.name) }
                                 }
                             } label: {
                                 Text(known.name)
@@ -681,6 +683,17 @@ struct NewSessionView: View {
                     .padding(.vertical, 2)
                 }
                 .scrollIndicators(.hidden)
+                .confirmationDialog(
+                    forgetting.map { "Forget \($0)?" } ?? "",
+                    isPresented: Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } }),
+                    titleVisibility: .visible,
+                    presenting: forgetting
+                ) { name in
+                    Button("Forget", role: .destructive) { model.forgetPlayer(name) }
+                    Button("Cancel", role: .cancel) {}
+                } message: { _ in
+                    Text("They come off Played before. Their matches stay in History.")
+                }
             } header: {
                 Text("Played before")
             } footer: {

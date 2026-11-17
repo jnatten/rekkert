@@ -39,14 +39,14 @@ struct WatchSharingCard: View {
         }
         .sheet(isPresented: $showingCode) { WatchCodeView() }
         .confirmationDialog(
-            "Stop sharing? Everyone else stops following your matches.",
+            WatchMenu.stopSharingQuestion,
             isPresented: $confirmingStop,
             titleVisibility: .visible
         ) {
             Button("Stop sharing", role: .destructive) { model.standIn.stopHosting() }
         }
         .confirmationDialog(
-            "Leave \(hostName.map { "\($0)'s" } ?? "the host's") sharing? Your iPhone leaves too.",
+            WatchMenu.leaveQuestion(host: hostName),
             isPresented: $confirmingLeave,
             titleVisibility: .visible
         ) {
@@ -71,12 +71,5 @@ struct WatchSharingCard: View {
             .font(.footnote)
         }
         .accessibilityElement(children: .contain)
-    }
-}
-
-extension HostingStatus {
-    /// "N of M" when the phone said how many it takes, "N on" from a phone that did not.
-    var countLine: String {
-        limit.map { "\(participants.count) of \($0)" } ?? "\(participants.count) on"
     }
 }

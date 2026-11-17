@@ -80,6 +80,8 @@ public struct LiveScore: Codable, Sendable, Hashable {
     /// The side the phone's own board draws on the left.
     public var leftSide: TeamSide
     public var colorsSwapped: Bool
+    /// Which look the phone draws. Absent from content made before the new look, which draws classic.
+    public var look: Look?
     /// How it ended, set only once it has.
     public var result: String?
 
@@ -95,6 +97,7 @@ public struct LiveScore: Codable, Sendable, Hashable {
         leaders: [Leader] = [],
         leftSide: TeamSide = .a,
         colorsSwapped: Bool = false,
+        look: Look? = nil,
         result: String? = nil
     ) {
         self.kind = kind
@@ -108,12 +111,19 @@ public struct LiveScore: Codable, Sendable, Hashable {
         self.leaders = leaders
         self.leftSide = leftSide
         self.colorsSwapped = colorsSwapped
+        self.look = look
         self.result = result
     }
 
     public var isOver: Bool { result != nil }
 
-    public static func make(from state: SessionState, display: DisplayPreferences) -> LiveScore {
+    public static func make(from state: SessionState, display: DisplayPreferences, look: Look? = nil) -> LiveScore {
+        var score = makeContent(from: state, display: display)
+        score.look = look
+        return score
+    }
+
+    private static func makeContent(from state: SessionState, display: DisplayPreferences) -> LiveScore {
         if let since = state.warmingUpSince {
             return LiveScore(
                 kind: state.isTournament ? .tournament : .traditional,
@@ -164,8 +174,8 @@ public struct LiveScore: Codable, Sendable, Hashable {
         )
     }
 
-    public static func final(from state: SessionState, display: DisplayPreferences) -> LiveScore {
-        var score = make(from: state, display: display)
+    public static func final(from state: SessionState, display: DisplayPreferences, look: Look? = nil) -> LiveScore {
+        var score = make(from: state, display: display, look: look)
         let result = SessionResult.make(from: state)
         score.result = result.score.isEmpty ? result.headline : "\(result.headline) · \(result.score)"
         score.clockStart = nil

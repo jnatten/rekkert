@@ -222,7 +222,7 @@ struct FriendlyRoundsSheet: View {
     @Environment(\.teamPalette) private var palette
     let session: FriendlySession
 
-    private var played: [FriendlyRound] { session.rounds.filter(\.wasPlayed) }
+    private var played: [FriendlyRound] { session.playedRounds }
     private var standings: [FriendlyStanding] { Leaderboard.standings(for: session) }
 
     var body: some View {

@@ -130,6 +130,7 @@ public enum HelpCatalog {
                 HelpItem(
                     "Swap player",
                     symbol: "person.2.arrow.trianglehead.counterclockwise",
+                    also: ["person.2.fill"],
                     what: "Gives the serve to the server's partner.",
                     example: "Jonas served, but the board had Ada down.",
                     only: "When both servers are named"
@@ -282,6 +283,19 @@ public enum HelpCatalog {
                     symbol: "rectangle.2.swap",
                     what: "Turns this watch's board round.",
                     example: "You changed ends and want your team on your side of the screen."
+                ),
+                HelpItem(
+                    "Layout",
+                    symbol: "rectangle.split.2x1",
+                    also: ["rectangle.split.1x2"],
+                    what: "New look: the teams side by side, or theirs on top and yours below.",
+                    example: "Stacked gives the digits more room on a small watch."
+                ),
+                HelpItem(
+                    "Serve",
+                    symbol: "tennisball",
+                    what: "New look: the serve as a small badge, or as the two service boxes.",
+                    example: "See at a glance which box the serve goes from."
                 ),
                 HelpItem(
                     "Buzz: Every point",
@@ -492,6 +506,7 @@ public enum HelpCatalog {
                 HelpItem(
                     "How Rekkert works",
                     symbol: "questionmark.circle",
+                    also: ["questionmark"],
                     what: "Opens this guide again. It's in every match's ••• menu too.",
                     example: "Forgot what a watch button does?"
                 ),
@@ -528,6 +543,7 @@ public enum HelpCatalog {
                 HelpItem(
                     "Match options",
                     symbol: "ellipsis.circle",
+                    also: ["ellipsis"],
                     what: "Fixes, sharing, a TV and more. See the next pages.",
                     example: "You need to swap who's serving.",
                     spot: HelpSpot(0.79, 0.1)
@@ -978,7 +994,7 @@ public enum HelpCatalog {
             symbol: "gearshape",
             whereToFind: "The gear on Home",
             picture: .phoneButtons,
-            readme: ["Workouts", "Apple Health"],
+            readme: ["Workouts", "Apple Health", "The look"],
             items: [
                 HelpItem(
                     "Classic look",

@@ -10,11 +10,15 @@ struct CourtScoreboardView: View {
 
     private var palette: TeamPalette { base.court(court) }
 
-    /// What the text fields hold while they are being typed into. Committed on submit or
-    /// when focus leaves, so a three-digit typo does not become three synced events.
-    @State private var draft: BySide<Int>?
+    @State private var draft: CourtEntryDraft
     @State private var fullscreen = false
     @FocusState private var typing: TeamSide?
+
+    init(round: Int, court: Int) {
+        self.round = round
+        self.court = court
+        _draft = State(initialValue: CourtEntryDraft(round: round, court: court))
+    }
 
     var body: some View {
         NavigationStack {
@@ -87,21 +91,12 @@ struct CourtScoreboardView: View {
         return tournament
     }
 
-    private var rules: PointCountRules? {
-        guard let tournament, !tournament.isLadder else { return nil }
-        return tournament.config.pointRules
-    }
-
     // MARK: - Ladder
 
-    /// A timed court's games can be set by hand, for a court nobody kept: after the whistle
-    /// too, settled or not, until the next round is drawn from it. A match court is only ever
-    /// scored point by point.
     @ViewBuilder
     private func ladderEntry(_ snapshot: ScoreboardSnapshot, tournament: Tournament) -> some View {
         let status = tournament.status(round: round, court: court)
-        let canSetGames = tournament.ladder?.isTimed == true && round == tournament.latestRoundIndex
-            && tournament.round(at: round)?.isCancelled == false
+        let canSetGames = CourtEntry.setsGames(in: tournament, round: round)
         if snapshot.isSuddenDeath, !snapshot.isLocked {
             suddenDeathBanner(snapshot, deciding: status?.awaitsDecider == true)
         }
@@ -153,8 +148,8 @@ struct CourtScoreboardView: View {
                 ForEach(TeamSide.allCases, id: \.self) { side in
                     entryRow(side, snapshot: snapshot)
                 }
-                if let rules, rules.targetKind == .totalPointsPlayed {
-                    quickPick(rules)
+                if let tournament, !CourtEntry.results(in: tournament).isEmpty {
+                    quickPick(CourtEntry.results(in: tournament))
                 }
             }
         }
@@ -181,29 +176,27 @@ struct CourtScoreboardView: View {
                 .focused($typing, equals: side)
                 .onSubmit(commit)
 
-            Stepper("", value: binding(side), in: 0 ... 999)
+            Stepper("", value: binding(side), in: CourtEntry.range)
                 .labelsHidden()
         }
     }
 
     /// In this mode both scores add up to the target, so one tap fixes a whole court.
-    private func quickPick(_ rules: PointCountRules) -> some View {
+    private func quickPick(_ results: [BySide<Int>]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Or pick a result")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
-                    ForEach(0 ... rules.target, id: \.self) { a in
-                        let points = BySide(a: rules.target - a, b: a)
+                    ForEach(results, id: \.self) { points in
                         Button("\(points.a)–\(points.b)") {
-                            draft = nil
                             typing = nil
-                            model.store.setScore(round: round, court: court, points: points)
+                            draft.pick(points, store: model.store)
                         }
                         .font(.callout.monospacedDigit())
                         .buttonStyle(.bordered)
-                        .tint(current == points ? .accentColor : .secondary)
+                        .tint(draft.current(in: tournament) == points ? .accentColor : .secondary)
                     }
                 }
                 .padding(.vertical, 2)
@@ -214,33 +207,11 @@ struct CourtScoreboardView: View {
 
     // MARK: - Draft handling
 
-    private var current: BySide<Int> {
-        if let draft { return draft }
-        if let tournament, tournament.isLadder {
-            return tournament.status(round: round, court: court)?.line ?? BySide(both: 0)
-        }
-        return BySide(
-            a: Int(snapshot?.primary.a ?? "0") ?? 0,
-            b: Int(snapshot?.primary.b ?? "0") ?? 0
-        )
-    }
-
     private func binding(_ side: TeamSide) -> Binding<Int> {
-        Binding(
-            get: { current[side] },
-            set: { newValue in
-                var points = current
-                points[side] = max(0, newValue)
-                draft = points
-                // A stepper tap is a finished edit; typing waits for submit.
-                if typing == nil { commit() }
-            }
-        )
+        draft.binding(side, in: tournament, store: model.store) { typing != nil }
     }
 
     private func commit() {
-        guard let points = draft else { return }
-        draft = nil
-        model.store.setScore(round: round, court: court, points: points)
+        draft.commit(model.store)
     }
 }

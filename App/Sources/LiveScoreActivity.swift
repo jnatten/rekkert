@@ -26,6 +26,7 @@ final class LiveScoreActivity {
         var state: SessionState?
         var lastResult: SessionState?
         var display: DisplayPreferences
+        var look: Look
     }
 
     @ObservationIgnored private var latest: Situation?
@@ -44,14 +45,15 @@ final class LiveScoreActivity {
         isEnabled = UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true
     }
 
-    func follow(_ store: MatchStore) {
+    func follow(_ store: MatchStore, look: @escaping @MainActor () -> Look) {
         guard following == nil else { return }
         let changes = Observations { @MainActor in
             Situation(
                 sessionID: store.log.sessionID,
                 state: store.state,
                 lastResult: store.lastResult,
-                display: store.display
+                display: store.display,
+                look: look()
             )
         }
         following = Task { [weak self] in
@@ -90,7 +92,7 @@ final class LiveScoreActivity {
             await end(with: situation)
             return
         }
-        let score = LiveScore.make(from: state, display: situation.display)
+        let score = LiveScore.make(from: state, display: situation.display, look: situation.look)
 
         if let activity, activity.sessionID == situation.sessionID {
             guard score != sent else { return }
@@ -119,7 +121,7 @@ final class LiveScoreActivity {
         if situation.state == nil, isEnabled, let result = situation.lastResult {
             await Self.end(
                 activity.id,
-                with: LiveScore.final(from: result, display: situation.display),
+                with: LiveScore.final(from: result, display: situation.display, look: situation.look),
                 dismissal: .after(Date().addingTimeInterval(Self.resultLingers))
             )
         } else {

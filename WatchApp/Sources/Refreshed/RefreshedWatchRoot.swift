@@ -1,0 +1,129 @@
+import RekkertCore
+import RekkertSync
+import SwiftUI
+
+/// The new look's page deck, the same pages in the same places as classic's. The selection,
+/// and everything that moves it on its own, stays with `WatchRootView`.
+struct RefreshedWatchRoot: View {
+    @Environment(AppModel.self) private var model
+    @Binding var selection: Int
+
+    var body: some View {
+        if let since = model.store.state?.warmingUpSince {
+            TabView(selection: $selection) {
+                workoutPage
+                RefreshedWatchWarmupPage(since: since).tag(0)
+                RefreshedWatchMenu().tag(WatchDeck.menu)
+            }
+            .tabViewStyle(.page)
+        } else {
+            playing
+        }
+    }
+
+    @ViewBuilder
+    private var playing: some View {
+        switch model.store.state {
+        case .none:
+            if let result = model.store.lastResult {
+                RefreshedWatchResult(state: result)
+            } else {
+                TabView(selection: $selection) {
+                    workoutPage
+                    RefreshedWatchIdlePage().tag(0)
+                    RefreshedWatchPresetsPage().tag(WatchDeck.presets)
+                }
+                .tabViewStyle(.page)
+                .task {
+                    if ![0, WatchDeck.presets, WatchDeck.workout].contains(selection) { selection = 0 }
+                    openDemoPage()
+                }
+            }
+
+        case .traditional, .winnerCourt, .pointCount:
+            TabView(selection: $selection) {
+                workoutPage
+                RefreshedWatchCourtPage(court: 0, onShowWorkout: showWorkout).tag(0)
+                RefreshedWatchMenu().tag(WatchDeck.menu)
+            }
+            .tabViewStyle(.page)
+            .task { openDemoPage() }
+
+        case .friendly(let session):
+            TabView(selection: $selection) {
+                workoutPage
+                RefreshedWatchCourtPage(round: session.currentIndex, court: 0, onShowWorkout: showWorkout).tag(0)
+                RefreshedWatchMenu().tag(WatchDeck.menu)
+            }
+            .tabViewStyle(.page)
+            .task { openDemoPage() }
+
+        case .tournament(let tournament):
+            if let round = tournament.currentRound {
+                TabView(selection: $selection) {
+                    workoutPage
+                    ForEach(round.matches) { match in
+                        RefreshedWatchCourtPage(round: round.index, court: match.courtIndex, onShowWorkout: showWorkout)
+                            .tag(match.courtIndex)
+                    }
+                    RefreshedWatchStandingsPage(tournament: tournament).tag(WatchDeck.standings)
+                    RefreshedWatchMenu().tag(WatchDeck.menu)
+                }
+                .tabViewStyle(.page)
+                .task {
+                    showMyCourt(tournament, round: round.index)
+                    openDemoPage()
+                }
+                .onChange(of: round.index) { showMyCourt(tournament, round: round.index) }
+                .onChange(of: model.store.me) { showMyCourt(tournament, round: round.index) }
+            } else {
+                TabView(selection: $selection) {
+                    workoutPage
+                    RefreshedWatchNoRoundPage(tournament: tournament).tag(0)
+                    RefreshedWatchMenu().tag(WatchDeck.menu)
+                }
+                .tabViewStyle(.page)
+                .task {
+                    if ![0, WatchDeck.menu, WatchDeck.workout].contains(selection) { selection = 0 }
+                    openDemoPage()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var workoutPage: some View {
+        if model.workout.isTracking {
+            RefreshedWatchWorkoutPage().tag(WatchDeck.workout)
+        }
+    }
+
+    private func showWorkout() { selection = WatchDeck.workout }
+
+    private func showMyCourt(_ tournament: Tournament, round: Int) {
+        guard let me = model.store.me, let court = tournament.court(of: me, round: round) else { return }
+        selection = court
+    }
+
+    private func openDemoPage() {
+        #if DEBUG
+        switch WatchDemoLaunch.page {
+        case "presets": selection = WatchDeck.presets
+        case "menu", "menu-sides", "code": selection = WatchDeck.menu
+        case "standings": selection = WatchDeck.standings
+        case "workout": selection = WatchDeck.workout
+        default: break
+        }
+        if WatchDemoLaunch.healthExplainer { model.workout.pretendExplaining() }
+        #endif
+    }
+}
+
+/// The deck's fixed tags, the same numbers `WatchRootView` keeps, so a page keeps its place
+/// whatever the court count and whichever look is drawing it.
+enum WatchDeck {
+    static let standings = 1_000
+    static let menu = 1_001
+    static let workout = 1_002
+    static let presets = 1_003
+}

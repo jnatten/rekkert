@@ -217,26 +217,32 @@ struct PairingRulesSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                PairingRulesSection(
-                    rules: $rules, editing: $editing, players: session.players, forecast: edited.forecast(), notes: notes
-                )
-            }
-            .pairingRuleSheet($editing, rules: $rules, players: session.players)
-            .navigationTitle("Pairing rules")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+        LookSwitch {
+            NavigationStack {
+                Form {
+                    PairingRulesSection(
+                        rules: $rules, editing: $editing, players: session.players, forecast: edited.forecast(), notes: notes
+                    )
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        model.store.setPairingRules(rules)
-                        dismiss()
+                .pairingRuleSheet($editing, rules: $rules, players: session.players)
+                .navigationTitle("Pairing rules")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
                     }
-                    .disabled(!rules.conflicts.isEmpty)
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save") {
+                            model.store.setPairingRules(rules)
+                            dismiss()
+                        }
+                        .disabled(!rules.conflicts.isEmpty)
+                    }
                 }
+            }
+        } refreshed: {
+            RefreshedPairingRulesSheet(rules: $rules, players: session.players, forecast: edited.forecast(), notes: notes) {
+                model.store.setPairingRules(rules)
             }
         }
     }

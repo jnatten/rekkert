@@ -49,7 +49,7 @@ struct BoardRoot: View {
         LookSwitch {
             BoardView(board: board)
         } refreshed: {
-            BoardView(board: board)
+            RefreshedBoardView(board: board)
         }
         .environment(\.teamPalette, TeamPalette(isSwapped: model.store.display.areColorsSwapped))
         .environment(\.refreshedPalette, RefreshedPalette(isSwapped: model.store.display.areColorsSwapped))
