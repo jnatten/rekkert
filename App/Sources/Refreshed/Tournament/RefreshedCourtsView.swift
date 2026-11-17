@@ -127,6 +127,8 @@ struct RefreshedCourtsView: View {
                 onPrevious: { list.showPrevious(of: round) },
                 onNext: { list.showNext(of: round, in: tournament) }
             )
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .layoutPriority(1)
             if let left = CourtsList.pointsToPlay(in: round, of: tournament) {
                 Text("\(left) to play")
                     .font(.subheadline.monospacedDigit())

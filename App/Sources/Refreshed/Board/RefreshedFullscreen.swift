@@ -79,6 +79,7 @@ struct RefreshedFullscreen: View {
             showsServiceBoxes: model.fullscreen.showsServiceBoxes,
             isBlackout: isBlackout,
             takesTaps: model.store.canScore,
+            undoesOnHold: false,
             scoreHeight: 0.78,
             onTap: {
                 revealControls()

@@ -286,7 +286,7 @@ public struct ScoreboardSnapshot: Sendable, Hashable {
             BySide(a: PointDisplay.count(decider == .a ? 1 : 0), b: .count(decider == .b ? 1 : 0))
         } ?? engine.pointDisplay(shown)
 
-        return ScoreboardSnapshot(
+        var snapshot = ScoreboardSnapshot(
             kind: .tournament,
             courtIndex: match.courtIndex,
             courtLabel: "Court \(match.courtIndex + 1)",
@@ -310,6 +310,10 @@ public struct ScoreboardSnapshot: Sendable, Hashable {
             countdown: isLive ? round.clock : nil,
             changeovers: engine.changeovers(shown)
         )
+        let rules = engine.rules
+        snapshot.setsInMatch = rules.setsToWin == .max ? nil : rules.setsToWin * 2 - 1
+        snapshot.deuceRule = rules.deuceRule
+        return snapshot
     }
 
     private static func ladderDetail(round: Round, status: CourtStatus, score: TraditionalState, engine: TraditionalEngine, names: BySide<String>) -> String {

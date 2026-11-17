@@ -531,7 +531,7 @@ Watch", "TV board", "Lock Screen").
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T082 Walk the whole inventory twice. In the new look, tick every item in [contracts/feature-inventory.md](contracts/feature-inventory.md), or find it in screens.md's moved rows. In classic, confirm nothing changed beyond the Settings Look section (SC-001, FR-021). Fix any gap in the task it belongs to.
+- [X] T082 Walk the whole inventory twice. In the new look, tick every item in [contracts/feature-inventory.md](contracts/feature-inventory.md), or find it in screens.md's moved rows. In classic, confirm nothing changed beyond the Settings Look section (SC-001, FR-021). Fix any gap in the task it belongs to.
 - [ ] T083 Accessibility pass on every new-look screen, per `specs/007-interface-refresh/quickstart.md` §8 (D-13; SC-005). Fix findings in the screen's own file under `New/`, `SharedNew/` or `WatchNew/`:
   - AX5 on the smallest supported iPhone and on iPad in split view;
   - VoiceOver across Home, a match and the courts list, with scoring one action;
@@ -741,5 +741,31 @@ Then Phase 9, and only after T087 passes, T090 makes the new look the default.
     and `WatchMenuState.swift`, and both looks read them.
   - Still repeated, and smaller: the new-look idle page, sharing card and phone's-match banner
     redraw classic's layout. Their wording is already shared.
+- T083, done so far in the simulator:
+  - **AX5 on iPhone 17 Pro**, the smallest iPhone simulator here, across Home, the boards,
+    courts and result.
+  - **The fix it needed.** The boards' furniture now caps its text growth: names and chip at
+    xxxLarge, the scorecard at xxLarge, the controls at xLarge, and the round switcher at
+    accessibility1 with layout priority. The score is sized from its panel and stays the
+    largest thing on screen.
+  - **Light mode** was checked for Home, the court sheet, the courts list, the pairing rules
+    and help.
+  - **Still to do on a device (T089)**: VoiceOver, Increase Contrast, Reduce Motion, Reduce
+    Transparency, Bold Text, Differentiate Without Colour, and iPad split view.
+- T084 needs Instruments on a device, so it is left for T089. Statically: no glass sits inside
+  the views that redraw on a point. `TeamPanel` is solid. The context capsule's glass redraws
+  only when the games or the detail change, and its clock is drawn by the system.
+- T082, the inventory audit (`scratchpad/t082-audit.md`, read from the code):
+  - **Counts**: of 741 items, 715 OK, 16 moved, 0 missing and 10 different.
+  - **Fixed after it**:
+    - ladder courts now carry their set count, so the portrait scorecard shows earlier sets;
+    - full screen no longer undoes on a long press;
+    - the panels say which court the serve is from;
+    - read-only guests are not told they can score;
+    - the court card says "moves down" as well as "moves up";
+    - the watch's Stop workout is pink again, as classic, because it destroys nothing.
+  - **Left as deliberate differences of look**: the watch result's Done colour, the watch
+    court page's plain ground, and no court swatch beside the court sheet's title.
+  - **Still open**: in the watch's stacked layout, Sides and Swap sides change nothing visible.
 - Unrecognized changes in the working copy are another agent's. Keep each task focused and,
   if they get in the way, stop and ask.

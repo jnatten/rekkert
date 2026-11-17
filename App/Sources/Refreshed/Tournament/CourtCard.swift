@@ -135,7 +135,7 @@ struct CourtCard: View {
         if let text = court.progressText { parts[parts.count - 1] += ", \(text) points" }
         let teams = TeamSide.allCases.map { side in
             var line = "\(court.spokenNames(side)) \(court.status.line[side])"
-            if court.status.winner == side, court.sets != nil { line += ", moves up" }
+            if let winner = court.status.winner, court.sets != nil { line += winner == side ? ", moves up" : ", moves down" }
             return line
         }
         return parts.joined(separator: ", ") + ". " + teams.joined(separator: ". ")

@@ -21,7 +21,7 @@ struct RefreshedWatchWorkoutRows: View {
                 WatchGlassRow(
                     model.workout.isTracking ? "Stop workout" : "Start workout",
                     systemImage: model.workout.isTracking ? "stop.circle" : "figure.tennis",
-                    tint: model.workout.isTracking ? GlassTheme.destructive : nil,
+                    tint: model.workout.isTracking ? .pink : nil,
                     alignment: alignment,
                     action: toggle
                 )
@@ -84,7 +84,7 @@ struct RefreshedWatchWorkoutFollowCard: View {
                 Text("Stop the workout?")
                     .watchFont(13, weight: .semibold, relativeTo: .caption2)
                     .frame(maxWidth: .infinity)
-                WatchGlassRow("Stop workout", systemImage: "stop.circle", tint: GlassTheme.destructive, alignment: .center) {
+                WatchGlassRow("Stop workout", systemImage: "stop.circle", tint: .pink, alignment: .center) {
                     WKInterfaceDevice.current().play(.stop)
                     model.follower.answerStop(true)
                 }

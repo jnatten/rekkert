@@ -27,4 +27,16 @@ struct ScorecardSnapshotTests {
         #expect(board.setsInMatch == nil)
         #expect(board.deuceRule == .goldenPoint)
     }
+
+    @Test func aLadderMatchRoundSaysHowManySetsItCanTake() throws {
+        let log = ladderLog(minutes: nil, rules: TraditionalRules(setsToWin: 2, gamesPerSet: 4, deuceRule: .goldenPoint))
+        let court = try #require(board(log, court: 0))
+        #expect(court.setsInMatch == 3)
+        #expect(court.deuceRule == .goldenPoint)
+    }
+
+    @Test func aTimedLadderRoundHasNoSets() throws {
+        let court = try #require(board(ladderLog(), court: 0))
+        #expect(court.setsInMatch == nil)
+    }
 }

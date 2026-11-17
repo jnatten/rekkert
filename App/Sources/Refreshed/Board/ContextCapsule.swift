@@ -36,6 +36,7 @@ struct ContextCapsule: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
         .modifier(Surface(style: style))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .combine)
     }
 

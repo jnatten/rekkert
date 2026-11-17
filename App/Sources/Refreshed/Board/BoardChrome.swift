@@ -32,6 +32,7 @@ struct BoardChrome<Board: View>: View {
                         undo
                         Spacer()
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
             }
             .padding(.horizontal, landscape ? 8 : 12)
@@ -63,6 +64,7 @@ struct BoardChrome<Board: View>: View {
             controls
         }
         .frame(minHeight: GlassTheme.control)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     private var badges: some View {

@@ -11,6 +11,8 @@ struct TeamPanel: View {
     var showsServiceBoxes = false
     var isBlackout = false
     var takesTaps = true
+    /// Off in full screen, where a hand resting on a propped-up phone must not take a point back.
+    var undoesOnHold = true
     var compact = false
     /// How much of the half's height the score may take.
     var scoreHeight: CGFloat = 0.6
@@ -43,22 +45,38 @@ struct TeamPanel: View {
     var body: some View {
         control
             .accessibilityLabel(teamName)
-            .accessibilityValue(isServing ? "\(score), \(snapshot.servingPlayer.map { "\($0) serving" } ?? "serving")" : score)
-            .accessibilityHint(isEnabled ? "Double tap to add a point" : "Scoring is closed")
-            .accessibilityAction(named: "Undo", onUndo)
+            .accessibilityValue(spokenValue)
             .animation(.snappy, value: score)
+    }
+
+    private var spokenValue: String {
+        guard isServing else { return score }
+        let who = snapshot.servingPlayer.map { "\($0) serving" } ?? "serving"
+        guard let court = snapshot.servingCourt else { return "\(score), \(who)" }
+        return "\(score), \(who) from the \(court.displayName.lowercased()) court"
     }
 
     @ViewBuilder
     private var control: some View {
         if takesTaps {
-            Button(action: onTap) { face }
-                .buttonStyle(.plain)
-                .disabled(!isEnabled)
-                .onLongPressGesture(perform: onUndo)
+            Group {
+                if undoesOnHold {
+                    scoreButton.onLongPressGesture(perform: onUndo)
+                } else {
+                    scoreButton
+                }
+            }
+            .accessibilityHint(isEnabled ? "Double tap to add a point" : "Scoring is closed")
+            .accessibilityAction(named: "Undo", onUndo)
         } else {
             face
         }
+    }
+
+    private var scoreButton: some View {
+        Button(action: onTap) { face }
+            .buttonStyle(.plain)
+            .disabled(!isEnabled)
     }
 
     private var face: some View {
@@ -77,6 +95,7 @@ struct TeamPanel: View {
                 }
                 VStack(spacing: compact ? 2 : 6) {
                     header
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     ServerChip(
                         name: namedServer,
                         court: isServing ? snapshot.servingCourt : nil,
@@ -85,6 +104,7 @@ struct TeamPanel: View {
                         compact: compact
                     )
                     .frame(height: compact ? 18 : 28)
+                    .dynamicTypeSize(...DynamicTypeSize.large)
                     Spacer(minLength: 0)
                     Text(score)
                         .font(GlassTheme.scoreFont(size: scoreSize(in: geometry.size)))

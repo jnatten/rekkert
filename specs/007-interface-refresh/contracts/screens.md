@@ -17,7 +17,7 @@ The classic look keeps every screen as it is today (FR-021).
 | Seam | Classic | New look |
 |---|---|---|
 | `RootView` root | Today's switch over session state | The same switch, to the new views. Warm-up, result and every mode have a new-look root. |
-| `RootView` sheets and alerts | Unchanged | The same presentations and bindings. Sheets with their own layout (join, share code, TV guide, effort, Health explainer, help) get a new-look body; system alerts are shared. |
+| `RootView` sheets and alerts | Unchanged | The same presentations and bindings. As built, the join, share code, TV guide, effort, Health explainer and help sheets keep their classic bodies. They are native iOS sheets, which is what direction A is. The share sheet asks before Stop sharing in the new look. System alerts are shared. |
 | `BoardRoot` (TV, iPad board) | Unchanged | New-look board views from the same `TVBoard`. |
 | `WatchRootView` | Unchanged | New-look page deck. |
 | `ScoreLiveActivity` | Unchanged | New-look views when `LiveScore.look == .refreshed`. |
@@ -50,17 +50,10 @@ Layout, top to bottom:
 
 ### New session and Edit preset (sheet)
 
-- One sheet of cards, in the classic order: Players, then the mode's rules, then Length (for
-  tournaments), Pairing rules (friendly), and Save as preset.
-- **Start** (or **Save** when editing) is a floating primary capsule.
-- Every field, footer, forecast line, keyboard behaviour and suggestion row in the inventory is
-  kept as it is: Return chains, Return adds a row, chips with Forget, a suggestions bar above
-  the keyboard.
-
-| Item | New look |
-|---|---|
-| Start in the navigation bar | Moved: to the floating capsule. The step-off confirmation for guests is kept. |
-| Player rows' swipe to delete | Kept. |
+- As built, the new look reuses the classic setup sheet. It is already a native grouped form,
+  which is what direction A is (tasks.md Notes; T044 and T050 were not built).
+- Every field, footer, forecast line and keyboard behaviour is therefore exactly as classic.
+- The one new-look change is that **Forget** on a "Played before" chip asks first.
 
 ### Scoreboard: Match, Points, Winner court, Friendly
 
@@ -166,7 +159,8 @@ and result. The new look's colours and rounded digits are used when `LiveScore.l
 | Court page, scoreboard | Team panels side by side (today) or stacked (FR-018). Points large; the server dot and chip; the badge or service boxes; games in a small glass capsule; an undo glass circle (hidden under tap-anywhere, as today). |
 | Court page, controls | Kept, as glass capsule rows. |
 | Menu | Kept, all items, as glass capsule rows. Added: **Layout** and **Serve** rows next to **Sides**. |
-| Standings, workout, warm-up, presets, idle, join, result, code, guests | Kept, restyled. |
+| Standings, workout, warm-up, presets, idle, result | Kept, restyled. |
+| Join, code, guests | Kept: the classic views are reused inside the new deck. |
 | No round drawn | Added: the menu and workout stay reachable (research D-15). |
 | Tap anywhere | Kept. Added: accessibility actions for both teams and undo. |
 | "Swap player" symbol | Added: a fallback symbol on watchOS 10. |

@@ -20,6 +20,7 @@ struct ScorecardStrip: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity)
         .background(GlassTheme.card, in: .rect(cornerRadius: 22, style: .continuous))
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     /// A mode without sets keeps only the games in play.
