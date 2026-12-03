@@ -28,3 +28,18 @@ Kept out of classic by FR-024. Each could be brought over if classic is kept for
 - Settings and History reachable during a match; a menu on the tournament courts list.
 - The TV board drawing which side the serve is from.
 - The watch keeping its menu and workout reachable before a round is drawn.
+
+## Brought over when rebased onto main (2026-12-03)
+
+Main gained these while the refresh was on its branch. Each now reaches the new look:
+
+- **Players leaving a tournament early** (008): Who's here… and its question on the courts, the
+  away notes under the courts and the standings, a tournament short of players offering only to
+  finish, and a closed round offering the next draw. `CourtsList` decides it for both looks.
+- **The pairing rule sheet opened once** (bug pairing-rule-sheet-closes): the in-play rules sheet
+  holds its own edit and puts `.pairingRuleSheet` on its list.
+- **The watch's board does not animate** (bug shared-guest-half-board): the new look's watch board
+  drops its animations too, `verify.sh` guards it, and `REKKERT_BOARD_LOOK=refreshed
+  scripts/board-at-rest.sh` looks at it. Not yet run on a simulator.
+- **The fairer bench** (Americano partner turns, mixed bench): the sit-out picker's preview and
+  footer, in `SitOutPick`, follow main's draw.
