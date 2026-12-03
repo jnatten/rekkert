@@ -14,6 +14,8 @@
 # Not part of verify.sh, which boots no simulator. Override the watch or how often it is stopped:
 #
 #   REKKERT_BOARD_WATCH="Apple Watch SE 3 (40mm)" REKKERT_BOARD_STOPS=60 scripts/board-at-rest.sh
+#
+# The new look's board is checked with REKKERT_BOARD_LOOK=refreshed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -27,6 +29,7 @@ done
 
 WATCH_NAME=${REKKERT_BOARD_WATCH:-"Apple Watch Ultra 3 (49mm)"}
 STOPS=${REKKERT_BOARD_STOPS:-30}
+LOOK=${REKKERT_BOARD_LOOK:-classic}
 
 DD=.build/dd
 WATCH_APP="$DD/Build/Products/Debug-watchsimulator/RekkertWatch.app"
@@ -68,7 +71,7 @@ xcrun simctl install "$WATCH" "$WATCH_APP"
 
 echo "==> An Americano playing itself, stopped $STOPS times"
 PID=$(xcrun simctl launch "$WATCH" "$WATCH_ID" \
-  -rekkert-demo americano -rekkert-demo-courts 2 -rekkert-demo-live 80 | awk '{ print $NF }')
+  -rekkert-demo americano -rekkert-demo-courts 2 -rekkert-demo-live 80 -rekkert-demo-look "$LOOK" | awk '{ print $NF }')
 # Left stopped, the app would sit on the simulator until somebody killed it.
 trap 'kill -CONT "$PID" 2>/dev/null || true; xcrun simctl terminate "$WATCH" "$WATCH_ID" >/dev/null 2>&1 || true' EXIT
 sleep 5

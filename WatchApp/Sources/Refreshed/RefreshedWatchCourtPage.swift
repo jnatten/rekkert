@@ -86,8 +86,6 @@ private struct RefreshedWatchScoreboard: View {
         }
         .padding(.horizontal, 2)
         .ignoresSafeArea(edges: .bottom)
-        .animation(.snappy, value: layout.isMirrored)
-        .animation(.snappy, value: isStacked)
     }
 
     private var header: some View {
@@ -281,6 +279,7 @@ private struct RefreshedWatchScoreboard: View {
 }
 
 /// One team's half on the wrist. The digits are sized from the room the case gives them.
+/// Nothing on it animates, as on the classic board (bug shared-guest-half-board).
 struct RefreshedWatchPanel: View {
     @Environment(\.refreshedPalette) private var palette
     @Environment(\.nearTeam) private var nearTeam
@@ -325,7 +324,6 @@ struct RefreshedWatchPanel: View {
             .accessibilityActions {
                 if takesTaps { Button("Undo", action: onUndo) }
             }
-            .animation(.snappy, value: score)
     }
 
     @ViewBuilder
@@ -347,8 +345,6 @@ struct RefreshedWatchPanel: View {
         }
         .contentShape(shape)
         .opacity(isEnabled ? 1 : 0.55)
-        .animation(.snappy, value: snapshot.serving)
-        .animation(.snappy, value: snapshot.servingCourt)
     }
 
     private var sideBySideFace: some View {
@@ -427,7 +423,6 @@ struct RefreshedWatchPanel: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
                 .foregroundStyle(.white)
-                .contentTransition(.numericText())
                 .frame(width: geometry.size.width, height: digits * 1.2)
                 .frame(width: geometry.size.width, height: geometry.size.height)
         }
@@ -464,7 +459,6 @@ struct WatchServiceBoxes: View {
                 cell(state(lit, .second), first: false, stacked: stacked, radius: radius, frame: frame)
             }
         }
-        .animation(.snappy, value: court)
         .accessibilityElement()
         .accessibilityHidden(court == nil)
         .accessibilityLabel(court.map { "\(server.map { "\($0) serving" } ?? "Serving") from the \($0.displayName.lowercased()) court" } ?? "")

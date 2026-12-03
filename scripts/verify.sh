@@ -37,7 +37,7 @@ echo "==> Assert nothing on the watch's board animates"
 # one is left showing the in-between frame: a number that is a blur, or two rounds' names on
 # top of each other (bug shared-guest-half-board). No simulator is booted here, so this only
 # catches one coming back without its `compact`; scripts/board-at-rest.sh looks at the screen.
-if hits=$(grep -nE '\.(animation|contentTransition|transition)\(' Shared/ScoreButton.swift Shared/ScoreboardView.swift | grep -v 'compact'); then
+if hits=$(grep -nE '\.(animation|contentTransition|transition)\(' Shared/ScoreButton.swift Shared/ScoreboardView.swift WatchApp/Sources/Refreshed/RefreshedWatchCourtPage.swift | grep -v 'compact'); then
   echo "$hits"
   echo "FAIL: on the watch's board that has to be off — say so with compact, and run scripts/board-at-rest.sh"
   exit 1
