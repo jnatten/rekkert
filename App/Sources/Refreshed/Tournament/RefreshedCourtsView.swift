@@ -29,6 +29,9 @@ struct RefreshedCourtsView: View {
             .sheet(isPresented: $list.choosingSitOuts) {
                 RefreshedSitOutPicker()
             }
+            .sheet(isPresented: $list.showingWhosHere) {
+                RefreshedWhosHereView()
+            }
             .tournamentDialogs(list)
             .confirmationDialog("Leave this tournament?", isPresented: $confirmingLeave, titleVisibility: .visible) {
                 Button("Leave", role: .destructive) { model.sharing.stop() }
@@ -256,13 +259,21 @@ struct RefreshedCourtsView: View {
                     secondary(action)
                 }
             }
-            if let footer = page.footer {
-                Text(footer)
-                    .font(.footnote)
-                    .foregroundStyle(GlassTheme.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 8)
+            VStack(alignment: .leading, spacing: 6) {
+                if let footer = page.footer {
+                    Text(footer)
+                }
+                if let away = page.awayNote {
+                    Text(away)
+                }
+                if page.showsWatchNeedsUpdate {
+                    Label(AwayText.watchNeedsUpdate, systemImage: "applewatch.slash")
+                }
             }
+            .font(.footnote)
+            .foregroundStyle(GlassTheme.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
         }
         .padding(.top, 4)
 
@@ -306,7 +317,7 @@ private extension CourtsList.Action {
     /// What moves the evening on, drawn filled.
     var isStepForward: Bool {
         switch self {
-        case .finishTournament, .finishRound, .drawLadderRound, .drawNextRound, .drawFirstRound: true
+        case .finishTournament, .finishRound, .drawLadderRound, .drawNextRound, .drawAfterClosedRound, .drawFirstRound: true
         default: false
         }
     }

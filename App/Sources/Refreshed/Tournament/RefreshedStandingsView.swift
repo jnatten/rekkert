@@ -18,6 +18,7 @@ struct RefreshedStandingsView: View {
                                     rank: index + 1,
                                     name: standing.player.name,
                                     detail: standing.summary(isLadder: tournament.isLadder),
+                                    note: AwayText.stretches(standing.away),
                                     figure: "\(standing.figure(isLadder: tournament.isLadder))",
                                     isLeader: index == 0
                                 )
@@ -60,6 +61,7 @@ struct RankedRow: View {
     let rank: Int
     let name: String
     var detail: String?
+    var note: String?
     let figure: String
     var unit: String?
     var isLeader = false
@@ -75,8 +77,8 @@ struct RankedRow: View {
                 Text(name)
                     .font(.body.weight(isLeader ? .semibold : .regular))
                     .foregroundStyle(GlassTheme.text)
-                if let detail {
-                    Text(detail)
+                ForEach([detail, note].compactMap(\.self), id: \.self) { line in
+                    Text(line)
                         .font(.caption)
                         .foregroundStyle(GlassTheme.secondary)
                 }

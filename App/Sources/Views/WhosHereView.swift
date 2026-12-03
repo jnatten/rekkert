@@ -19,18 +19,7 @@ struct WhosHereView: View {
                     }
                     // On the list rather than the section: a section hands a presentation to every
                     // row, and several at once throw the sheet away (bug pairing-rule-sheet-closes).
-                    .confirmationDialog(
-                        asking.flatMap { title(for: $0, in: tournament) } ?? "",
-                        isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
-                        titleVisibility: .visible,
-                        presenting: asking
-                    ) { player in
-                        actions(for: player, in: tournament)
-                    } message: { player in
-                        if let message = message(for: player, in: tournament) {
-                            Text(message)
-                        }
-                    }
+                    .whosHereQuestion($asking, in: tournament)
                 } else {
                     ContentUnavailableView("No tournament", systemImage: "sportscourt")
                 }
@@ -47,7 +36,7 @@ struct WhosHereView: View {
 
     private func row(_ player: Player, in tournament: Tournament) -> some View {
         let isAway = tournament.isAway(player.id)
-        let raced = racedCourt(of: player.id, in: tournament)
+        let raced = WhosHere.racedCourt(of: player.id, in: tournament)
         return Button {
             asking = player.id
         } label: {
@@ -79,24 +68,49 @@ struct WhosHereView: View {
         .tint(.primary)
         .disabled(tournament.isFinished)
     }
+}
 
-    private func racedCourt(of player: PlayerID, in tournament: Tournament) -> Int? {
+/// Asking whether a player has left or is back, the same in either look.
+enum WhosHere {
+    static func racedCourt(of player: PlayerID, in tournament: Tournament) -> Int? {
         guard tournament.awayPlayersOnCourt(inRound: tournament.latestRoundIndex).contains(player),
               let court = tournament.court(of: player, round: tournament.latestRoundIndex) else { return nil }
         return court + 1
+    }
+}
+
+private struct WhosHereQuestion: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Binding var asking: PlayerID?
+    let tournament: Tournament
+
+    func body(content: Content) -> some View {
+        content
+            .confirmationDialog(
+                asking.flatMap { title(for: $0, in: tournament) } ?? "",
+                isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
+                titleVisibility: .visible,
+                presenting: asking
+            ) { player in
+                actions(for: player, in: tournament)
+            } message: { player in
+                if let message = message(for: player, in: tournament) {
+                    Text(message)
+                }
+            }
     }
 
     private func title(for player: PlayerID, in tournament: Tournament) -> String? {
         guard let name = tournament.player(player)?.name else { return nil }
         guard tournament.isAway(player) else { return AwayText.leaveTitle(name) }
-        return racedCourt(of: player, in: tournament) == nil ? AwayText.backTitle(name) : name
+        return WhosHere.racedCourt(of: player, in: tournament) == nil ? AwayText.backTitle(name) : name
     }
 
     @ViewBuilder
     private func actions(for player: PlayerID, in tournament: Tournament) -> some View {
         let name = tournament.player(player)?.name ?? ""
         if tournament.isAway(player) {
-            if racedCourt(of: player, in: tournament) != nil {
+            if WhosHere.racedCourt(of: player, in: tournament) != nil {
                 Button(AwayText.takeOff(name, round: tournament.latestRoundIndex + 1), role: .destructive) {
                     model.store.setAway(player, isAway: true)
                 }
@@ -115,7 +129,7 @@ struct WhosHereView: View {
     private func message(for player: PlayerID, in tournament: Tournament) -> String? {
         let name = tournament.player(player)?.name ?? ""
         var lines: [String] = []
-        let leaving = !tournament.isAway(player) || racedCourt(of: player, in: tournament) != nil
+        let leaving = !tournament.isAway(player) || WhosHere.racedCourt(of: player, in: tournament) != nil
         if let preview = TournamentEngine.awayPreview(player, isAway: leaving, in: tournament) {
             lines += AwayText.inPlay(preview, name: name, roundInPlay: tournament.latestRoundIndex + 1)
             if !preview.isAway, !preview.redrawsRoundInPlay {
@@ -127,5 +141,12 @@ struct WhosHereView: View {
             lines.append(older)
         }
         return lines.isEmpty ? nil : lines.joined(separator: "\n\n")
+    }
+}
+
+extension View {
+    /// On the list, never on a section or a row.
+    func whosHereQuestion(_ asking: Binding<PlayerID?>, in tournament: Tournament) -> some View {
+        modifier(WhosHereQuestion(asking: asking, tournament: tournament))
     }
 }
