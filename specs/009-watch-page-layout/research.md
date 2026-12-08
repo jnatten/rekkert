@@ -344,6 +344,11 @@ wrist-down trigger already covers walking away.
   2. otherwise, the classic look's per-board answer (`chooseOtherSide`, still in classic);
   3. otherwise, `blueSide(court:)`.
 - Nothing is asked at match start (FR-026).
+- Both looks read Me (decided 2026-12-08, T061). `WatchBoard` and `WatchHaptics` serve the
+  classic look too, so its board and buzz now follow a Me set from the phone's "Playing as"
+  in friendlies and named matches. That is the one way the classic look changes beyond
+  per-court colours, and it is accepted: one answer for the wrist, whatever the look.
+  Without a Me, classic keeps its own "I'm the orange team" answer, as before.
 - The phone needs no new screen. It already holds the shared Me, and its tournament picker
   keeps working through the `setMe(_ player:)` wrapper.
 
