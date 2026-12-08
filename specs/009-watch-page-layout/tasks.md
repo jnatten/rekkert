@@ -624,7 +624,7 @@ endings and Undo, which are only safe to remove once they live elsewhere (FR-027
 
 ### Implementation for User Story 6
 
-- [ ] T048 [US6] Rename `Refreshed/RefreshedWatchMenu.swift` to
+- [X] T048 [US6] Rename `Refreshed/RefreshedWatchMenu.swift` to
   `Refreshed/RefreshedWatchSettings.swift`, and the type to `RefreshedWatchSettings`. Remove:
   - the title and plan-progress header;
   - `rounds`, except the Me row from T041;
@@ -641,14 +641,14 @@ endings and Undo, which are only safe to remove once they live elsewhere (FR-027
   7. `CommitLabel()`.
 
   Keep the `menu-sides` scroll anchor and the `code` demo.
-- [ ] T049 [US6] Give `RefreshedWatchSettings` an idle form for `model.store.state == nil`:
+- [X] T049 [US6] Give `RefreshedWatchSettings` an idle form for `model.store.state == nil`:
   - the iPhone reach line;
   - Layout, Serve, Sides and Buzz rows, the same rows as in a match;
   - `CommitLabel()`.
 
   Nothing else: no Me, no Swap sides, no Swap phone sides, no sharing, workout or join rows
   (FR-033).
-- [ ] T050 [US6] In `Refreshed/RefreshedWatchRoot.swift`:
+- [X] T050 [US6] In `Refreshed/RefreshedWatchRoot.swift`:
   - In `WatchDeck`, rename `menu` to `settings` (same value, 1001), and update every reference
     in the refreshed files.
   - Reorder every match deck to: workout, the court page(s) (or the warm-up / no-round
@@ -657,9 +657,9 @@ endings and Undo, which are only safe to remove once they live elsewhere (FR-027
   - Make the idle deck: workout, start, Presets, `RefreshedWatchSettings().tag(WatchDeck.settings)`.
     Add `WatchDeck.settings` to the idle `.task`'s allowed tags.
   - In `openDemoPage()`, map `settings`, `menu`, `menu-sides` and `code` to `WatchDeck.settings`.
-- [ ] T051 [US6] Remove `CommitLabel()` from the foot of `RefreshedWatchPresetsPage`
+- [X] T051 [US6] Remove `CommitLabel()` from the foot of `RefreshedWatchPresetsPage`
   (`Refreshed/RefreshedWatchPages.swift`), where T012 put it. It now lives in Settings.
-- [ ] T052 [US6] Move the tournament plan's progress line (`plan.progress`), dropped from the
+- [X] T052 [US6] Move the tournament plan's progress line (`plan.progress`), dropped from the
   menu in T048, to the top of `RefreshedWatchStandingsPage` (`Refreshed/RefreshedWatchPages.swift`),
   under "Standings", in `GlassTheme.secondary`.
 

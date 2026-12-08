@@ -2,8 +2,9 @@ import RekkertCore
 import RekkertSync
 import SwiftUI
 
-/// The new look's page deck, the same pages in the same places as classic's. The selection,
-/// and everything that moves it on its own, stays with `WatchRootView`.
+/// The new look's page deck: the workout, the courts, settings and the standings, with each
+/// court's match actions above it and its own settings below. The selection, and everything
+/// that moves it on its own, stays with `WatchRootView`.
 struct RefreshedWatchRoot: View {
     @Environment(AppModel.self) private var model
     @Binding var selection: Int
@@ -16,7 +17,7 @@ struct RefreshedWatchRoot: View {
                     RefreshedWatchWarmupPage(since: since)
                 }
                 .tag(0)
-                RefreshedWatchMenu().tag(WatchDeck.menu)
+                RefreshedWatchSettings().tag(WatchDeck.settings)
             }
             .tabViewStyle(.page)
         } else {
@@ -35,10 +36,11 @@ struct RefreshedWatchRoot: View {
                     workoutPage
                     RefreshedWatchIdlePage().tag(0)
                     RefreshedWatchPresetsPage().tag(WatchDeck.presets)
+                    RefreshedWatchSettings().tag(WatchDeck.settings)
                 }
                 .tabViewStyle(.page)
                 .task {
-                    if ![0, WatchDeck.presets, WatchDeck.workout].contains(selection) { selection = 0 }
+                    if ![0, WatchDeck.presets, WatchDeck.settings, WatchDeck.workout].contains(selection) { selection = 0 }
                     openDemoPage()
                 }
             }
@@ -47,7 +49,7 @@ struct RefreshedWatchRoot: View {
             TabView(selection: $selection) {
                 workoutPage
                 RefreshedWatchCourtPage(court: 0, onShowWorkout: showWorkout, isShown: selection == 0).tag(0)
-                RefreshedWatchMenu().tag(WatchDeck.menu)
+                RefreshedWatchSettings().tag(WatchDeck.settings)
             }
             .tabViewStyle(.page)
             .task { openDemoPage() }
@@ -56,7 +58,7 @@ struct RefreshedWatchRoot: View {
             TabView(selection: $selection) {
                 workoutPage
                 RefreshedWatchCourtPage(round: session.currentIndex, court: 0, onShowWorkout: showWorkout, isShown: selection == 0).tag(0)
-                RefreshedWatchMenu().tag(WatchDeck.menu)
+                RefreshedWatchSettings().tag(WatchDeck.settings)
             }
             .tabViewStyle(.page)
             .task { openDemoPage() }
@@ -74,8 +76,8 @@ struct RefreshedWatchRoot: View {
                         )
                         .tag(match.courtIndex)
                     }
+                    RefreshedWatchSettings().tag(WatchDeck.settings)
                     RefreshedWatchStandingsPage(tournament: tournament).tag(WatchDeck.standings)
-                    RefreshedWatchMenu().tag(WatchDeck.menu)
                 }
                 .tabViewStyle(.page)
                 .task {
@@ -91,11 +93,11 @@ struct RefreshedWatchRoot: View {
                         RefreshedWatchNoRoundPage(tournament: tournament)
                     }
                     .tag(0)
-                    RefreshedWatchMenu().tag(WatchDeck.menu)
+                    RefreshedWatchSettings().tag(WatchDeck.settings)
                 }
                 .tabViewStyle(.page)
                 .task {
-                    if ![0, WatchDeck.menu, WatchDeck.workout].contains(selection) { selection = 0 }
+                    if ![0, WatchDeck.settings, WatchDeck.workout].contains(selection) { selection = 0 }
                     openDemoPage()
                 }
             }
@@ -120,7 +122,7 @@ struct RefreshedWatchRoot: View {
         #if DEBUG
         switch WatchDemoLaunch.page {
         case "presets": selection = WatchDeck.presets
-        case "menu", "menu-sides", "code": selection = WatchDeck.menu
+        case "settings", "menu", "menu-sides", "code": selection = WatchDeck.settings
         case "standings": selection = WatchDeck.standings
         case "workout": selection = WatchDeck.workout
         default: break
@@ -134,7 +136,8 @@ struct RefreshedWatchRoot: View {
 /// whatever the court count and whichever look is drawing it.
 enum WatchDeck {
     static let standings = 1_000
-    static let menu = 1_001
+    /// The classic look's menu sits at the same place.
+    static let settings = 1_001
     static let workout = 1_002
     static let presets = 1_003
 }

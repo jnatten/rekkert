@@ -349,8 +349,6 @@ struct RefreshedWatchPresetsPage: View {
                         .buttonStyle(.plain)
                     }
                 }
-                CommitLabel()
-                    .padding(.top, 4)
             }
             .padding(.horizontal, 2)
         }
@@ -418,6 +416,12 @@ struct RefreshedWatchStandingsPage: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Standings")
                     .font(.headline)
+                if let plan = tournament.plan {
+                    Text(plan.progress)
+                        .font(.footnote)
+                        .foregroundStyle(GlassTheme.secondary)
+                        .lineLimit(2)
+                }
                 VStack(spacing: 0) {
                     let standings = Leaderboard.standings(for: tournament)
                     ForEach(Array(standings.enumerated()), id: \.element.id) { index, standing in
