@@ -19,7 +19,7 @@ final class WatchHaptics {
     @ObservationIgnored var preferences: () -> HapticPreferences = { HapticPreferences() }
     @ObservationIgnored var display: () -> DisplayPreferences = { DisplayPreferences() }
     @ObservationIgnored var state: () -> SessionState? = { nil }
-    @ObservationIgnored var me: () -> PlayerID? = { nil }
+    @ObservationIgnored var me: () -> MeChoice? = { nil }
     /// Whether that point was entered on one of this person's own two devices.
     @ObservationIgnored var isOurs: (DeviceID) -> Bool = { _ in false }
     /// Whether the score on the wrist is still the match's.
@@ -50,10 +50,10 @@ final class WatchHaptics {
         let board = WatchSidePreferences.Board(
             session: point.session, round: point.round, court: point.court
         )
-        var mine = sides?.nearTeam(display: display(), board: board) ?? .a
-        // Somebody who has said who they are in a tournament is only told about their own court.
-        if let me = me(), case .tournament(let tournament)? = state() {
-            guard let side = tournament.side(of: me, round: point.round, court: point.court) else { return }
+        let near = sides?.nearTeam(display: display(), board: board) ?? .a
+        var mine = near
+        if let state = state() {
+            guard let side = MeRoster.buzzSide(round: point.round, court: point.court, me: me(), in: state, fallback: near) else { return }
             mine = side
         }
 

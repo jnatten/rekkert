@@ -499,18 +499,18 @@ orange end.
   - `identify(as:)` and `reidentify()` use `MeRoster.choice(named:in:)` in every format.
 
   T034 and T035 must pass.
-- [ ] T039 [US4] In `WatchApp/Sources/Views/WatchBoard.swift`, make `playingAs` return
+- [X] T039 [US4] In `WatchApp/Sources/Views/WatchBoard.swift`, make `playingAs` return
   `model.store.meChoice.flatMap { MeRoster.side(of: $0, in: state, round: round, court: court) }`.
   Keep `nearTeam`'s fallback order: Me's side, then the per-board answer, then
   `blueSide(court:)`.
-- [ ] T040 [US4] In `WatchApp/Sources/WatchHaptics.swift`, change `me` to `() -> MeChoice?`.
+- [X] T040 [US4] In `WatchApp/Sources/WatchHaptics.swift`, change `me` to `() -> MeChoice?`.
   `heard(_:)` calls `MeRoster.buzzSide(round: point.round, court: point.court, me: me(), in:
   state, fallback: sides?.nearTeam(…) ?? .a)` and returns when it is nil. No other rule stays
   in the watch app (Principle I). In `Shared/AppModel.swift`, wire `haptics.me = { [store] in
   store.meChoice }`. Apply `WatchDemoLaunch.me` in DEBUG, beside the other watch demo setup:
   - a name: `MeRoster.choice(named:in:)`;
   - `a` / `b`: `.side(.a/.b, name: nil)`.
-- [ ] T041 [US4] In `Refreshed/RefreshedWatchMenu.swift`, replace the tournament-only Me row with
+- [X] T041 [US4] In `Refreshed/RefreshedWatchMenu.swift`, replace the tournament-only Me row with
   one row for every state:
   - title `MeRoster.title(model.store.meChoice, in: state)`, symbol `person.crop.circle`;
   - a sheet on the page root listing `MeRoster.options(in: state)`;

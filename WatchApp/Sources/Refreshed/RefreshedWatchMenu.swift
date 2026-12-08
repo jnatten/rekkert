@@ -7,6 +7,7 @@ import WatchKit
 /// wrist reads the court.
 struct RefreshedWatchMenu: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.refreshedPalette) private var palette
     @State private var confirming: WatchMenu.Confirmation?
     @State private var choosingMe = false
     @State private var joiningAgain = false
@@ -119,6 +120,7 @@ struct RefreshedWatchMenu: View {
         .sheet(isPresented: $joiningAnother) { WatchJoinView() }
         .sheet(isPresented: $showingCode) { NavigationStack { WatchCodeView() } }
         .sheet(isPresented: $showingGuests) { NavigationStack { WatchGuestsView() } }
+        .sheet(isPresented: $choosingMe) { meList }
         .task {
             #if DEBUG
             if WatchDemoLaunch.page == "code" { showingCode = true }
@@ -201,16 +203,38 @@ struct RefreshedWatchMenu: View {
             }
             .disabled(!row.isEnabled)
         }
-        if case .tournament(let tournament)? = model.store.state {
-            WatchGlassRow(WatchMenu.me(model.store.me, in: tournament), systemImage: "person.crop.circle") {
+        meRow
+    }
+
+    @ViewBuilder
+    private var meRow: some View {
+        if let state = model.store.state {
+            WatchGlassRow(MeRoster.title(model.store.meChoice, in: state), systemImage: "person.crop.circle") {
                 choosingMe = true
             }
-            .accessibilityHint(WatchMenu.meHint)
-            .sheet(isPresented: $choosingMe) {
-                List {
-                    Button("Nobody") { choose(nil) }
-                    ForEach(tournament.players) { player in
-                        Button(player.name) { choose(player.id) }
+            .accessibilityHint(state.isTournament
+                ? "Your end of the court, and your points when the watch buzzes. Only your court buzzes."
+                : "Your end of the court, and your points when the watch buzzes")
+        }
+    }
+
+    @ViewBuilder
+    private var meList: some View {
+        if let state = model.store.state {
+            List {
+                ForEach(MeRoster.options(in: state)) { option in
+                    Button { choose(option.choice) } label: {
+                        HStack(spacing: 6) {
+                            if let side = option.side {
+                                Circle().fill(palette.court(0).color(side)).frame(width: 10, height: 10)
+                                    .accessibilityHidden(true)
+                            }
+                            Text(option.title)
+                            Spacer(minLength: 0)
+                            if option.choice == model.store.meChoice {
+                                Image(systemName: "checkmark").accessibilityLabel("Chosen")
+                            }
+                        }
                     }
                 }
             }
@@ -234,9 +258,9 @@ struct RefreshedWatchMenu: View {
         }
     }
 
-    private func choose(_ player: PlayerID?) {
+    private func choose(_ choice: MeChoice?) {
         WKInterfaceDevice.current().play(.click)
-        model.store.setMe(player)
+        model.store.setMe(choice)
         choosingMe = false
     }
 }

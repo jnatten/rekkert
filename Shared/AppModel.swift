@@ -244,7 +244,7 @@ final class AppModel {
         haptics.preferences = { [store] in store.haptics }
         haptics.display = { [store] in store.display }
         haptics.state = { [store] in store.state }
-        haptics.me = { [store] in store.me }
+        haptics.me = { [store] in store.meChoice }
         haptics.isOurs = { [store] author in store.isOurs(author) }
         haptics.isInReach = { [standIn] in standIn.isInReachOfTheMatch }
         Task { [haptics] in await haptics.watchReach() }
@@ -724,6 +724,15 @@ final class AppModel {
         if arguments.contains("-rekkert-demo-swap-colours") {
             store.toggleTeamColors()
         }
+        #if os(watchOS)
+        if let me = WatchDemoLaunch.me, let state = store.state {
+            switch me {
+            case "a": store.setMe(.side(.a, name: nil))
+            case "b": store.setMe(.side(.b, name: nil))
+            default: store.setMe(MeRoster.choice(named: me, in: state))
+            }
+        }
+        #endif
         if arguments.contains("-rekkert-demo-swap-player") {
             store.swapServingPlayer()
         }

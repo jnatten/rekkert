@@ -21,12 +21,12 @@ struct WatchBoard {
     }
 
     var playingAs: TeamSide? {
-        guard let me = model.store.me, case .tournament(let tournament)? = model.store.state else { return nil }
-        return tournament.side(of: me, round: round, court: court)
+        guard let me = model.store.meChoice, let state = model.store.state else { return nil }
+        return MeRoster.side(of: me, in: state, round: round, court: court)
     }
 
-    /// The team of whoever the wearer said they are in a tournament, when they are on this
-    /// court; otherwise the answer given for this board.
+    /// The team of whoever the wearer said they are, when they are on this court; otherwise
+    /// the answer given for this board.
     var nearTeam: TeamSide {
         playingAs ?? model.sides.nearTeam(display: model.store.display, board: board)
     }
