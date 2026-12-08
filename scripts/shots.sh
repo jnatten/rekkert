@@ -175,6 +175,10 @@ if [ "$LOOK" = refreshed ]; then
   shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-stacked.png" "${SCORE[@]}" -rekkert-demo-watch-layout stacked
   shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-boxes.png" "${SCORE[@]}" -rekkert-demo-watch-serve boxes
   shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-tap-anywhere.png" "${SCORE[@]}" -rekkert-demo-tap-anywhere
+  # The pages above the score and to its right, and the heart where it has to share the line.
+  shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-actions.png" -rekkert-demo americano -rekkert-demo-courts 2 -rekkert-demo-watch-page actions
+  shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-settings.png" -rekkert-demo americano -rekkert-demo-courts 2 -rekkert-demo-watch-page settings
+  shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-score-workout.png" -rekkert-demo americano -rekkert-demo-courts 2 -rekkert-demo-points 11 -rekkert-demo-workout
 fi
 # The workout, counting and held. Only the counting one is shipped; the held one and its
 # menu stay raw, because a stopped clock needs a sentence to explain and neither the page

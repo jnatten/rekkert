@@ -325,6 +325,22 @@ standing in, seen from where that screen is.
 The new look also puts Settings and History in the match menu, and asks first before
 anything that ends, leaves or deletes something.
 
+On the watch, the new look lays its pages out by what they are for. With no match, the start
+screen is three buttons and nothing to scroll: **Share**, **Start workout** and **Join a
+match**, each saying what it is doing now (sharing with 3 of 8, waiting on Eve's sharing,
+stopping the workout). **Quick match** heads the presets one swipe to the right, and
+**Settings** is one further. In a match the pages run left to right: the workout while one
+runs, each court, **Settings**, and in a tournament the standings. Swipe down from any court
+for the match's actions, the same from every court and always in the same order (Next
+round, End round, Pause, Add time, Finish & save, then Discard or Leave), leaving out any
+that cannot be used yet. Swipe up for that court's own: Swap serve, Swap player, Undo for
+that court, Swap colours for that court alone (on the phone too), and Fix score where it
+applies. A court is back on its score after any of them, after the wrist goes down, and
+whenever you come back to it. The score's top line always says how the court stands, with a
+yellow warning beside it if the link to a shared match is in trouble; how many are on is at
+the top of Settings. **Me**, in Settings, says who you are in any match, a player where the
+match names them and a team where it does not, and the board and the buzz follow it.
+
 ## Full screen
 
 Any scoreboard has a full-screen button. It fills the display with the two numbers, turns
@@ -502,8 +518,8 @@ Rekkert never hears the levels, is not listed, and can do what it always could.
 
 ## Workouts
 
-The watch can record a workout while you play. It is a button — on the watch's menu page,
-on its idle screen, and in the iPhone's main menu — and unless Settings says otherwise it
+The watch can record a workout while you play. It is a button — on the watch's menu page
+(Settings in the new look), on its start screen, and in the iPhone's main menu — and unless Settings says otherwise it
 has nothing to do with matches: it never starts itself, it survives a match ending, and you
 can play none, one or six of them while it runs.
 
@@ -518,7 +534,8 @@ lowered wrist comes back to the score rather than to the clock.
 It can be held part way through. Padel is played in blocks — you walk off for a coffee,
 wait for a court, sit out a round — and a workout left counting through that reads as an
 hour of tennis with the heart rate of a queue. Pause and resume sit beside the start and
-stop button, on the watch's menu page and its idle screen, and in the iPhone's menu, and
+stop button, on the watch's menu page (and the classic look's idle screen), and in the
+iPhone's menu, and
 the watch is the one that holds the session either way: the phone asks and the wrist
 answers. Health leaves a held stretch out of the duration it saves, so the clock on the
 watch and the workout in Health are the same number and always were. While it is held the
@@ -968,7 +985,10 @@ Debug builds accept `-rekkert-demo traditional|winnercourt|friendly|americano|me
 `-rekkert-demo-rounds-sheet`,
 `-rekkert-demo-undo-draw`, `-rekkert-demo-browse-round N`, `-rekkert-demo-sit-outs [name]`,
 `-rekkert-demo-open-court R,C`, `-rekkert-demo-roster`, `-rekkert-demo-presets`,
-`-rekkert-demo-watch-page menu|standings|controls|workout|presets|code|follow-phone`, `-rekkert-demo-watch-join CODE`,
+`-rekkert-demo-watch-page actions|controls|settings|menu|menu-sides|standings|workout|presets|code|follow-phone`, `-rekkert-demo-watch-join CODE`,
+`-rekkert-demo-watch-me <name>|a|b`, `-rekkert-demo-watch-hosting 3/8`, `-rekkert-demo-watch-guest <host>`,
+`-rekkert-demo-watch-sides fixed|followPhone|manual`, `-rekkert-demo-watch-mine orange|blue`, `-rekkert-demo-watch-link reconnecting|down`,
+`-rekkert-demo-watch-layout stacked`, `-rekkert-demo-watch-serve boxes`, `-rekkert-demo-tap-anywhere`, `-rekkert-demo-look classic|refreshed`,
 `-rekkert-demo-fullscreen`, `-rekkert-demo-board`, `-rekkert-demo-courts N`, `-rekkert-demo-tv-shot`, `-rekkert-demo-tv-guide`,
 `-rekkert-demo-blackout`, `-rekkert-demo-settings`, `-rekkert-demo-swap-player`,
 `-rekkert-demo-workouts`, `-rekkert-demo-workout`, `-rekkert-demo-workout-paused`, `-rekkert-demo-effort`,

@@ -670,7 +670,7 @@ endings and Undo, which are only safe to remove once they live elsewhere (FR-027
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T053 [P] In `RekkertCore/Help/HelpCatalog.swift`, make three changes per
+- [X] T053 [P] In `RekkertCore/Help/HelpCatalog.swift`, make three changes per
   [contracts/screens.md](contracts/screens.md) "Help and README":
   - `watch.score`'s "Swipe or turn" page gains a "New look:" item: "Down: Next round and
     Finish. Up: this court. Right: settings.";
@@ -680,21 +680,21 @@ endings and Undo, which are only safe to remove once they live elsewhere (FR-027
 
   Run `swift test --package-path Packages/RekkertKit --filter HelpTests`. Every symbol the new
   rows use must have a help item, including `exclamationmark.triangle.fill` and `bolt`.
-- [ ] T054 [P] In `README.md`, describe the new look's watch pages:
+- [X] T054 [P] In `README.md`, describe the new look's watch pages:
   - In "The look" (around lines 302–327) and the workout section: start, Presets, Settings;
     down for match actions, up for court settings; Me in any match; colours per court.
   - In the demo-flag list (around lines 963–977), add `actions`, `settings`,
     `-rekkert-demo-watch-me` and `-rekkert-demo-watch-hosting`, plus the existing flags the
     README omits (research R-9).
-- [ ] T055 [P] In `scripts/shots.sh`, add two refreshed-look raw shots:
+- [X] T055 [P] In `scripts/shots.sh`, add two refreshed-look raw shots:
   - `watch-actions.png` (`-rekkert-demo americano -rekkert-demo-courts 2
     -rekkert-demo-watch-page actions`);
   - `watch-score-workout.png` (`"${SCORE[@]}" -rekkert-demo-workout`).
 
   Do not add them to the docs or store copies.
-- [ ] T056 Check that `scripts/verify.sh`'s animation grep (around lines 40–45) still lists
+- [X] T056 Check that `scripts/verify.sh`'s animation grep (around lines 40–45) still lists
   every file that draws the score. Add any file the scoreboard moved into.
-- [ ] T057 FR-027 audit: walk the "Where today's controls go" table in spec.md row by row in
+- [X] T057 FR-027 audit: walk the "Where today's controls go" table in spec.md row by row in
   the simulator, and confirm each control is reachable where the table says. Record anything
   missing as a new task here before closing the feature.
 - [ ] T058 VoiceOver pass (FR-030). Turn VoiceOver on in the watch simulator, or use

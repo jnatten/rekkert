@@ -107,7 +107,7 @@ public enum HelpCatalog {
                 HelpItem(
                     "Swipe or turn",
                     what: "Up or the crown: fixes. Left: the menu. Right: the workout.",
-                    example: "Started with the wrong server? Swipe up to Swap serve.",
+                    example: "New look: down for Next round and Finish, up for this court, right for settings.",
                     spot: HelpSpot(0.9, 0.14)
                 ),
             ]
@@ -136,15 +136,21 @@ public enum HelpCatalog {
                     only: "When both servers are named"
                 ),
                 HelpItem(
+                    "Undo",
+                    symbol: "arrow.uturn.backward",
+                    what: "New look: takes back this court's last point.",
+                    example: "A point went to the wrong team on court 2. Swipe up there and undo it."
+                ),
+                HelpItem(
                     "Swap colours",
                     symbol: "circle.lefthalf.filled",
-                    what: "Swaps the two teams' colours, here and on the phone.",
+                    what: "Swaps the two teams' colours, here and on the phone. New look: this court only.",
                     example: "Your side wears orange, so you'd rather be the orange team."
                 ),
                 HelpItem(
                     "I'm the orange team",
                     symbol: "person.fill",
-                    what: "Tells this watch which team is yours.",
+                    what: "Tells this watch which team is yours. New look: Me, in settings.",
                     example: "The serve badge is drawn from your end, and your buzz knows your points."
                 ),
                 HelpItem(
@@ -180,9 +186,8 @@ public enum HelpCatalog {
                 HelpItem(
                     "Me: Ada",
                     symbol: "person.crop.circle",
-                    what: "Says which player you are.",
-                    example: "Only your court buzzes, and the watch opens on it each round.",
-                    only: "Americano and Mexicano"
+                    what: "Says who you are. Classic: tournaments. New look: settings, any match.",
+                    example: "Only your court buzzes, and the watch opens on it each round."
                 ),
                 HelpItem(
                     "Undo",
