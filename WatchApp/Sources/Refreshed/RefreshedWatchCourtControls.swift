@@ -15,7 +15,6 @@ struct RefreshedWatchCourtControls: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                RefreshedWatchPhonesMatchBanner()
                 if let label = snapshot.courtLabel {
                     HStack(spacing: 4) {
                         WatchCourtSwatch(index: snapshot.courtIndex)

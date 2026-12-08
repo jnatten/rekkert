@@ -566,7 +566,7 @@ the status stays and a yellow triangle appears.
 
 ### Implementation for User Story 5
 
-- [ ] T044 [US5] In `RekkertCore/Presentation/WatchCourt.swift`, add
+- [X] T044 [US5] In `RekkertCore/Presentation/WatchCourt.swift`, add
   `linkTrouble(linkTrouble:isPhoneOnAnotherMatch:phonesHostName:)` and leave `notice`
   unchanged. In `WatchApp/Sources/Views/WatchBoard.swift`, add `linkTrouble: String?`. It
   calls the new function and keeps the DEBUG `WatchDemoLaunch.link` and
@@ -575,7 +575,7 @@ the status stays and a yellow triangle appears.
   String`. Set it beside `detail` in every builder (traditional, friendly, point count,
   winner court, Americano/Mexicano courts, ladder courts), using the forms in T043. Default it
   to `detail` wherever a builder has no shorter form. T043 must pass.
-- [ ] T046 [US5] Rebuild the header of `RefreshedWatchScoreboard` in
+- [X] T046 [US5] Rebuild the header of `RefreshedWatchScoreboard` in
   `Refreshed/RefreshedWatchCourtPage.swift`, per [contracts/screens.md](contracts/screens.md)
   "Score":
   - **Status.** `ViewThatFits(in: .horizontal) { Text(snapshot.detail); Text(snapshot.compactDetail) }`,
@@ -592,7 +592,7 @@ the status stays and a yellow triangle appears.
     Give it `.layoutPriority(1)`.
 
   Add no animation. `scripts/verify.sh`'s grep must stay clean.
-- [ ] T047 [US5] In `Refreshed/RefreshedWatchMenu.swift`, make the top `status` block match
+- [X] T047 [US5] In `Refreshed/RefreshedWatchMenu.swift`, make the top `status` block match
   FR-017, in this order:
   1. "Sharing · \(hosting.countLine)" while hosting and sharing (DEBUG:
      `WatchDemoLaunch.hosting`);

@@ -104,27 +104,58 @@ private struct RefreshedWatchScoreboard: View {
         .ignoresSafeArea(edges: .bottom)
     }
 
+    /// The court's status always, the heart at its own width, and a warning only when the link
+    /// is in trouble. When room runs short the status shortens first, and then the clock goes,
+    /// because how the court stands is what the line is for.
     private var header: some View {
-        let notice = board.linkNotice
-        return HStack(spacing: 4) {
+        HStack(spacing: 4) {
             if snapshot.courtLabel != nil {
                 WatchCourtSwatch(index: snapshot.courtIndex)
             }
             heartRate
-            Text(notice ?? snapshot.detail)
-                .foregroundStyle(notice != nil ? .yellow : snapshot.isSuddenDeath ? GlassTheme.tint(.friendly) : GlassTheme.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity)
-            if let countdown = snapshot.countdown {
-                RoundCountdownText(clock: countdown).fixedSize()
-            } else if let start = snapshot.clockStart {
-                ElapsedClockText(start: start).fixedSize()
-                    .foregroundStyle(GlassTheme.secondary)
+                .fixedSize()
+                .layoutPriority(1)
+            ViewThatFits(in: .horizontal) {
+                trailing(snapshot.detail, clock: true)
+                trailing(snapshot.compactDetail, clock: true)
+                trailing(snapshot.compactDetail, clock: false)
             }
+            .frame(maxWidth: .infinity)
             Color.clear.frame(width: 10, height: 0)
         }
         .watchFont(12, weight: .semibold, relativeTo: .caption2)
+    }
+
+    private func trailing(_ status: String, clock showsClock: Bool) -> some View {
+        HStack(spacing: 4) {
+            Text(status)
+                .lineLimit(1)
+                .minimumScaleFactor(showsClock ? 1 : 0.7)
+                .foregroundStyle(snapshot.isSuddenDeath ? GlassTheme.tint(.friendly) : GlassTheme.secondary)
+                .frame(maxWidth: .infinity)
+            if let trouble = board.linkTrouble {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.yellow)
+                    .accessibilityLabel(trouble)
+            }
+            if showsClock { clock }
+        }
+    }
+
+    /// Sized from a stand-in rather than from the timer, which would claim the width of the
+    /// longest time its range allows.
+    @ViewBuilder
+    private var clock: some View {
+        if let countdown = snapshot.countdown {
+            Text(verbatim: "00:00").hidden()
+                .overlay(alignment: .trailing) { RoundCountdownText(clock: countdown).fixedSize() }
+        } else if let start = snapshot.clockStart {
+            Text(verbatim: Date().timeIntervalSince(start) >= 3600 ? "0:00:00" : "00:00").hidden()
+                .overlay(alignment: .trailing) {
+                    ElapsedClockText(start: start).fixedSize()
+                        .foregroundStyle(GlassTheme.secondary)
+                }
+        }
     }
 
     @ViewBuilder
@@ -136,6 +167,8 @@ private struct RefreshedWatchScoreboard: View {
                         .symbolEffect(.pulse, isActive: !model.workout.isPaused)
                     if let beats = model.workout.heartRate {
                         Text("\(Int(beats.rounded()))").monospacedDigit()
+                    } else if !model.workout.isPaused {
+                        Text(verbatim: "––")
                     }
                 }
                 .watchFont(11, weight: .semibold, relativeTo: .caption2)

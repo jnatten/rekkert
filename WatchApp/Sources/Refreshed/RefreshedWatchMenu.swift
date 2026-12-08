@@ -41,6 +41,8 @@ struct RefreshedWatchMenu: View {
 
                     status
 
+                    RefreshedWatchPhonesMatchBanner()
+
                     sharing
 
                     RefreshedWatchWorkoutRows()
@@ -158,8 +160,13 @@ struct RefreshedWatchMenu: View {
         }
     }
 
+    /// How the sharing stands, first of all: the scoreboard keeps its top line for the court.
     private var status: some View {
         VStack(spacing: 2) {
+            if let sharingLine {
+                Label(sharingLine, systemImage: "person.2.wave.2")
+                    .foregroundStyle(GlassTheme.settled)
+            }
             Label(
                 model.store.isPairReachable ? "iPhone connected" : WatchStandIn.Status.phoneOutOfReach.line,
                 systemImage: model.store.isPairReachable ? "iphone.radiowaves.left.and.right" : "iphone.slash"
@@ -174,6 +181,14 @@ struct RefreshedWatchMenu: View {
         }
         .watchFont(12, weight: .medium, relativeTo: .caption2)
         .padding(.bottom, 2)
+    }
+
+    private var sharingLine: String? {
+        #if DEBUG
+        if let demo = WatchDemoLaunch.hosting { return "Sharing · \(demo.count) of \(demo.limit)" }
+        #endif
+        guard menu.offersSharing, let hosting = model.standIn.hosting, hosting.isSharing else { return nil }
+        return "Sharing · \(hosting.countLine)"
     }
 
     @ViewBuilder
