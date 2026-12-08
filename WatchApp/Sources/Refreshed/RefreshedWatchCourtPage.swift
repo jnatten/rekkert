@@ -31,6 +31,8 @@ struct RefreshedWatchCourtPage: View {
     private var content: some View {
         if let snapshot = watchBoard.snapshot {
             TabView(selection: $page) {
+                RefreshedWatchMatchActions(returnToScore: returnToScore)
+                    .tag(-1)
                 RefreshedWatchScoreboard(board: watchBoard, snapshot: snapshot, onShowWorkout: onShowWorkout)
                     .tag(0)
                 RefreshedWatchCourtControls(board: watchBoard, snapshot: snapshot, returnToScore: returnToScore)

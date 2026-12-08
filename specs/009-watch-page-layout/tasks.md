@@ -258,7 +258,7 @@ only its own actions, in the fixed order.
   values `init` computes. Store what is needed in new private properties rather than
   recomputing state. Do not change `roundActions`, `endings`, `question(_:)` or
   `roundSettledByNext`. T013 must pass.
-- [ ] T015 [US2] In `WatchApp/Sources/Views/WatchMenuState.swift`, add:
+- [X] T015 [US2] In `WatchApp/Sources/Views/WatchMenuState.swift`, add:
   - `func tap(_ action: WatchMenu.Action) -> WatchMenu.Confirmation?`, mirroring
     `tap(_ RoundAction)`. Pause, resume and add time act at once and return nil. `.leave`
     returns nil and is handled by the page.
@@ -270,7 +270,7 @@ only its own actions, in the fixed order.
     - finish: `stop.circle`;
     - discard and call off: `trash`;
     - leave: `rectangle.portrait.and.arrow.right`.
-- [ ] T016 [US2] Create `Refreshed/RefreshedWatchMatchActions.swift` with
+- [X] T016 [US2] Create `Refreshed/RefreshedWatchMatchActions.swift` with
   `RefreshedWatchMatchActions`:
   - **Rows.** A `ScrollView` of `WatchGlassRow`s for `WatchMenuState(model:).menu.actions`, in
     order, with no header above the first row (SC-004: three rows visible on 40 mm).
@@ -283,11 +283,11 @@ only its own actions, in the fixed order.
   - **Immediate actions** (pause, resume, add time) call `returnToScore` after the store call.
   - **Empty list.** Show one centred line, "Nothing to do from here", in `GlassTheme.secondary`.
   - **Background.** `.containerBackground(GlassTheme.background, for: .tabView)`.
-- [ ] T017 [US2] In `Refreshed/RefreshedWatchCourtPage.swift`, make the vertical `TabView` three
+- [X] T017 [US2] In `Refreshed/RefreshedWatchCourtPage.swift`, make the vertical `TabView` three
   rows: `RefreshedWatchMatchActions().tag(-1)`, then the scoreboard (0), then the court
   controls (1). The order of children is the order on screen. Extend `startPage` so the demo
   page `actions` opens on −1, and `controls` still opens on 1.
-- [ ] T018 [US2] In `Refreshed/RefreshedWatchMatchActions.swift`, add
+- [X] T018 [US2] In `Refreshed/RefreshedWatchMatchActions.swift`, add
   `RefreshedWatchActionsAbove<Content: View>`. It wraps a page in a two-row `.verticalPage`
   `TabView`: actions (−1) above the content (0). It has the same return-to-score rules as
   T004–T006: `returnToScore` in the environment, wrist-down, and `isShown`. In

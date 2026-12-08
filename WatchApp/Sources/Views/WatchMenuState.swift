@@ -29,6 +29,26 @@ struct WatchMenuState {
         return nil
     }
 
+    /// The same for a row of the new look's match actions. Leaving asks its own question, so
+    /// it is the page's to ask.
+    func tap(_ action: WatchMenu.Action) -> WatchMenu.Confirmation? {
+        if let confirmation = action.confirmation { return confirmation }
+        switch action {
+        case .pause:
+            WKInterfaceDevice.current().play(.click)
+            model.store.pauseRound()
+        case .resume:
+            WKInterfaceDevice.current().play(.click)
+            model.store.resumeRound()
+        case .addTime(let minutes):
+            WKInterfaceDevice.current().play(.click)
+            model.store.snoozeRound(minutes: minutes)
+        case .nextRound, .endRound, .finish, .discard, .callOff, .leave:
+            break
+        }
+        return nil
+    }
+
     func perform(_ action: WatchMenu.Confirmation) {
         WKInterfaceDevice.current().play(.success)
         switch action {
@@ -86,6 +106,21 @@ extension WatchMenu.RoundAction {
 extension WatchMenu.Ending {
     var symbol: String {
         switch self {
+        case .finish: "stop.circle"
+        case .discard, .callOff: "trash"
+        case .leave: "rectangle.portrait.and.arrow.right"
+        }
+    }
+}
+
+extension WatchMenu.Action {
+    var symbol: String {
+        switch self {
+        case .nextRound: "arrow.right.circle.fill"
+        case .endRound: "flag.pattern.checkered"
+        case .pause: "pause.fill"
+        case .resume: "play.fill"
+        case .addTime: "plus.circle"
         case .finish: "stop.circle"
         case .discard, .callOff: "trash"
         case .leave: "rectangle.portrait.and.arrow.right"

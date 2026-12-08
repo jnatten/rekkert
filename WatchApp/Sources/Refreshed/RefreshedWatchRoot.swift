@@ -12,7 +12,10 @@ struct RefreshedWatchRoot: View {
         if let since = model.store.state?.warmingUpSince {
             TabView(selection: $selection) {
                 workoutPage
-                RefreshedWatchWarmupPage(since: since).tag(0)
+                RefreshedWatchActionsAbove(isShown: selection == 0) {
+                    RefreshedWatchWarmupPage(since: since)
+                }
+                .tag(0)
                 RefreshedWatchMenu().tag(WatchDeck.menu)
             }
             .tabViewStyle(.page)
@@ -84,7 +87,10 @@ struct RefreshedWatchRoot: View {
             } else {
                 TabView(selection: $selection) {
                     workoutPage
-                    RefreshedWatchNoRoundPage(tournament: tournament).tag(0)
+                    RefreshedWatchActionsAbove(isShown: selection == 0) {
+                        RefreshedWatchNoRoundPage(tournament: tournament)
+                    }
+                    .tag(0)
                     RefreshedWatchMenu().tag(WatchDeck.menu)
                 }
                 .tabViewStyle(.page)
