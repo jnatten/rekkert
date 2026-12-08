@@ -51,8 +51,8 @@ It must pass with:
 Take the new look's watch pages on the smallest and the largest case:
 
 ```bash
-REKKERT_SHOTS_WATCH="Apple Watch SE 3 (40mm)" scripts/shots.sh --docs
-REKKERT_SHOTS_WATCH="Apple Watch Ultra 3 (49mm)" scripts/shots.sh --docs
+REKKERT_SHOTS_WATCH="Apple Watch SE 3 (40mm)" scripts/shots.sh --docs --raw
+REKKERT_SHOTS_WATCH="Apple Watch Ultra 3 (49mm)" scripts/shots.sh --docs --raw
 REKKERT_BOARD_WATCH="Apple Watch SE 3 (40mm)" REKKERT_BOARD_LOOK=refreshed scripts/board-at-rest.sh
 ```
 

@@ -42,6 +42,22 @@ enum WatchDemoLaunch {
     static var watchLayout: String? { value(after: "-rekkert-demo-watch-layout") }
     static var watchServe: String? { value(after: "-rekkert-demo-watch-serve") }
 
+    /// `-rekkert-demo-watch-me ⟨player name | a | b⟩` says who the wearer is, which otherwise
+    /// takes a tap on the settings page.
+    static var me: String? { value(after: "-rekkert-demo-watch-me") }
+
+    /// `-rekkert-demo-watch-hosting 3/8` pretends the wrist is sharing with that many on, for
+    /// the start screen and the settings page, which otherwise takes a host and guests.
+    static var hosting: (count: Int, limit: Int)? {
+        guard let parts = value(after: "-rekkert-demo-watch-hosting")?.split(separator: "/"), parts.count == 2,
+              let count = Int(parts[0]), let limit = Int(parts[1]) else { return nil }
+        return (count, limit)
+    }
+
+    /// `-rekkert-demo-watch-guest Eve` puts up the start screen of a guest waiting on Eve's
+    /// sharing for the next match.
+    static var guestOf: String? { value(after: "-rekkert-demo-watch-guest") }
+
     static var tapAnywhere: Bool {
         ProcessInfo.processInfo.arguments.contains("-rekkert-demo-tap-anywhere")
     }

@@ -7,6 +7,8 @@
 #   scripts/shots.sh --no-build   # reuse whatever is already in .build/shots
 #   scripts/shots.sh --classic    # the same set in the classic look, into .build/shots/raw-classic
 #                                 # only, to compare against; nothing is published from it
+#   scripts/shots.sh --raw        # the new look into .build/shots/raw only, to look at a change
+#                                 # without touching docs/images or fastlane
 #
 # Docs images land in docs/images/ at the sizes index.html declares. App Store images
 # land in fastlane/screenshots/en-US/ at the simulator's own resolution, which is where
@@ -30,6 +32,7 @@ for arg in "$@"; do
     --store) DO_DOCS=0 ;;
     --no-build) BUILD=0 ;;
     --classic) LOOK=classic; PUBLISH=0 ;;
+    --raw) PUBLISH=0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
