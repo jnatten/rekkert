@@ -18,13 +18,28 @@
   at the top of Settings.
 - Q: When a match names no players, does the watch ask which team the wearer is on? → A: No.
   Blue is the near team, as today, and the wearer sets Me only if they are on the other team.
+- Q: When does a court go back to its score from the page above or below it? → A: After an
+  action is taken there, when the wrist goes down, and whenever the wearer moves to another
+  court.
+- Q: Does Swap colours recolour every court, as today, or only the court it was tapped on? →
+  A: Only that court, on the watch and the phone alike.
+- Q: Do the match actions keep a fixed order, or move the one the moment calls for to the
+  top? → A: A fixed order. Rows that do not apply are left out, so the rest close up, but no
+  two rows ever swap places.
+- Q: Is there a Settings page before any match has started? → A: Yes, to the right of
+  Presets, with the preferences that make sense without a match: layout, serve style, sides
+  and buzz.
+- Q: Outside tournaments, who learns the Me set on the watch? → A: The same as in
+  tournaments. The watch and its own iPhone share one Me, and on a shared match the wearer
+  is listed under that player's name in Who's on.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### How the watch is laid out today
 
-This feature changes the new look on the Apple Watch only (spec 007). The classic look stays as
-it is.
+This feature changes the new look on the Apple Watch (spec 007). The classic look stays as it
+is. The one change that reaches the phone is that a court's colours can now be swapped on
+their own (FR-032), and every screen that draws that court follows.
 
 With no match on the wrist, the start screen is one scrolling list. It holds a card for any
 workout that is about to stop, a banner when the phone is on somebody else's match, the
@@ -65,6 +80,8 @@ Workout page | Court 1 score            | Court 2 score            | Settings | 
 - **Settings**, to the right of the last court, holds everything that belongs to neither the
   match nor a court. That covers sharing and its status, the workout, the layout, the serve
   style, the sides, buzz, joining another match and the app version.
+- **With no match**, the pages are the start screen, Presets, and a shorter Settings, with the
+  workout to the left while one runs.
 
 ### User Story 1 - The start screen fits on one screen (Priority: P1)
 
@@ -126,8 +143,8 @@ its format allows.
    shows, **Then** Next round is its first row. Tapping it asks the same question it asks
    today, then draws the round.
 3. **Given** a ladder round under way, **When** the match actions page shows, **Then** it
-   offers Pause (or Resume), Add 2 min and End round. Rows the moment cannot use, such as a
-   Next round that is not ready yet, are not shown.
+   offers End round, Pause (or Resume) and Add 2 min, in that order. Rows the moment cannot
+   use, such as a Next round that is not ready yet, are not shown.
 4. **Given** a single match with points played, **When** the match actions page shows,
    **Then** it offers Finish & save and Discard, and nothing else.
 5. **Given** somebody else's match on this wrist, **When** the match actions page shows,
@@ -135,14 +152,18 @@ its format allows.
 6. **Given** the warm-up, **When** the wearer swipes down from the warm-up page, **Then** the
    match actions page offers what the warm-up allows (calling the match off). Start game
    stays on the warm-up page itself.
+7. **Given** an Americano whose planned rounds are all played, **When** the match actions page
+   shows, **Then** it reads Another round, Finish & save, Discard, in that order. The rows are
+   in the same order they always are; only the ones that do not apply are missing.
 
 ---
 
 ### User Story 3 - A court's own settings, one swipe below its score (Priority: P1)
 
-On court 1, the wrong team has been given the serve. Ida swipes up from court 1's score, taps
-Swap serve and swipes back down. A point was also scored by mistake, so she swipes up again
-and taps Undo. Only court 1 changes. Court 2's score is untouched.
+On court 1, the wrong team has been given the serve. Ida swipes up from court 1's score and
+taps Swap serve, and the watch goes straight back to the score. A point was also scored by
+mistake, so she swipes up again and taps Undo. Only court 1 changes. Court 2's score is
+untouched.
 
 **Why this priority**: these are the corrections made mid-game, with the ball about to be
 played. They must be one swipe and one tap away, and must not reach another court.
@@ -164,6 +185,15 @@ court 2's does not, and nothing on the page asks which court is meant.
 4. **Given** a wrist that cannot score this match, **When** court settings show, **Then**
    rows that change the score are absent. Swap colours, which only changes how the court is
    drawn, stays.
+5. **Given** court 1's settings, **When** the wearer taps Swap serve, **Then** the watch goes
+   back to court 1's score at once.
+6. **Given** court 1's settings or the match actions page is showing, **When** the wearer
+   lowers their wrist and raises it again, **Then** court 1's score shows.
+7. **Given** the match actions page above court 1, **When** the wearer swipes to court 2,
+   **Then** court 2 shows its score, not the page above it.
+8. **Given** a two-court tournament, **When** the wearer taps Swap colours under court 1,
+   **Then** court 1's teams change colour on the watch and on the phone. Court 2 keeps its
+   colours on both.
 
 ---
 
@@ -198,10 +228,12 @@ The serve indicator is drawn from that team's end.
 5. **Given** a tournament, **When** Me is set, **Then** it does what it does today: it picks
    the court that buzzes and the court the watch opens on each round.
 6. **Given** a match ends, **When** the next one starts, **Then** Me starts unset.
-7. **Given** Me is set on the watch, **When** the wearer looks at Me on their own iPhone
-   (tournaments), **Then** it shows the same answer, as it does today.
+7. **Given** Me is set on the watch, in any format, **When** the wearer's own iPhone is
+   asked who they are, **Then** it has the same answer.
 8. **Given** a quick match with no names, **When** it starts, **Then** the watch asks nothing.
    Blue is the near team until the wearer sets Me to the other team on Settings.
+9. **Given** a shared friendly with named players, **When** the wearer sets Me to Eve on the
+   watch, **Then** the host's Who's on lists this wearer as Eve, as a tournament does today.
 
 ---
 
@@ -262,6 +294,9 @@ there, and that none of the match actions or court settings are.
    foot.
 3. **Given** Settings, **When** it shows, **Then** none of Next round, Finish, Discard,
    Leave, Swap serve, Undo, Fix score or Swap colours is on it.
+4. **Given** no match, **When** the wearer swipes right from Presets, **Then** Settings shows
+   Layout, Serve style, Sides and Buzz. A layout chosen there is the one the first match
+   opens with.
 
 ---
 
@@ -272,10 +307,9 @@ there, and that none of the match actions or court settings are.
   can be drawn. There are no court settings below it.
 - **Warm-up.** The warm-up page stands where a court would. It has the match actions above
   it and no court settings below it, because no court has started.
-- **A ladder round with every action live.** Pause, Add 2 min, End round, Next round, Finish
-  & save and Discard can all apply at once. The action the moment calls for comes first and
-  the ones that end the session come last, so on a small watch only the end of the list
-  needs a scroll.
+- **A ladder round with every action live.** End round, Pause, Add 2 min, Finish & save and
+  Discard can all apply at once. They keep the fixed order of FR-010, so on a small watch
+  only the end of the list, where the session-ending rows are, needs a scroll.
 - **The largest text sizes.** If the start screen cannot fit its three controls at an
   accessibility text size, it may scroll. Its controls are never cut off or shrunk until
   they cannot be read.
@@ -319,7 +353,7 @@ there, and that none of the match actions or court settings are.
   controls from working, such as an iPhone out of reach. That line MUST fit within the
   no-scroll layout.
 - **FR-006**: Quick match MUST move to the presets page and be its first entry, even when no
-  presets are saved. The app version MUST move to the foot of the presets page.
+  presets are saved. The app version MUST move to the foot of Settings (FR-033).
 
 **Pages in a match**
 
@@ -333,9 +367,10 @@ there, and that none of the match actions or court settings are.
   moment: Next round (or Another round), End round, Pause or Resume the round clock, Add
   time, Finish & save, Discard (or Call it off) and Leave. Each MUST ask the same question
   before acting that it asks today.
-- **FR-010**: The match actions page MUST list only actions that can be taken at that moment.
-  The action the moment calls for MUST come first, and actions that end the session MUST
-  come last.
+- **FR-010**: The match actions page MUST list only actions that can be taken at that moment,
+  always in this order: Next round (or Another round), End round, Pause or Resume, Add time,
+  Finish & save, then Discard, Call it off or Leave. Rows that do not apply MUST be left out
+  and the rest close up. Two rows MUST NOT ever swap places.
 - **FR-011**: Every court page MUST have a court settings page below it, reached by swiping up
   from the score. It MUST offer, for that court only: Swap serve, Swap player (where the
   format names a server), Undo, Swap colours, and Fix score where the score can be put right
@@ -345,6 +380,15 @@ there, and that none of the match actions or court settings are.
   its button and long press, MUST keep working as today.
 - **FR-013**: The menu's match-wide Undo row and the "I'm the ⟨colour⟩ team" row MUST be
   removed. Court-settings Undo (FR-012) and Me (FR-020 to FR-026) replace them.
+- **FR-031**: A court MUST go back to its score from the page above or below it: when an
+  action there is done (after its confirmation, where it asks one; cancelling stays put),
+  when the wrist goes down, and when the wearer moves to another court, which opens on its
+  score. Fix score's steppers are the exception: they take several taps, so the page stays
+  until the wrist goes down or the wearer swipes away.
+- **FR-032**: Swap colours MUST change the colours of that court only. Every device on the
+  match that draws that court MUST draw it the same way round. Other courts MUST keep their
+  colours. A court's swap MUST last for the rest of the match, across rounds, and a new
+  match MUST start with no court swapped, as a swap does today.
 
 **Scoreboard**
 
@@ -369,10 +413,15 @@ there, and that none of the match actions or court settings are.
 - **FR-018**: Below that, Settings MUST hold: the sharing rows (Share, or Code, Who's on and
   Stop sharing), the workout rows (Start, Pause or Resume, Stop, with Apple Health named as
   FR-003 requires), Me (FR-025), Layout, Serve style, Sides, Swap sides, Buzz, Swap phone
-  sides, Join a match (and Join again where it applies), and the app version at the foot. Settings MAY
-  scroll.
+  sides, Join a match (and Join again where it applies), and the app version at the foot.
+  Settings MAY scroll.
 - **FR-019**: None of the match actions (FR-009) or court settings (FR-011) may appear on
   Settings.
+- **FR-033**: With no match on the wrist, a Settings page MUST be to the right of Presets. It
+  MUST start with whether the iPhone is in reach, then offer Layout, Serve style, Sides and
+  Buzz, with the app version at the foot. Rows that only mean something in a match (Me, Swap
+  sides, Swap phone sides) MUST NOT be on it. Sharing, the workout and joining stay on the
+  start screen. A preference set here MUST be the one the next match opens with.
 
 **Me**
 
@@ -387,6 +436,10 @@ there, and that none of the match actions or court settings are.
 - **FR-023**: In tournaments, Me MUST keep its current effects: which court buzzes, and the
   court the watch opens on each round. It MUST keep matching what the wearer's iPhone shows.
 - **FR-024**: Me MUST last for the match it was set in. A new match starts with Me unset.
+- **FR-034**: In every format, Me MUST be one answer shared by the watch and its own iPhone,
+  whichever of them sets it, as in tournaments today. On a shared match, setting Me to a
+  player MUST list the wearer under that player's name in Who's on. When Me is a team, not
+  a player, the wearer's name in Who's on MUST stay as it was.
 - **FR-025**: The Me row MUST be on Settings, and nowhere else on the watch. It shows who Me
   is ("Me: Not set" when nobody), and tapping it offers the choices in FR-021.
 - **FR-026**: When a match starts, the watch MUST NOT ask the wearer who they are, whether or
@@ -396,7 +449,8 @@ there, and that none of the match actions or court settings are.
 
 - **FR-027**: Everything the new look offers today MUST still be reachable, apart from the two
   rows FR-013 replaces. The table below is the check.
-- **FR-028**: Only the new look changes. The classic watch look MUST stay as it is.
+- **FR-028**: Only the new look's pages change. The classic watch look MUST stay as it is,
+  apart from drawing each court in its own colours (FR-032).
 - **FR-029**: All of this MUST work on watches that stop at watchOS 10, as the constitution
   requires.
 - **FR-030**: Every page and row MUST be labelled for VoiceOver. The pages above and below a
@@ -412,7 +466,7 @@ there, and that none of the match actions or court settings are.
 | Pause / Resume workout (no match) | Start screen | Removed from the start screen; on Settings once in a match |
 | Join a match / Join again / Get on it | Start screen | Start screen, Join slot |
 | iPhone connected line | Start screen | Short status line, only when there is trouble (FR-005) |
-| App version | Start screen, menu | Foot of Presets; foot of Settings |
+| App version | Start screen, menu | Foot of Settings, with or without a match |
 | Next round, End round, Pause, Add time, Finish & save | Menu | Match actions (above every court) |
 | Discard / Call it off / Leave | Menu | Match actions, last |
 | Me (tournaments) | Menu | Settings, for every match type |
@@ -428,14 +482,19 @@ there, and that none of the match actions or court settings are.
 ### Key Entities
 
 - **Me**: who the wearer is in the current match. It is a player, if the match names its
-  players, or a team, if it does not. It lasts for one match and decides the near end on
-  every board the wearer plays on. In tournaments it also decides the court that buzzes.
+  players, or a team, if it does not. It lasts for one match, is shared by the watch and its
+  own iPhone, and decides the near end on every board the wearer plays on. In tournaments it
+  also decides the court that buzzes. On a shared match, a player chosen as Me is the name
+  the wearer goes by in Who's on.
 - **Match actions page**: the page above every court's score. It holds what acts on the whole
   match or tournament, and is the same from every court.
 - **Court settings page**: the page below a court's score. It holds what acts on that court
   alone.
+- **Court colours**: which way round a court's two teams are coloured. Kept per court for the
+  match, shared by every device on it, and changed from that court's settings.
 - **Settings page**: the page to the right of the last court. It holds what belongs to this
   wrist and the evening rather than to the match or a court, topped by the sharing status.
+  With no match, a shorter Settings sits to the right of Presets.
 
 ## Success Criteria *(mandatory)*
 
@@ -448,8 +507,8 @@ there, and that none of the match actions or court settings are.
   one confirmation, in every format that offers them.
 - **SC-003**: From any court's score, Swap serve, Undo and Swap colours take one swipe and one
   tap.
-- **SC-004**: On the smallest supported watch, the action the moment calls for is visible on
-  the match actions page without scrolling, in every format.
+- **SC-004**: On the smallest supported watch, the first three rows of the match actions page
+  are visible without scrolling, in every format.
 - **SC-005**: An audit of today's start screen, menu and court controls finds every action
   reachable in the new layout, apart from the two FR-013 replaces.
 - **SC-006**: While sharing, the scoreboard's top line shows the court's status 100% of the
@@ -464,16 +523,17 @@ there, and that none of the match actions or court settings are.
 ## Assumptions
 
 - Only the new look changes (spec 007). The classic watch look and the phone's own screens
-  stay as they are, except that a tournament's Me still matches across the watch and the
-  phone.
+  stay as they are, with two exceptions: a tournament's Me still matches across the watch
+  and the phone, and every look on every device draws a court's own colours (FR-032).
 - The order Settings then Standings is taken from the user's diagram. Outside tournaments
   there are no standings, so Settings is the last page.
-- With no match there is no Settings page. Display and buzz preferences are reached once a
-  match has started, as they are today. The idle pages are the start screen and Presets,
-  with the workout page to the left while one runs.
 - Swap sides and Swap phone sides go to Settings with the Sides preference. They change how
-  this wrist or the phone draws the court, not the match. Swap colours stays in court
-  settings, as the user asked, even though it recolours every court.
+  this wrist or the phone draws the court, not the match.
+- A court's colours are shared state, kept in step between devices the way the match-wide
+  swap is today. Two devices swapping the same court at once must settle on one answer
+  (constitution Principle II). The phone's own Swap colours control is out of scope and keeps
+  acting on every court; a court swapped from the watch reads the other way round from the
+  rest.
 - Discard and Call it off stay on the match actions page, last and asking first, because they
   end the match. They are not preferences.
 - Rows that cannot be used at the moment are hidden on the match actions page, not greyed
