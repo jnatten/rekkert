@@ -28,8 +28,9 @@ struct RefreshedWatchSettings: View {
                 VStack(spacing: 6) {
                     status
 
+                    RefreshedWatchPhonesMatchBanner()
+
                     if isInAMatch {
-                        RefreshedWatchPhonesMatchBanner()
                         sharing
                         RefreshedWatchWorkoutRows()
                         meRow

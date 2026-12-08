@@ -1026,6 +1026,31 @@ struct SyncTests {
         #expect(pair.phone.display == pair.watch.display, "one answer on both, whichever it is")
     }
 
+    @Test func aCourtsOwnColoursOutlastTheRound() async throws {
+        let pair = Pair()
+        let tasks = pair.run()
+        defer { tasks.forEach { $0.cancel() } }
+        await quietPeriod()
+
+        let players = ["Ada", "Bob", "Cy", "Di", "Eve"].map { Player(name: $0) }
+        pair.phone.configure(.friendly(FriendlySession(name: "Thursday", players: players)))
+        pair.phone.nextRound()
+        await eventually { inStep(pair.phone, pair.watch) }
+
+        pair.watch.toggleCourtColors(0)
+        await eventually { pair.phone.display.isSwapped(court: 0) }
+
+        pair.phone.tap(round: 0, court: 0, team: .a)
+        pair.phone.endRound()
+        pair.phone.nextRound()
+        await eventually {
+            guard case .friendly(let session)? = pair.watch.state else { return false }
+            return session.rounds.count == 2 && inStep(pair.phone, pair.watch)
+        }
+        #expect(pair.phone.display.isSwapped(court: 0), "a new round is the same match, and the same court")
+        #expect(pair.watch.display.isSwapped(court: 0))
+    }
+
     @Test func meAsATeamReachesThePhone() async throws {
         let pair = Pair()
         let tasks = pair.run()

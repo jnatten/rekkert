@@ -32,7 +32,7 @@ public enum MeRoster {
     public static func options(in state: SessionState) -> [Option] {
         let nobody = Option(choice: nil, title: "Nobody", side: nil)
         if let roster = roster(in: state) {
-            return [nobody] + roster.map { Option(choice: .player($0.id), title: $0.name, side: nil) }
+            return [nobody] + roster.map { Option(choice: .player($0.id), title: shown($0, in: state), side: nil) }
         }
         guard let teams = teams(in: state) else { return [nobody] }
         var named: [Option] = []
@@ -104,9 +104,15 @@ public enum MeRoster {
 
     private static func shownName(_ choice: MeChoice, in state: SessionState) -> String? {
         switch choice {
-        case .player: name(choice, in: state)
+        case .player(let id): roster(in: state)?.first { $0.id == id }.map { shown($0, in: state) }
         case .side(let side, let name): name ?? teams(in: state)?[side].name
         }
+    }
+
+    /// A tournament player who has gone home is still who they were, and says so (spec 008).
+    private static func shown(_ player: Player, in state: SessionState) -> String {
+        if case .tournament(let tournament) = state, tournament.isAway(player.id) { return "\(player.name) · left" }
+        return player.name
     }
 
     private static func roster(in state: SessionState) -> [Player]? {

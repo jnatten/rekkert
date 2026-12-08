@@ -107,7 +107,7 @@ public enum HelpCatalog {
                 HelpItem(
                     "Swipe or turn",
                     what: "Up or the crown: fixes. Left: the menu. Right: the workout.",
-                    example: "New look: down for Next round and Finish, up for this court, right for settings.",
+                    example: "Started with the wrong server? Swipe up to Swap serve.",
                     spot: HelpSpot(0.9, 0.14)
                 ),
             ]
@@ -134,6 +134,11 @@ public enum HelpCatalog {
                     what: "Gives the serve to the server's partner.",
                     example: "Jonas served, but the board had Ada down.",
                     only: "When both servers are named"
+                ),
+                HelpItem(
+                    "New look",
+                    what: "Down: Next round and Finish. Up: this court. Right: settings.",
+                    example: "The round is over on court 2. Swipe down there for Next round."
                 ),
                 HelpItem(
                     "Undo",

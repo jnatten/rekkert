@@ -130,4 +130,18 @@ struct MeRosterTests {
         #expect(MeRoster.buzzSide(round: 0, court: 0, me: .side(.b, name: nil), in: match(.home, .away), fallback: .a) == .b)
         #expect(MeRoster.buzzSide(round: 0, court: 0, me: nil, in: match(.home, .away), fallback: .a) == .a)
     }
+
+    @Test func aPlayerWhoLeftIsStillMeAndSaidToBeGone() {
+        var t = courtsTournament()
+        let gone = t.players[1].id
+        t.absences = [TournamentAbsence(player: gone, from: 0)]
+        let state = SessionState.tournament(t)
+        #expect(MeRoster.title(.player(gone), in: state) == "Me: P1 · left")
+        let option = MeRoster.options(in: state).first { $0.choice == .player(gone) }
+        #expect(option?.title == "P1 · left", "still there to pick")
+        #expect(MeRoster.name(.player(gone), in: state) == "P1", "but Who's on keeps the plain name")
+
+        t.absences = [TournamentAbsence(player: gone, from: 0, until: 1)]
+        #expect(MeRoster.title(.player(gone), in: .tournament(t)) == "Me: P1", "back again")
+    }
 }
