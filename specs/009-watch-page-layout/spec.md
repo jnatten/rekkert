@@ -385,10 +385,11 @@ there, and that none of the match actions or court settings are.
   when the wrist goes down, and when the wearer moves to another court, which opens on its
   score. Fix score's steppers are the exception: they take several taps, so the page stays
   until the wrist goes down or the wearer swipes away.
-- **FR-032**: Swap colours MUST change the colours of that court only. Every device on the
-  match that draws that court MUST draw it the same way round. Other courts MUST keep their
-  colours. A court's swap MUST last for the rest of the match, across rounds, and a new
-  match MUST start with no court swapped, as a swap does today.
+- **FR-032**: Swap colours MUST change the colours of that court only. The watch and its own
+  iPhone MUST draw that court the same way round on every screen, as the match-wide swap is
+  shared between them today. Other courts MUST keep their colours. A court's swap MUST
+  last for the rest of the match, across rounds, and a new match MUST start with no court
+  swapped, as a swap does today.
 
 **Scoreboard**
 
@@ -529,8 +530,9 @@ there, and that none of the match actions or court settings are.
   there are no standings, so Settings is the last page.
 - Swap sides and Swap phone sides go to Settings with the Sides preference. They change how
   this wrist or the phone draws the court, not the match.
-- A court's colours are shared state, kept in step between devices the way the match-wide
-  swap is today. Two devices swapping the same court at once must settle on one answer
+- A court's colours are shared state, kept in step between a phone and its own watch the way
+  the match-wide swap is today. Other people's devices on a shared match keep their own
+  colours, as they do today. Two devices swapping the same court at once must settle on one answer
   (constitution Principle II). The phone's own Swap colours control is out of scope and keeps
   acting on every court; a court swapped from the watch reads the other way round from the
   rest.
