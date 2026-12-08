@@ -115,6 +115,101 @@ public struct WatchMenu: Sendable, Hashable {
         }
     }
 
+    /// One row of the new look's match actions, the page above every court.
+    public enum Action: Sendable, Hashable, Identifiable {
+        case nextRound(isAnother: Bool)
+        case endRound
+        case pause
+        case resume
+        case addTime(minutes: Int)
+        case finish
+        case discard
+        /// Nothing played yet, so there is nothing to discard.
+        case callOff
+        /// Somebody else's match: step off it rather than end it for them.
+        case leave
+
+        public var id: String {
+            switch self {
+            case .nextRound: "nextRound"
+            case .endRound: "endRound"
+            case .pause, .resume: "clock"
+            case .addTime: "addTime"
+            case .finish: "finish"
+            case .discard, .callOff: "discard"
+            case .leave: "leave"
+            }
+        }
+
+        public var title: String {
+            switch self {
+            case .nextRound(let isAnother): isAnother ? "Another round" : "Next round"
+            case .endRound: "End round"
+            case .pause: "Pause"
+            case .resume: "Resume"
+            case .addTime(let minutes): "Add \(minutes) min"
+            case .finish: "Finish & save"
+            case .discard: "Discard"
+            case .callOff: "Call it off"
+            case .leave: "Leave"
+            }
+        }
+
+        /// Nil for a row that does what it says on the tap, and for leaving, which asks a
+        /// question of its own.
+        public var confirmation: Confirmation? {
+            switch self {
+            case .nextRound: .nextRound
+            case .endRound: .endRound
+            case .finish: .finish
+            case .discard, .callOff: .discard
+            case .pause, .resume, .addTime, .leave: nil
+            }
+        }
+
+        public var endsSession: Bool { confirmation?.endsSession ?? false }
+
+        /// Where the row stands in the one order the page keeps.
+        fileprivate var rank: Int {
+            switch self {
+            case .nextRound: 0
+            case .endRound: 1
+            case .pause, .resume: 2
+            case .addTime: 3
+            case .finish: 4
+            case .discard, .callOff, .leave: 5
+            }
+        }
+    }
+
+    /// The new look's match actions: only what can be done now, always in the same order, so
+    /// a row that comes and goes never moves another under the finger.
+    public var actions: [Action] {
+        var rows: [Action] = roundActions.compactMap { action in
+            guard action.isEnabled else { return nil }
+            return switch action {
+            case .pause: .pause
+            case .resume: .resume
+            case .addTime(let minutes): .addTime(minutes: minutes)
+            case .endRound: .endRound
+            case .finish: .finish
+            case .nextRound(let isAnother, _): .nextRound(isAnother: isAnother)
+            }
+        }
+        for ending in endings {
+            let row: Action = switch ending {
+            case .finish: .finish
+            case .discard: .discard
+            case .callOff: .callOff
+            case .leave: .leave
+            }
+            if !rows.contains(row) { rows.append(row) }
+        }
+        return rows.enumerated()
+            .sorted { ($0.element.rank, $0.offset) < ($1.element.rank, $1.offset) }
+            .map(\.element)
+    }
+
     public let roundActions: [RoundAction]
     public let endings: [Ending]
     public let offersSharing: Bool

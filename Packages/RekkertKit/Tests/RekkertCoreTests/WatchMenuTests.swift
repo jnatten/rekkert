@@ -153,4 +153,101 @@ struct WatchMenuTests {
         #expect(WatchMenu.leaveQuestion(host: "Kari") == "Leave Kari's sharing? Your iPhone leaves too.")
         #expect(WatchMenu.leaveQuestion(host: nil) == "Leave the host's sharing? Your iPhone leaves too.")
     }
+
+    // MARK: The new look's match actions
+
+    @Test func aMatchOffersOnlyItsEndings() {
+        #expect(menu(traditional(points: 1)).actions == [.finish, .discard])
+        #expect(menu(traditional()).actions == [.callOff])
+        #expect(menu(traditional(points: 1)).actions.map(\.title) == ["Finish & save", "Discard"])
+    }
+
+    @Test func aWinnerCourtWhistlesBeforeItEnds() {
+        var session = WinnerCourtSession(rules: WinnerCourtRules(), teams: BySide(a: .home, b: .away))
+        session.score.points.a = 1
+        #expect(menu(.winnerCourt(session)).actions == [.endRound, .finish, .discard])
+    }
+
+    @Test func aFriendlyLeavesOutTheRoundItCannotEndYet() throws {
+        var session = try draw(makeFriendly(players: 4), rounds: 1)
+        #expect(!menu(.friendly(session)).actions.contains(.endRound), "nothing played yet")
+
+        session.rounds[0].score.points.a = 1
+        #expect(menu(.friendly(session)).actions == [.endRound, .finish, .discard])
+
+        session.rounds[0].isStopped = true
+        #expect(menu(.friendly(session)).actions == [.nextRound(isAnother: false), .finish, .discard])
+    }
+
+    @Test func anAmericanoDrawsFirst() throws {
+        let t = try drawingRound(courtsTournament())
+        #expect(menu(.tournament(t)).actions.first == .nextRound(isAnother: false))
+    }
+
+    @Test func aPlayedOutPlanKeepsFinishInItsPlace() throws {
+        let t = scoring(try drawingRound(courtsTournament(length: .rounds(1))))
+        let page = menu(.tournament(t))
+        #expect(page.actions == [.nextRound(isAnother: true), .finish, .discard])
+        #expect(page.roundActions.first == .finish, "the classic look still offers finishing first")
+        #expect(menu(.tournament(t), canEndSession: false).actions == [.nextRound(isAnother: true), .leave])
+    }
+
+    @Test func aLadderMidRoundWhistlesThenRunsItsClock() throws {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let phone = DeviceID(UUID())
+        var log = MatchLog(sessionID: UUID())
+        log.append(.configure(.tournament(makeLadder(players: 8, courts: 2)), at: now), from: phone)
+        log.drawRound(from: phone, at: now)
+        let page = menu(.tournament(try #require(ladder(log))))
+        #expect(Array(page.actions.prefix(3)) == [.endRound, .pause, .addTime(minutes: 2)])
+        #expect(!page.actions.contains(.nextRound(isAnother: false)), "not every court is done")
+        #expect(page.actions.map(\.confirmation).prefix(3) == [.endRound, nil, nil])
+    }
+
+    @Test func aWarmUpCanOnlyBeCalledOff() {
+        #expect(menu(traditional(points: 1, warmingUp: true)).actions == [.callOff])
+    }
+
+    @Test func somebodyElsesMatchCanOnlyBeLeft() {
+        #expect(menu(traditional(points: 1), canEndSession: false).actions == [.leave])
+        #expect(WatchMenu.Action.leave.confirmation == nil)
+        #expect(!WatchMenu.Action.leave.endsSession)
+        #expect(WatchMenu.Action.finish.endsSession)
+        #expect(WatchMenu.Action.callOff.confirmation == .discard)
+    }
+
+    @Test func noTwoActionsEverSwapPlaces() throws {
+        let rank: (WatchMenu.Action) -> Int = { action in
+            switch action {
+            case .nextRound: 0
+            case .endRound: 1
+            case .pause, .resume: 2
+            case .addTime: 3
+            case .finish: 4
+            case .discard, .callOff, .leave: 5
+            }
+        }
+        var friendly = try draw(makeFriendly(players: 4), rounds: 1)
+        friendly.rounds[0].score.points.a = 1
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let phone = DeviceID(UUID())
+        var log = MatchLog(sessionID: UUID())
+        log.append(.configure(.tournament(makeLadder(players: 8, courts: 2)), at: now), from: phone)
+        log.drawRound(from: phone, at: now)
+        let states: [SessionState] = [
+            traditional(), traditional(points: 1), traditional(points: 1, warmingUp: true),
+            .winnerCourt(WinnerCourtSession(rules: WinnerCourtRules(), teams: BySide(a: .home, b: .away))),
+            .friendly(friendly),
+            .tournament(try drawingRound(courtsTournament())),
+            .tournament(scoring(try drawingRound(courtsTournament(length: .rounds(1))))),
+            .tournament(try #require(ladder(log))),
+        ]
+        for state in states {
+            for canEndSession in [true, false] {
+                let actions = menu(state, canEndSession: canEndSession).actions
+                #expect(actions.map(rank) == actions.map(rank).sorted(), "\(actions)")
+                #expect(actions.filter { $0 == .finish }.count <= 1)
+            }
+        }
+    }
 }

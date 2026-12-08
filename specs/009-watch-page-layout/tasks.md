@@ -80,15 +80,15 @@ Phase 2 holds the return-to-score machinery that US2 and US3 both rely on.
 
 **Purpose**: a green baseline, and the tooling the stories are checked with.
 
-- [ ] T001 Run `swift test --package-path Packages/RekkertKit` and `scripts/verify.sh` on the
+- [X] T001 Run `swift test --package-path Packages/RekkertKit` and `scripts/verify.sh` on the
   unchanged tree. Both must pass before any task below. Confirm the simulator "Apple Watch SE
   3 (40mm)" exists with `xcrun simctl list devices available | grep "SE 3 (40mm)"`; if it does
   not, create it in Xcode → Devices and Simulators before Phase 3.
-- [ ] T002 [P] Add a `--raw` option to `scripts/shots.sh` that sets `PUBLISH=0`, so shots land
+- [X] T002 [P] Add a `--raw` option to `scripts/shots.sh` that sets `PUBLISH=0`, so shots land
   only in `.build/shots/raw/` and nothing in `docs/images/`, `fastlane/screenshots/` or
   `fastlane/creative/` changes. Document it in the usage comment at the top of the script.
   Change the three commands in [quickstart.md](quickstart.md) level 3 to pass `--raw`.
-- [ ] T003 [P] Add three DEBUG demo flags in `WatchApp/Sources/Views/WatchDemoLaunch.swift`,
+- [X] T003 [P] Add three DEBUG demo flags in `WatchApp/Sources/Views/WatchDemoLaunch.swift`,
   following the file's existing pattern of static properties:
   - `static var me: String?` from `-rekkert-demo-watch-me ⟨player name | a | b⟩`;
   - `static var hosting: (count: Int, limit: Int)?` from `-rekkert-demo-watch-hosting 3/8`;
@@ -142,7 +142,7 @@ entry in Presets.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T007 [P] [US1] Create `CoreTests/WatchStartTests.swift` (suite "The start screen's
+- [X] T007 [P] [US1] Create `CoreTests/WatchStartTests.swift` (suite "The start screen's
   three buttons") against the `WatchStart` signature in
   [contracts/engine-api.md](contracts/engine-api.md). It must fail to compile until T008.
   Cover:
@@ -160,7 +160,7 @@ entry in Presets.
 
 ### Implementation for User Story 1
 
-- [ ] T008 [P] [US1] Create `RekkertCore/Presentation/WatchStart.swift` with `WatchStart` exactly
+- [X] T008 [P] [US1] Create `RekkertCore/Presentation/WatchStart.swift` with `WatchStart` exactly
   as in [contracts/engine-api.md](contracts/engine-api.md) and [data-model.md](data-model.md).
   - `join` precedence: "getting on the phone's match, then joining again, then joining".
   - `status`: "at most one short line".
@@ -229,7 +229,7 @@ only its own actions, in the fixed order.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T013 [P] [US2] Add a `WatchMenu.actions` test group to `CoreTests/WatchMenuTests.swift`,
+- [X] T013 [P] [US2] Add a `WatchMenu.actions` test group to `CoreTests/WatchMenuTests.swift`,
   using the fixtures the suite already builds. Each case asserts the exact array. Cover:
   - a single match with points: `[.finish, .discard]`;
   - a single match with none: `[.callOff]`;
@@ -252,7 +252,7 @@ only its own actions, in the fixed order.
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] In `RekkertCore/Presentation/WatchMenu.swift`, add `WatchMenu.Action` and
+- [X] T014 [US2] In `RekkertCore/Presentation/WatchMenu.swift`, add `WatchMenu.Action` and
   `actions` as in [contracts/engine-api.md](contracts/engine-api.md) and
   [data-model.md](data-model.md): "enabled only, in the fixed order". Build it from the same
   values `init` computes. Store what is needed in new private properties rather than
@@ -311,7 +311,7 @@ not, and the watch is back on court 1's score after each tap.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T019 [P] [US3] Create `CoreTests/CourtColoursTests.swift` (suite "A court's own colours")
+- [X] T019 [P] [US3] Create `CoreTests/CourtColoursTests.swift` (suite "A court's own colours")
   for the `DisplayPreferences` additions in [data-model.md](data-model.md). Cover:
   - `isSwapped(court:) = areColorsSwapped != swappedCourts.contains(court)`, all four
     combinations;
@@ -324,15 +324,15 @@ not, and the watch is back on court 1's score after each tap.
   - encoding omits `swappedCourts` when empty ("Encoded only when not empty");
   - decoding JSON without the key gives `[]`;
   - `adopting` takes the higher revision's whole set, and the later `updatedAt` on a tie.
-- [ ] T020 [P] [US3] In `CoreTests/WireCompatibilityTests.swift`, add the display cases in
+- [X] T020 [P] [US3] In `CoreTests/WireCompatibilityTests.swift`, add the display cases in
   [contracts/wire-and-storage.md](contracts/wire-and-storage.md):
   - a payload from today's build decodes with `swappedCourts == []`;
   - a newer payload decodes in a test-local struct with today's four fields, without
     throwing and with `areColorsSwapped` intact.
-- [ ] T021 [P] [US3] In `CoreTests/LiveScoreTests.swift`, check two things:
+- [X] T021 [P] [US3] In `CoreTests/LiveScoreTests.swift`, check two things:
   - `LiveScore` built from a `DisplayPreferences` with `swappedCourts: [1]` carries `[1]`;
   - a `LiveScore` JSON without `swappedCourts` decodes to `[]`.
-- [ ] T022 [P] [US3] In `SyncTests/SyncTests.swift` ("Watch and phone sync"), add tests next to
+- [X] T022 [P] [US3] In `SyncTests/SyncTests.swift` ("Watch and phone sync"), add tests next to
   `swappingTheColoursReachesBothDevices` and `aRepeatedFlipInstructionDoesNotUndoItself`:
   - `swappingOneCourtReachesThePhoneAndLeavesTheOthers`: the watch calls
     `toggleCourtColors(1)`, and the phone's `display.isSwapped(court: 1)` becomes true while
@@ -343,7 +343,7 @@ not, and the watch is back on court 1's score after each tap.
 
 ### Implementation for User Story 3
 
-- [ ] T023 [US3] In `RekkertCore/Persistence/DisplayPreferences.swift`, add:
+- [X] T023 [US3] In `RekkertCore/Persistence/DisplayPreferences.swift`, add:
   - `swappedCourts: [Int]` ("Sorted, unique, ≥ 0. Encoded only when not empty; decoded with
     `decodeIfPresent ?? []`");
   - `isSwapped(court:)` and `blueSide(court:)`, with `blueSide` returning
@@ -353,10 +353,10 @@ not, and the watch is back on court 1's score after each tap.
   Also carry `swappedCourts` through `setting(mirrored:)` and `setting(colorsSwapped:)`, so
   those setters keep the set, and clear it in `reset()`. Update `isDefault`, the `CodingKeys`,
   `init(from:)`, and add `encode(to:)` so an empty set is omitted. T019 and T020 must pass.
-- [ ] T024 [P] [US3] In `RekkertCore/Presentation/LiveScore.swift`, add `swappedCourts: [Int]`
+- [X] T024 [P] [US3] In `RekkertCore/Presentation/LiveScore.swift`, add `swappedCourts: [Int]`
   (`decodeIfPresent ?? []`). Fill it from `display.swappedCourts` wherever `colorsSwapped` is
   filled from `display.areColorsSwapped`. T021 must pass.
-- [ ] T025 [US3] In `RekkertSync/MatchStore.swift`, add `setCourtColorsSwapped(_ court: Int, _
+- [X] T025 [US3] In `RekkertSync/MatchStore.swift`, add `setCourtColorsSwapped(_ court: Int, _
   swapped: Bool)`, which does nothing if unchanged and otherwise calls `apply(display.setting(court:
   swapped:), publish: true)`, and `toggleCourtColors(_ court: Int)`. T022 must pass.
 - [ ] T026 [P] [US3] In `Shared/TeamColors.swift`, give `TeamPalette`:
@@ -414,7 +414,7 @@ orange end.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T031 [P] [US4] Create `CoreTests/MeRosterTests.swift` (suite "Who the wearer is") against
+- [X] T031 [P] [US4] Create `CoreTests/MeRosterTests.swift` (suite "Who the wearer is") against
   `MeChoice` and `MeRoster` in [contracts/engine-api.md](contracts/engine-api.md). Cover:
   - **`options(in:)`:**
     - a tournament lists every player, with "Nobody" first;
@@ -437,7 +437,7 @@ orange end.
   - **`buzzSide`:** a tournament returns nil on another court and while sitting out; a
     friendly follows Me per round and uses the fallback while sitting out; with no Me it
     returns the fallback.
-- [ ] T032 [P] [US4] In `CoreTests/HapticTests.swift`, add:
+- [X] T032 [P] [US4] In `CoreTests/HapticTests.swift`, add:
   - `mySide` round-trips through JSON;
   - `choosing(side:)` clears `me`, and `choosing(me:)` clears `mySide`;
   - `setting(mode:…)` keeps `mySide`;
@@ -446,20 +446,20 @@ orange end.
   - a schema-3 payload whose `mySide` key is missing, as a schema-2 build re-saving would
     write it, decodes with `schema == 2`;
   - `adopting` prefers the schema-3 copy at equal revisions.
-- [ ] T033 [P] [US4] In `CoreTests/WireCompatibilityTests.swift`, add the haptics cases in
+- [X] T033 [P] [US4] In `CoreTests/WireCompatibilityTests.swift`, add the haptics cases in
   [contracts/wire-and-storage.md](contracts/wire-and-storage.md):
   - a schema-3 payload with `mySide` decodes in a test-local struct shaped like today's
     `HapticPreferences`, with `me` optional, without throwing and with every buzz field
     intact;
   - a player Me still encodes under `me` as `{ session, player }`.
-- [ ] T034 [P] [US4] In `SyncTests/SyncTests.swift`, add:
+- [X] T034 [P] [US4] In `SyncTests/SyncTests.swift`, add:
   - `meAsATeamReachesThePhone`: the watch calls `setMe(.side(.b, name: nil))`, and the phone's
     `meChoice` equals it;
   - `meIsForgottenWhenTheNextMatchStarts`: once a new session starts, `meChoice == nil` on
     both devices;
   - `playingAsOnThePhoneSetsMeInAFriendly`: the phone calls `identify(as: "Eve")` in a
     friendly, and the watch's `meChoice` becomes `.player(eve)`.
-- [ ] T035 [P] [US4] In `SyncTests/WhoIsOnTests.swift`, add:
+- [X] T035 [P] [US4] In `SyncTests/WhoIsOnTests.swift`, add:
   - on a shared friendly, a guest whose store calls `setMe(.player(eve))` is listed as "Eve"
     in the host's Who's on;
   - a guest who sets a bare team Me keeps the name they joined with;
@@ -467,7 +467,7 @@ orange end.
 
 ### Implementation for User Story 4
 
-- [ ] T036 [US4] In `RekkertCore/Persistence/HapticPreferences.swift`, add:
+- [X] T036 [US4] In `RekkertCore/Persistence/HapticPreferences.swift`, add:
   - `MySide` ("`session`, `side`, `name: String?`") and `mySide: MySide?`;
   - `choosing(side:at:)`.
 
@@ -476,7 +476,7 @@ orange end.
   so its presence marks schema 3. Extend the cap in `init(from:)` to `min(saved,
   contains(.mySide) ? 3 : contains(.workoutOnMatchStart) ? 2 : 1)`. Never nest a side inside
   `me` (research D-6). T032 and T033 must pass.
-- [ ] T037 [US4] Create `RekkertCore/Presentation/MeRoster.swift` with `MeChoice` and
+- [X] T037 [US4] Create `RekkertCore/Presentation/MeRoster.swift` with `MeChoice` and
   `MeRoster` as in [contracts/engine-api.md](contracts/engine-api.md) and
   [data-model.md](data-model.md).
   - Friendly sides come from `rounds[round].teams`.
@@ -486,7 +486,7 @@ orange end.
   - `buzzSide` follows the rule in data-model.md.
 
   T031 must pass.
-- [ ] T038 [US4] In `RekkertSync/MatchStore.swift`, add:
+- [X] T038 [US4] In `RekkertSync/MatchStore.swift`, add:
   - `meChoice` (current session only: `.player` from `haptics.me`, `.side` from
     `haptics.mySide`);
   - `setMe(_ choice: MeChoice?)`, which publishes through `apply(_:publish:)` and then calls
@@ -541,7 +541,7 @@ the status stays and a yellow triangle appears.
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T042 [P] [US5] In `CoreTests/WatchCourtTests.swift`, add `linkTrouble` cases:
+- [X] T042 [P] [US5] In `CoreTests/WatchCourtTests.swift`, add `linkTrouble` cases:
   - the trouble text is returned as given;
   - `isPhoneOnAnotherMatch` gives "Your iPhone is on Eve's match", or "…a shared match"
     without a name;
@@ -550,7 +550,7 @@ the status stays and a yellow triangle appears.
     `notice` and `linkTrouble` differ.
 
   The existing `notice` tests stay unchanged.
-- [ ] T043 [P] [US5] Create `CoreTests/CourtStatusLineTests.swift` (suite "The court status,
+- [X] T043 [P] [US5] Create `CoreTests/CourtStatusLineTests.swift` (suite "The court status,
   short"). It asserts `compactDetail` for each `detail` form, matching
   [data-model.md](data-model.md):
   - "R3 · 7 to play"
@@ -571,7 +571,7 @@ the status stays and a yellow triangle appears.
   unchanged. In `WatchApp/Sources/Views/WatchBoard.swift`, add `linkTrouble: String?`. It
   calls the new function and keeps the DEBUG `WatchDemoLaunch.link` and
   `phonesMatchElsewhere` overrides that `linkNotice` has. T042 must pass.
-- [ ] T045 [US5] In `RekkertCore/Presentation/ScoreboardSnapshot.swift`, add `compactDetail:
+- [X] T045 [US5] In `RekkertCore/Presentation/ScoreboardSnapshot.swift`, add `compactDetail:
   String`. Set it beside `detail` in every builder (traditional, friendly, point count,
   winner court, Americano/Mexicano courts, ladder courts), using the forms in T043. Default it
   to `detail` wherever a builder has no shorter form. T043 must pass.

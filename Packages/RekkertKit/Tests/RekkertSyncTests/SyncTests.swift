@@ -976,6 +976,102 @@ struct SyncTests {
         #expect(phone.adopting(watch).revision == 2)
     }
 
+    @Test func swappingOneCourtReachesThePhoneAndLeavesTheOthers() async throws {
+        let pair = Pair()
+        let tasks = pair.run()
+        defer { tasks.forEach { $0.cancel() } }
+        await quietPeriod()
+
+        pair.watch.toggleCourtColors(1)
+        await eventually { pair.phone.display.isSwapped(court: 1) }
+        #expect(pair.phone.display.isSwapped(court: 1))
+        #expect(!pair.phone.display.isSwapped(court: 0), "only the court it was pressed on")
+        #expect(!pair.watch.display.isSwapped(court: 0))
+        #expect(!pair.phone.display.areColorsSwapped)
+    }
+
+    @Test func aRepeatedCourtSwapDoesNotUndoItself() async throws {
+        let pair = Pair()
+        let tasks = pair.run()
+        defer { tasks.forEach { $0.cancel() } }
+        await quietPeriod()
+
+        pair.watch.setCourtColorsSwapped(1, true)
+        await eventually { pair.phone.display.isSwapped(court: 1) }
+        pair.watch.setCourtColorsSwapped(1, true)
+        await pair.watch.synchronise()
+        await pair.phone.synchronise()
+        await quietPeriod()
+
+        #expect(pair.phone.display.isSwapped(court: 1), "still swapped, not swapped back")
+    }
+
+    @Test func swappingCourtsOnBothAtOnceSettlesTheSame() async throws {
+        let pair = Pair()
+        let tasks = pair.run()
+        defer { tasks.forEach { $0.cancel() } }
+        await quietPeriod()
+
+        pair.phoneLink.setReachable(false)
+        pair.watchLink.setReachable(false)
+        await waitOutAnswers(pair.phoneLink, pair.watchLink)
+        pair.phone.toggleCourtColors(1)
+        pair.watch.toggleCourtColors(2)
+
+        pair.phoneLink.setReachable(true)
+        pair.watchLink.setReachable(true)
+        await pair.phone.synchronise()
+        await pair.watch.synchronise()
+        await eventually { pair.phone.display == pair.watch.display }
+        #expect(pair.phone.display == pair.watch.display, "one answer on both, whichever it is")
+    }
+
+    @Test func meAsATeamReachesThePhone() async throws {
+        let pair = Pair()
+        let tasks = pair.run()
+        defer { tasks.forEach { $0.cancel() } }
+        await quietPeriod()
+
+        pair.phone.configure(setup)
+        await eventually { inStep(pair.phone, pair.watch) }
+        pair.watch.setMe(.side(.b, name: nil))
+        await eventually { pair.phone.meChoice == .side(.b, name: nil) }
+        #expect(pair.phone.meChoice == .side(.b, name: nil))
+        #expect(pair.phone.me == nil, "a team is not a player")
+    }
+
+    @Test func meIsForgottenWhenTheNextMatchStarts() async throws {
+        let pair = Pair()
+        let tasks = pair.run()
+        defer { tasks.forEach { $0.cancel() } }
+        await quietPeriod()
+
+        pair.phone.configure(setup)
+        await eventually { inStep(pair.phone, pair.watch) }
+        pair.watch.setMe(.side(.b, name: nil))
+        await eventually { pair.phone.meChoice != nil }
+
+        pair.phone.startNewSession()
+        pair.phone.configure(setup)
+        await eventually { inStep(pair.phone, pair.watch) }
+        #expect(pair.phone.meChoice == nil)
+        #expect(pair.watch.meChoice == nil)
+    }
+
+    @Test func playingAsOnThePhoneSetsMeInAFriendly() async throws {
+        let pair = Pair()
+        let tasks = pair.run()
+        defer { tasks.forEach { $0.cancel() } }
+        await quietPeriod()
+
+        let players = ["Ada", "Bob", "Cy", "Di"].map { Player(name: $0) }
+        pair.phone.configure(.friendly(FriendlySession(name: "Thursday", players: players)))
+        await eventually { inStep(pair.phone, pair.watch) }
+        pair.phone.identify(as: "Cy")
+        await eventually { pair.watch.meChoice == .player(players[2].id) }
+        #expect(pair.watch.meChoice == .player(players[2].id))
+    }
+
     @Test func stateSurvivesARestartFromDisk() async throws {
         let directory = URL(fileURLWithPath: NSTemporaryDirectory())
             .appending(path: "rekkert-tests-\(UUID().uuidString)")

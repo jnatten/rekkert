@@ -24,6 +24,10 @@ public struct HapticPreferences: Codable, Sendable, Hashable {
     /// follows them through the draw. Kept with the session it was chosen in, so it never
     /// carries into the next one.
     public var me: Me?
+    /// Who the wearer is where the teams are fixed and nobody is listed by id: a team, and the
+    /// player's name when one was picked. Kept apart from `me`, whose shape older builds read,
+    /// and never set at the same time as it.
+    public var mySide: MySide?
     /// Ordered by a counter rather than the clock, for the reason the scoreboard's own
     /// preferences are: two devices' clocks agree closely but not exactly, and a press made a
     /// moment after one on the other device could otherwise carry an earlier timestamp and be
@@ -34,7 +38,7 @@ public struct HapticPreferences: Codable, Sendable, Hashable {
     /// is added.
     private(set) var schema: Int
 
-    private static let currentSchema = 2
+    private static let currentSchema = 3
 
     public init(
         mode: HapticMode = .off,
@@ -44,6 +48,7 @@ public struct HapticPreferences: Codable, Sendable, Hashable {
         workoutOnMatchStart: WorkoutCue = .off,
         workoutOnMatchEnd: WorkoutCue = .off,
         me: Me? = nil,
+        mySide: MySide? = nil,
         revision: UInt64 = 0,
         updatedAt: Date = .distantPast
     ) {
@@ -54,6 +59,7 @@ public struct HapticPreferences: Codable, Sendable, Hashable {
         self.workoutOnMatchStart = workoutOnMatchStart
         self.workoutOnMatchEnd = workoutOnMatchEnd
         self.me = me
+        self.mySide = mySide
         self.revision = revision
         self.updatedAt = updatedAt
         self.schema = Self.currentSchema
@@ -83,6 +89,7 @@ public struct HapticPreferences: Codable, Sendable, Hashable {
             workoutOnMatchStart: workoutOnMatchStart ?? self.workoutOnMatchStart,
             workoutOnMatchEnd: workoutOnMatchEnd ?? self.workoutOnMatchEnd,
             me: me,
+            mySide: mySide,
             revision: revision + 1,
             updatedAt: date
         )
@@ -91,6 +98,14 @@ public struct HapticPreferences: Codable, Sendable, Hashable {
     public func choosing(me: Me?, at date: Date = Date()) -> HapticPreferences {
         var next = setting(at: date)
         next.me = me
+        next.mySide = nil
+        return next
+    }
+
+    public func choosing(side: MySide?, at date: Date = Date()) -> HapticPreferences {
+        var next = setting(at: date)
+        next.mySide = side
+        next.me = nil
         return next
     }
 
@@ -117,7 +132,7 @@ public struct HapticPreferences: Codable, Sendable, Hashable {
 
     private enum CodingKeys: String, CodingKey {
         case mode, onlyWhenSomeoneElseScores, strength, tapAnywhere, workoutOnMatchStart, workoutOnMatchEnd
-        case me, revision, updatedAt, schema
+        case me, mySide, revision, updatedAt, schema
     }
 
     /// Hand-rolled so a file written before any one of these existed still reads. A decoder
@@ -134,13 +149,44 @@ public struct HapticPreferences: Codable, Sendable, Hashable {
         workoutOnMatchStart = (try? container.decodeIfPresent(WorkoutCue.self, forKey: .workoutOnMatchStart)) ?? .off
         workoutOnMatchEnd = (try? container.decodeIfPresent(WorkoutCue.self, forKey: .workoutOnMatchEnd)) ?? .off
         me = try container.decodeIfPresent(Me.self, forKey: .me)
+        mySide = try? container.decodeIfPresent(MySide.self, forKey: .mySide)
         revision = try container.decodeIfPresent(UInt64.self, forKey: .revision) ?? 0
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? .distantPast
         let saved = try container.decodeIfPresent(Int.self, forKey: .schema)
             ?? (container.contains(.tapAnywhere) ? 1 : 0)
         // An older build saves a newer copy's schema without the fields it does not know, so
         // the schema is capped at what is actually here.
-        schema = min(saved, container.contains(.workoutOnMatchStart) ? Self.currentSchema : 1)
+        let present = !container.contains(.workoutOnMatchStart) ? 1 : !container.contains(.mySide) ? 2 : Self.currentSchema
+        schema = min(saved, present)
+    }
+
+    /// Hand-rolled to always write `mySide`, empty or not: its absence is how a copy re-saved
+    /// by a build that predates it is told apart.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(mode, forKey: .mode)
+        try container.encode(onlyWhenSomeoneElseScores, forKey: .onlyWhenSomeoneElseScores)
+        try container.encode(strength, forKey: .strength)
+        try container.encode(tapAnywhere, forKey: .tapAnywhere)
+        try container.encode(workoutOnMatchStart, forKey: .workoutOnMatchStart)
+        try container.encode(workoutOnMatchEnd, forKey: .workoutOnMatchEnd)
+        try container.encodeIfPresent(me, forKey: .me)
+        try container.encode(mySide, forKey: .mySide)
+        try container.encode(revision, forKey: .revision)
+        try container.encode(updatedAt, forKey: .updatedAt)
+        try container.encode(schema, forKey: .schema)
+    }
+}
+
+public struct MySide: Codable, Sendable, Hashable {
+    public var session: UUID
+    public var side: TeamSide
+    public var name: String?
+
+    public init(session: UUID, side: TeamSide, name: String? = nil) {
+        self.session = session
+        self.side = side
+        self.name = name
     }
 }
 

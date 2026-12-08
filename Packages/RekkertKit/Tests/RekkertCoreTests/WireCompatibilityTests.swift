@@ -340,4 +340,51 @@ struct LeavingEarlyWireTests {
         let drawn = try TournamentEngine.appendingRound(to: tournament, sitOuts: sitOuts)
         #expect(placed == RoundPlacement(try #require(drawn.currentRound)))
     }
+
+    /// The display settings as a build from before a court could be swapped on its own reads
+    /// them: the same keys, and nothing else.
+    private struct DisplayBeforeCourts: Decodable {
+        var isMirrored: Bool
+        var areColorsSwapped: Bool
+        var revision: UInt64
+        var updatedAt: Date
+    }
+
+    @Test func aCourtsOwnColoursDoNotTripAnOlderBuild() throws {
+        let newer = DisplayPreferences().setting(colorsSwapped: true).setting(court: 1, swapped: true)
+        let older = try JSONCoding.decoder.decode(DisplayBeforeCourts.self, from: JSONCoding.encoder.encode(newer))
+        #expect(older.areColorsSwapped)
+        #expect(older.revision == newer.revision)
+
+        let fromOlder = #"{"isMirrored":false,"areColorsSwapped":true,"revision":2,"updatedAt":0}"#
+        let read = try JSONCoding.decoder.decode(DisplayPreferences.self, from: Data(fromOlder.utf8))
+        #expect(read.swappedCourts.isEmpty)
+        #expect(read.areColorsSwapped)
+    }
+
+    /// The buzz settings as a build from before a team could be Me reads them. `me` is
+    /// optional there too, and a player Me keeps the shape it always had.
+    private struct HapticsBeforeTeams: Decodable {
+        struct OlderMe: Decodable { var session: UUID; var player: PlayerID }
+        var mode: HapticMode
+        var strength: HapticStrength
+        var me: OlderMe?
+        var revision: UInt64
+        var schema: Int
+    }
+
+    @Test func aTeamAsMeDoesNotTripAnOlderBuild() throws {
+        let team = HapticPreferences().setting(mode: .byTeam, strength: .strong)
+            .choosing(side: MySide(session: UUID(), side: .b, name: "Kari"))
+        let older = try JSONCoding.decoder.decode(HapticsBeforeTeams.self, from: JSONCoding.encoder.encode(team))
+        #expect(older.mode == .byTeam)
+        #expect(older.strength == .strong)
+        #expect(older.me == nil)
+        #expect(older.revision == team.revision)
+
+        let player = Me(session: UUID(), player: PlayerID())
+        let asPlayer = HapticPreferences().choosing(me: player)
+        let read = try JSONCoding.decoder.decode(HapticsBeforeTeams.self, from: JSONCoding.encoder.encode(asPlayer))
+        #expect(read.me?.player == player.player, "a player Me reads in the shape it always had")
+    }
 }

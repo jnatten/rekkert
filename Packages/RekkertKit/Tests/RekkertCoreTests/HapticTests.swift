@@ -225,6 +225,51 @@ struct HapticTests {
         #expect(decoded.mode == .byTeam, "and so does the buzz")
     }
 
+    @Test func aTeamAsMePassesThroughTheOtherSettings() throws {
+        let mine = MySide(session: UUID(), side: .b, name: "Kari")
+        let chosen = HapticPreferences().setting(mode: .byTeam).choosing(side: mine)
+        #expect(chosen.mySide == mine)
+        #expect(chosen.setting(strength: .strong).mySide == mine, "a buzz change keeps it")
+        #expect(chosen.revision == 2)
+
+        let decoded = try JSONCoding.decoder.decode(HapticPreferences.self, from: JSONCoding.encoder.encode(chosen))
+        #expect(decoded == chosen)
+    }
+
+    @Test func aPlayerAndATeamAreNeverBothMe() {
+        let player = Me(session: UUID(), player: PlayerID())
+        let team = MySide(session: UUID(), side: .a, name: nil)
+        let asTeam = HapticPreferences().choosing(me: player).choosing(side: team)
+        #expect(asTeam.me == nil)
+        #expect(asTeam.mySide == team)
+        let asPlayer = asTeam.choosing(me: player)
+        #expect(asPlayer.mySide == nil)
+        #expect(asPlayer.me == player)
+    }
+
+    @Test func aCopySavedBeforeATeamCouldBeMeStillReads() throws {
+        let set = HapticPreferences().setting(mode: .byTeam, workoutOnMatchEnd: .ask)
+        let full = try JSONSerialization.jsonObject(with: JSONCoding.encoder.encode(set)) as! [String: Any]
+        #expect(full.keys.contains("mySide"), "always written, so its absence marks an older build")
+        let older = try decode(full.filter { $0.key != "mySide" }.merging(["schema": 2]) { _, new in new })
+        #expect(older.mySide == nil)
+        #expect(older.mode == .byTeam)
+        #expect(older.workoutOnMatchEnd == .ask)
+    }
+
+    /// An older watch keeps the schema number it was handed and drops the team.
+    @Test func aCopySavedByABuildThatPredatesTeamsAsMeGivesWay() throws {
+        let set = HapticPreferences().setting(mode: .byTeam).choosing(side: MySide(session: UUID(), side: .b, name: nil))
+        let full = try JSONSerialization.jsonObject(with: JSONCoding.encoder.encode(set)) as! [String: Any]
+        let phone = try decode(full)
+        let watch = try decode(full.filter { $0.key != "mySide" })
+        #expect(watch.mySide == nil)
+        #expect(watch.revision == phone.revision)
+
+        #expect(watch.adopting(phone).mySide?.side == .b, "the watch takes the one that carries it")
+        #expect(phone.adopting(watch).mySide?.side == .b, "and the phone keeps it")
+    }
+
     private func decode(_ json: [String: Any]) throws -> HapticPreferences {
         try JSONCoding.decoder.decode(HapticPreferences.self, from: JSONSerialization.data(withJSONObject: json))
     }

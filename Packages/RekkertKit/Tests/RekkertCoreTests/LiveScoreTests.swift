@@ -150,4 +150,16 @@ struct LiveScoreTests {
         #expect(score.boards.count == 8)
         #expect(try JSONEncoder().encode(score).count < 4096, "ActivityKit refuses content over 4 KB")
     }
+
+    @Test func aCourtsOwnColoursTravel() throws {
+        let display = DisplayPreferences().setting(court: 1, swapped: true)
+        let score = LiveScore.make(from: match { $0.initialState() }, display: display)
+        #expect(score.swappedCourts == [1])
+        #expect(!score.colorsSwapped)
+
+        var json = try JSONSerialization.jsonObject(with: JSONCoding.encoder.encode(score)) as! [String: Any]
+        json.removeValue(forKey: "swappedCourts")
+        let older = try JSONCoding.decoder.decode(LiveScore.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(older.swappedCourts == nil, "an activity started by an older build still reads")
+    }
 }

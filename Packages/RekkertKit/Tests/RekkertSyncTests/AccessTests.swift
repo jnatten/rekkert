@@ -211,6 +211,46 @@ struct AccessTests {
         #expect(court.host.guests.first?.name == "Di")
     }
 
+    @Test func aGuestWhoIsSomebodyInAFriendlyIsListedAsThem() async {
+        let players = ["Ada", "Bob", "Cy", "Di"].map { Player(name: $0) }
+        let court = Court(.friendly(FriendlySession(name: "Thursday", players: players)))
+        await court.open()
+        defer { court.close() }
+
+        await eventually { court.host.guests.count == 1 }
+        court.phone.setMe(.player(players[2].id))
+        await eventually { court.host.guests.first?.name == "Cy" }
+        #expect(court.host.guests.first?.name == "Cy")
+        await eventually { court.watch.meChoice == .player(players[2].id) }
+        #expect(court.watch.meChoice == .player(players[2].id), "and its own watch knows")
+    }
+
+    @Test func aGuestWhoPicksANamedPlayerInAMatchIsListedAsThem() async {
+        let teams = BySide(a: TeamInfo(name: "Us", players: ["Ada", "Bob"]), b: TeamInfo(name: "Them", players: ["Kari", "Di"]))
+        let court = Court(.traditional(rules: TraditionalRules(), teams: teams))
+        await court.open()
+        defer { court.close() }
+
+        await eventually { court.host.guests.count == 1 }
+        court.phone.identify(as: "Kari")
+        await eventually { court.host.guests.first?.name == "Kari" }
+        #expect(court.phone.meChoice == .side(.b, name: "Kari"))
+    }
+
+    @Test func aTeamAsMeLeavesTheNameAlone() async {
+        let court = Court(winnerCourt)
+        await court.open()
+        defer { court.close() }
+
+        await eventually { court.host.guests.count == 1 }
+        court.phone.identify(as: "Ada")
+        await eventually { court.host.guests.first?.name == "Ada" }
+        court.phone.setMe(.side(.b, name: nil))
+        await quietPeriod()
+        #expect(court.host.guests.first?.name == "Ada", "a team is nobody's name")
+        #expect(court.phone.meChoice == .side(.b, name: nil))
+    }
+
     @Test func leavingForgetsWhatTheHostSaid() async {
         let court = Court(winnerCourt)
         await court.open(default: .readOnly)

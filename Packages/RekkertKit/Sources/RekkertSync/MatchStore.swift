@@ -673,8 +673,8 @@ public final class MatchStore {
     }
 
     public func identify(as name: String?) {
-        if case .tournament(let tournament) = state {
-            setMe(name.flatMap { name in tournament.players.first { $0.name == name }?.id })
+        if let state {
+            setMe(name.flatMap { MeRoster.choice(named: $0, in: state) })
         }
         rename(name)
     }
@@ -691,9 +691,8 @@ public final class MatchStore {
     public var hostName: String? { canEndSession ? nil : accessTable?.hostName }
 
     private func reidentify() {
-        guard let identity, case .tournament(let tournament) = state,
-              let player = tournament.players.first(where: { $0.name == identity }) else { return }
-        setMe(player.id)
+        guard let identity, let state, let choice = MeRoster.choice(named: identity, in: state) else { return }
+        setMe(choice)
     }
 
     private func forgetSharing() {
@@ -935,6 +934,17 @@ public final class MatchStore {
         setTeamColorsSwapped(!display.areColorsSwapped)
     }
 
+    /// Turns one court's colours round on their own, on both devices, leaving the others as
+    /// they were. Absolute, like the rest, so a repeated delivery does not undo it.
+    public func setCourtColorsSwapped(_ court: Int, _ swapped: Bool) {
+        guard swapped != display.swappedCourts.contains(court) else { return }
+        apply(display.setting(court: court, swapped: swapped), publish: true)
+    }
+
+    public func toggleCourtColors(_ court: Int) {
+        setCourtColorsSwapped(court, !display.swappedCourts.contains(court))
+    }
+
     /// Changes how the watch buzzes, from either device. Absolute values rather than steps,
     /// so a repeated delivery settles on the same answer instead of walking past it.
     public func setHaptics(
@@ -970,14 +980,41 @@ public final class MatchStore {
     }
 
     public func setMe(_ player: PlayerID?) {
-        guard player != me else { return }
-        apply(haptics.choosing(me: player.map { Me(session: log.sessionID, player: $0) }), publish: true)
+        setMe(player.map(MeChoice.player))
+    }
+
+    /// Who this pair of devices is in the current match, in any kind of match: a player where
+    /// the match lists them, a team where the teams are fixed.
+    public var meChoice: MeChoice? {
+        if let me = haptics.me, me.session == log.sessionID { return .player(me.player) }
+        if let mine = haptics.mySide, mine.session == log.sessionID { return .side(mine.side, name: mine.name) }
+        return nil
+    }
+
+    public func setMe(_ choice: MeChoice?) {
+        guard choice != meChoice else { return }
+        let next = switch choice {
+        case .player(let player)?: haptics.choosing(me: Me(session: log.sessionID, player: player))
+        case .side(let side, let name)?: haptics.choosing(side: MySide(session: log.sessionID, side: side, name: name))
+        case nil: haptics.choosing(me: nil)
+        }
+        apply(next, publish: true)
         identifyAsMe()
     }
 
+    /// Whoever Me is goes by their name on a shared match. A team is nobody's name, so it
+    /// leaves the one already given; nobody at all clears it in a tournament, as it always
+    /// has, and leaves a name typed on joining alone everywhere else.
     private func identifyAsMe() {
-        guard role != .solo, case .tournament(let tournament) = state else { return }
-        rename(me.flatMap(tournament.player)?.name)
+        guard role != .solo, let state else { return }
+        switch meChoice {
+        case .side(_, nil)?:
+            return
+        case let choice?:
+            rename(MeRoster.name(choice, in: state))
+        case nil:
+            if case .tournament = state { rename(nil) }
+        }
     }
 
     /// A match starts the way everyone reads it — us blue on the left, them orange on the

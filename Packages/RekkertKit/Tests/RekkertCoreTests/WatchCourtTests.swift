@@ -72,4 +72,16 @@ struct WatchCourtTests {
         #expect(notice(canEndSession: false, hosting: sharing(2)) == nil, "a guest's wrist says nothing of the host's sharing")
         #expect(notice() == nil, "in step, nothing is said at all")
     }
+
+    @Test func theNewLookWarnsOfTroubleOnly() {
+        #expect(WatchCourt.linkTrouble(linkTrouble: "Looking for the match…", isPhoneOnAnotherMatch: true, phonesHostName: "Kari") == "Looking for the match…")
+        #expect(WatchCourt.linkTrouble(linkTrouble: nil, isPhoneOnAnotherMatch: true, phonesHostName: "Kari") == "Your iPhone is on Kari's match")
+        #expect(WatchCourt.linkTrouble(linkTrouble: nil, isPhoneOnAnotherMatch: true, phonesHostName: nil) == "Your iPhone is on a shared match")
+        #expect(WatchCourt.linkTrouble(linkTrouble: nil, isPhoneOnAnotherMatch: false, phonesHostName: nil) == nil)
+    }
+
+    @Test func theNewLookNeverSaysWhoIsOn() {
+        #expect(notice(hosting: sharing(2, limit: 4)) == "Sharing · 2 of 4", "the classic look still does")
+        #expect(WatchCourt.linkTrouble(linkTrouble: nil, isPhoneOnAnotherMatch: false, phonesHostName: nil) == nil, "hosting is no trouble")
+    }
 }

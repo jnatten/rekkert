@@ -80,6 +80,9 @@ public struct LiveScore: Codable, Sendable, Hashable {
     /// The side the phone's own board draws on the left.
     public var leftSide: TeamSide
     public var colorsSwapped: Bool
+    /// Courts turned round on their own from the watch, read against `colorsSwapped`. Absent
+    /// when there are none, and from content made before a court could be.
+    public var swappedCourts: [Int]?
     /// Which look the phone draws. Absent from content made before the new look, which draws classic.
     public var look: Look?
     /// How it ended, set only once it has.
@@ -97,6 +100,7 @@ public struct LiveScore: Codable, Sendable, Hashable {
         leaders: [Leader] = [],
         leftSide: TeamSide = .a,
         colorsSwapped: Bool = false,
+        swappedCourts: [Int]? = nil,
         look: Look? = nil,
         result: String? = nil
     ) {
@@ -111,6 +115,7 @@ public struct LiveScore: Codable, Sendable, Hashable {
         self.leaders = leaders
         self.leftSide = leftSide
         self.colorsSwapped = colorsSwapped
+        self.swappedCourts = swappedCourts
         self.look = look
         self.result = result
     }
@@ -133,7 +138,8 @@ public struct LiveScore: Codable, Sendable, Hashable {
                 clockStart: since,
                 boards: [],
                 leftSide: display.isMirrored ? .b : .a,
-                colorsSwapped: display.areColorsSwapped
+                colorsSwapped: display.areColorsSwapped,
+                swappedCourts: display.swappedCourts.isEmpty ? nil : display.swappedCourts
             )
         }
 
@@ -170,7 +176,8 @@ public struct LiveScore: Codable, Sendable, Hashable {
             boards: snapshots.map(Board.init),
             leaders: leaders,
             leftSide: display.isMirrored != endsSwapped ? .b : .a,
-            colorsSwapped: display.areColorsSwapped
+            colorsSwapped: display.areColorsSwapped,
+            swappedCourts: display.swappedCourts.isEmpty ? nil : display.swappedCourts
         )
     }
 

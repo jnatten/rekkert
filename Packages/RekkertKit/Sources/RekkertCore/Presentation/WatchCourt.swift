@@ -31,6 +31,19 @@ public enum WatchCourt {
         return "Sharing · \(hosting.countLine)"
     }
 
+    /// The new look's warning beside the court status: the link's trouble, or the phone on
+    /// another match. Never how many are on, which belongs on the settings page, so a host
+    /// keeps seeing how the court stands.
+    public static func linkTrouble(
+        linkTrouble: String?,
+        isPhoneOnAnotherMatch: Bool,
+        phonesHostName: String?
+    ) -> String? {
+        if let linkTrouble { return linkTrouble }
+        if isPhoneOnAnotherMatch { return phonesMatch(host: phonesHostName) }
+        return nil
+    }
+
     public static func phonesMatch(host: String?) -> String {
         host.map { "Your iPhone is on \($0)'s match" } ?? "Your iPhone is on a shared match"
     }
