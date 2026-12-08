@@ -3,13 +3,18 @@ import RekkertSync
 import SwiftUI
 import WatchKit
 
-/// The court in the new look: the score on top, the court's controls one page down.
+/// The court in the new look: the match's actions one page up, the score, and the court's
+/// own settings one page down. It comes back to the score whenever it is looked at again.
 struct RefreshedWatchCourtPage: View {
     @Environment(AppModel.self) private var model
     @Environment(\.refreshedPalette) private var base
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     var round = 0
     let court: Int
     var onShowWorkout: (() -> Void)?
+    /// Whether the deck is on this court. A court left for another opens on its score again.
+    var isShown = true
     @State private var page = RefreshedWatchCourtPage.startPage
 
     private var watchBoard: WatchBoard { WatchBoard(model: model, round: round, court: court) }
@@ -28,19 +33,28 @@ struct RefreshedWatchCourtPage: View {
             TabView(selection: $page) {
                 RefreshedWatchScoreboard(board: watchBoard, snapshot: snapshot, onShowWorkout: onShowWorkout)
                     .tag(0)
-                RefreshedWatchCourtControls(board: watchBoard, snapshot: snapshot)
+                RefreshedWatchCourtControls(board: watchBoard, snapshot: snapshot, returnToScore: returnToScore)
                     .tag(1)
             }
             .tabViewStyle(.verticalPage)
             .onChange(of: round) { page = 0 }
+            .onChange(of: scenePhase) { if scenePhase != .active { page = 0 } }
+            .onChange(of: isLuminanceReduced) { if isLuminanceReduced { page = 0 } }
+            .onChange(of: isShown) { if !isShown { page = 0 } }
         } else {
             ProgressView()
         }
     }
 
+    private func returnToScore() { page = 0 }
+
     private static var startPage: Int {
         #if DEBUG
-        WatchDemoLaunch.page == "controls" ? 1 : 0
+        switch WatchDemoLaunch.page {
+        case "controls": 1
+        case "actions": -1
+        default: 0
+        }
         #else
         0
         #endif

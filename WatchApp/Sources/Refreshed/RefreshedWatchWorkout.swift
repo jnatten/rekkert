@@ -25,7 +25,7 @@ struct RefreshedWatchWorkoutRows: View {
                     alignment: alignment,
                     action: toggle
                 )
-                if let line {
+                if let line = RefreshedWatchWorkoutToggle.line(model.workout) {
                     Text(line)
                         .watchFont(11, relativeTo: .caption2)
                         .foregroundStyle(GlassTheme.secondary)
@@ -33,11 +33,6 @@ struct RefreshedWatchWorkoutRows: View {
                 }
             }
         }
-    }
-
-    private var line: String? {
-        if let failure = model.workout.failure { return failure }
-        return model.workout.isTracking ? nil : "Saves to Apple Health"
     }
 
     private func toggleHold() {
@@ -50,15 +45,28 @@ struct RefreshedWatchWorkoutRows: View {
         }
     }
 
-    private func toggle() {
-        if model.workout.isTracking {
+    private func toggle() { RefreshedWatchWorkoutToggle.toggle(model.workout) }
+}
+
+/// Starting and stopping the workout, wherever the button for it is: the start screen and the
+/// settings page say the same thing and do the same thing.
+@MainActor
+enum RefreshedWatchWorkoutToggle {
+    static func toggle(_ workout: WorkoutController) {
+        if workout.isTracking {
             WKInterfaceDevice.current().play(.stop)
-            model.workout.stop()
+            workout.stop()
         } else {
-            model.workout.acknowledgeFailure()
+            workout.acknowledgeFailure()
             WKInterfaceDevice.current().play(.start)
-            model.workout.start()
+            workout.start()
         }
+    }
+
+    /// Apple Health named beside every way to start one (spec 002), or why the last try failed.
+    static func line(_ workout: WorkoutController) -> String? {
+        if let failure = workout.failure { return failure }
+        return workout.isTracking ? nil : "Saves to Apple Health"
     }
 }
 

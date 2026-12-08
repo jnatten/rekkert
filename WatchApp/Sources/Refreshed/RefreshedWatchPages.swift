@@ -48,136 +48,70 @@ struct RefreshedWatchPhonesMatchBanner: View {
     }
 }
 
-/// The start screen's sharing: share, the code and stop for a host; whose sharing it is and the
-/// way off for a guest waiting for the next match.
-struct RefreshedWatchSharingCard: View {
-    @Environment(AppModel.self) private var model
-    @State private var showingCode = false
-    @State private var confirmingStop = false
-    @State private var confirmingLeave = false
-
-    var body: some View {
-        VStack(spacing: 6) {
-            if model.store.side == .guest {
-                guest
-            } else if let hosting = model.standIn.hosting, hosting.isSharing {
-                Text("Sharing · \(hosting.countLine)")
-                    .watchFont(13, weight: .semibold, relativeTo: .caption2)
-                WatchGlassRow("Code", systemImage: "qrcode", alignment: .center) { showingCode = true }
-                WatchGlassRow("Stop sharing", systemImage: "xmark.circle", tint: GlassTheme.destructive, role: .destructive, alignment: .center) {
-                    confirmingStop = true
-                }
-            } else {
-                WatchGlassRow("Share", systemImage: "person.2.wave.2", alignment: .center) {
-                    model.standIn.startHosting()
-                    showingCode = true
-                }
-            }
-            if model.standIn.hostingTrouble == .cannotReachPhone, model.store.side != .guest {
-                Text("Can't reach your iPhone")
-                    .watchFont(11, relativeTo: .caption2)
-                    .foregroundStyle(.orange)
-            }
-        }
-        .sheet(isPresented: $showingCode) { WatchCodeView() }
-        .confirmationDialog(
-            WatchMenu.stopSharingQuestion,
-            isPresented: $confirmingStop,
-            titleVisibility: .visible
-        ) {
-            Button("Stop sharing", role: .destructive) { model.standIn.stopHosting() }
-        }
-        .confirmationDialog(
-            WatchMenu.leaveQuestion(host: hostName),
-            isPresented: $confirmingLeave,
-            titleVisibility: .visible
-        ) {
-            Button("Leave", role: .destructive) { model.sharing.leave() }
-        }
-    }
-
-    private var hostName: String? { model.store.hostName ?? model.standIn.phonesHostName }
-
-    private var guest: some View {
-        VStack(spacing: 6) {
-            VStack(spacing: 2) {
-                Text(hostName.map { "On \($0)'s sharing" } ?? "On a shared match")
-                    .watchFont(13, weight: .semibold, relativeTo: .caption2)
-                    .multilineTextAlignment(.center)
-                Text("Waiting for the next match")
-                    .watchFont(11, relativeTo: .caption2)
-                    .foregroundStyle(GlassTheme.secondary)
-            }
-            .frame(maxWidth: .infinity)
-            .watchCard(padding: 8)
-            WatchGlassRow("Leave", systemImage: "rectangle.portrait.and.arrow.right", tint: GlassTheme.destructive, role: .destructive, alignment: .center) {
-                confirmingLeave = true
-            }
-        }
-        .accessibilityElement(children: .contain)
-    }
-}
-
+/// The start screen: Share, Start workout and Join a match, and nothing to scroll. What each
+/// says comes from `WatchStart`; a notice that wants an answer comes up over it.
 struct RefreshedWatchIdlePage: View {
     @Environment(AppModel.self) private var model
     @State private var joining = false
-    @State private var pendingStart: (() -> Void)?
+    @State private var showingCode = false
+    @State private var showingSharing = false
+    @State private var confirmingLeave = false
+
+    private var start: WatchStart {
+        WatchStart(
+            isGuest: isGuest,
+            hostName: hostName,
+            sharingCountLine: sharingCountLine,
+            canFollowPhone: model.standIn.phonesMatchElsewhere == .canFollow,
+            phonesHostName: model.standIn.phonesHostName,
+            canJoinAgain: model.standIn.canJoinAgain,
+            isPhoneReachable: model.store.isPairReachable,
+            cannotReachPhoneForHosting: model.standIn.hostingTrouble == .cannotReachPhone,
+            workoutAvailable: model.workout.isAvailable,
+            workoutTracking: model.workout.isTracking
+        )
+    }
+
+    private var isGuest: Bool {
+        #if DEBUG
+        if WatchDemoLaunch.guestOf != nil { return true }
+        #endif
+        return model.store.side == .guest
+    }
+
+    private var hostName: String? {
+        #if DEBUG
+        if let demo = WatchDemoLaunch.guestOf { return demo }
+        #endif
+        return model.store.hostName ?? model.standIn.phonesHostName
+    }
+
+    private var sharingCountLine: String? {
+        #if DEBUG
+        if let demo = WatchDemoLaunch.hosting { return "\(demo.count) of \(demo.limit)" }
+        #endif
+        guard let hosting = model.standIn.hosting, hosting.isSharing else { return nil }
+        return hosting.countLine
+    }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 6) {
-                RefreshedWatchWorkoutFollowCard()
-                RefreshedWatchPhonesMatchBanner()
-                RefreshedWatchSharingCard()
-
-                if let turnedAway = model.standIn.phoneTurnedAway {
-                    VStack(spacing: 6) {
-                        Text(SharingFailure.noRoom.title(code: ""))
-                            .font(.footnote.weight(.semibold))
-                        Text(SharingFailure.noRoom.watchAdvice(limit: turnedAway.limit))
-                            .watchFont(11, relativeTo: .caption2)
-                            .foregroundStyle(GlassTheme.secondary)
-                            .multilineTextAlignment(.center)
-                        WatchGlassRow("OK", alignment: .center) { model.standIn.dismissPhoneTurnedAway() }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .watchCard(padding: 8)
-                }
-
-                Label(
-                    model.store.isPairReachable ? "iPhone connected" : "iPhone not reachable",
-                    systemImage: model.store.isPairReachable ? "iphone.radiowaves.left.and.right" : "iphone.slash"
-                )
-                .watchFont(11, weight: .medium, relativeTo: .caption2)
-                .foregroundStyle(model.store.isPairReachable ? GlassTheme.settled : GlassTheme.secondary)
-
-                WatchGlassRow("Quick match", systemImage: "bolt", alignment: .center) {
-                    let start = { [store = model.store] in
-                        store.configure(.traditional(rules: TraditionalRules(), teams: BySide(a: .home, b: .away)))
-                    }
-                    if model.store.startingOwnMatchTakesPhoneOff { pendingStart = start } else { start() }
-                }
-
-                WatchGlassRow("Join a match", systemImage: "person.2", alignment: .center) { joining = true }
-
-                if model.standIn.canJoinAgain {
-                    WatchGlassRow("Join again", systemImage: "arrow.right.circle", alignment: .center) {
-                        WKInterfaceDevice.current().play(.click)
-                        model.standIn.joinAgain()
-                        joining = true
-                    }
-                }
-
-                RefreshedWatchWorkoutRows(alignment: .center)
-
-                CommitLabel()
-                    .padding(.top, 4)
-            }
-            .padding(.horizontal, 2)
+        ViewThatFits(in: .vertical) {
+            buttons
+            ScrollView { buttons }
         }
         .containerBackground(GlassTheme.background, for: .tabView)
         .sheet(isPresented: $joining) { WatchJoinView() }
-        .asksBeforeTakingThePhoneOff($pendingStart)
+        .sheet(isPresented: $showingCode) { WatchCodeView() }
+        .sheet(isPresented: $showingSharing) { RefreshedWatchSharingSheet() }
+        .sheet(isPresented: following) {
+            RefreshedWatchWorkoutFollowCard()
+                .padding(.horizontal, 2)
+                .interactiveDismissDisabled()
+        }
+        .sheet(isPresented: turnedAway) { turnedAwayNotice.interactiveDismissDisabled() }
+        .confirmationDialog(WatchMenu.leaveQuestion(host: hostName), isPresented: $confirmingLeave, titleVisibility: .visible) {
+            Button("Leave", role: .destructive) { model.sharing.leave() }
+        }
         .confirmationDialog(
             model.store.betweenMatches.ask?.watchTitle ?? "",
             isPresented: Binding(
@@ -204,6 +138,161 @@ struct RefreshedWatchIdlePage: View {
             #endif
         }
     }
+
+    private var buttons: some View {
+        let start = start
+        return VStack(spacing: 4) {
+            if let status = start.status {
+                Text(status)
+                    .watchFont(11, weight: .medium, relativeTo: .caption2)
+                    .foregroundStyle(.orange)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            shareSlot(start.share)
+            if let workout = start.workout { workoutSlot(workout) }
+            joinSlot(start.join)
+        }
+        .padding(.horizontal, 2)
+        .frame(maxHeight: .infinity)
+    }
+
+    @ViewBuilder
+    private func shareSlot(_ share: WatchStart.Share) -> some View {
+        switch share {
+        case .share:
+            WatchGlassRow(share.title, systemImage: "person.2.wave.2", alignment: .center) {
+                WKInterfaceDevice.current().play(.click)
+                model.standIn.startHosting()
+                showingCode = true
+            }
+        case .sharing:
+            WatchGlassRow(share.title, systemImage: "qrcode", alignment: .center) { showingSharing = true }
+        case .guest:
+            Button { confirmingLeave = true } label: {
+                RefreshedWatchStartSlot(title: share.title, systemImage: "rectangle.portrait.and.arrow.right", line: "Waiting for the next match")
+            }
+            .buttonStyle(WatchGlassRowStyle(alignment: .center))
+            .accessibilityHint("Leaves the sharing")
+        }
+    }
+
+    private func workoutSlot(_ workout: WatchStart.Workout) -> some View {
+        Button { RefreshedWatchWorkoutToggle.toggle(model.workout) } label: {
+            RefreshedWatchStartSlot(
+                title: workout.title,
+                systemImage: workout == .start ? "figure.tennis" : "stop.circle",
+                line: RefreshedWatchWorkoutToggle.line(model.workout)
+            )
+        }
+        .buttonStyle(WatchGlassRowStyle(tint: workout == .stop ? .pink : nil, alignment: .center))
+    }
+
+    private func joinSlot(_ join: WatchStart.Join) -> some View {
+        WatchGlassRow(join.title, systemImage: join == .joinAgain ? "arrow.right.circle" : "person.2", alignment: .center) {
+            switch join {
+            case .join:
+                joining = true
+            case .getOnPhonesMatch:
+                WKInterfaceDevice.current().play(.click)
+                model.standIn.followThePhone()
+            case .joinAgain:
+                WKInterfaceDevice.current().play(.click)
+                model.standIn.joinAgain()
+                joining = true
+            }
+        }
+    }
+
+    private var following: Binding<Bool> {
+        Binding(
+            get: { model.follower.stopsAt != nil || model.follower.isAskingToStop },
+            set: { _ in }
+        )
+    }
+
+    private var turnedAway: Binding<Bool> {
+        Binding(
+            get: { model.standIn.phoneTurnedAway != nil },
+            set: { if !$0 { model.standIn.dismissPhoneTurnedAway() } }
+        )
+    }
+
+    @ViewBuilder
+    private var turnedAwayNotice: some View {
+        if let turnedAway = model.standIn.phoneTurnedAway {
+            ScrollView {
+                VStack(spacing: 6) {
+                    Text(SharingFailure.noRoom.title(code: ""))
+                        .font(.footnote.weight(.semibold))
+                    Text(SharingFailure.noRoom.watchAdvice(limit: turnedAway.limit))
+                        .watchFont(11, relativeTo: .caption2)
+                        .foregroundStyle(GlassTheme.secondary)
+                        .multilineTextAlignment(.center)
+                    WatchGlassRow("OK", alignment: .center) { model.standIn.dismissPhoneTurnedAway() }
+                }
+                .padding(.horizontal, 2)
+            }
+        }
+    }
+}
+
+/// A start-screen button with the line that belongs to it inside, rather than under it, so three
+/// of them fit a 40 mm case without scrolling.
+private struct RefreshedWatchStartSlot: View {
+    let title: String
+    let systemImage: String
+    let line: String?
+
+    var body: some View {
+        VStack(spacing: 1) {
+            Label(title, systemImage: systemImage)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            if let line {
+                Text(line)
+                    .watchFont(10, relativeTo: .caption2)
+                    .foregroundStyle(GlassTheme.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+    }
+}
+
+/// A host's sharing from the start screen: the code, who is on, and the way to stop.
+private struct RefreshedWatchSharingSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var showingCode = false
+    @State private var showingGuests = false
+    @State private var confirmingStop = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                if let hosting = model.standIn.hosting, hosting.isSharing {
+                    Text("Sharing · \(hosting.countLine)")
+                        .watchFont(13, weight: .semibold, relativeTo: .caption2)
+                }
+                WatchGlassRow("Code", systemImage: "qrcode") { showingCode = true }
+                WatchGlassRow("Who's on", systemImage: "person.2") { showingGuests = true }
+                WatchGlassRow("Stop sharing", systemImage: "xmark.circle", tint: GlassTheme.destructive, role: .destructive) {
+                    confirmingStop = true
+                }
+            }
+            .padding(.horizontal, 2)
+        }
+        .sheet(isPresented: $showingCode) { WatchCodeView() }
+        .sheet(isPresented: $showingGuests) { NavigationStack { WatchGuestsView() } }
+        .confirmationDialog(WatchMenu.stopSharingQuestion, isPresented: $confirmingStop, titleVisibility: .visible) {
+            Button("Stop sharing", role: .destructive) {
+                WKInterfaceDevice.current().play(.click)
+                model.standIn.stopHosting()
+                dismiss()
+            }
+        }
+    }
 }
 
 /// One swipe from the start page, so a long list never pushes the start buttons out of sight.
@@ -218,6 +307,12 @@ struct RefreshedWatchPresetsPage: View {
                     Text("Sharing · \(hosting.countLine)")
                         .watchFont(11, relativeTo: .caption2)
                         .foregroundStyle(GlassTheme.secondary)
+                }
+                WatchGlassRow("Quick match", systemImage: "bolt") {
+                    let start = { [store = model.store] in
+                        store.configure(.traditional(rules: TraditionalRules(), teams: BySide(a: .home, b: .away)))
+                    }
+                    if model.store.startingOwnMatchTakesPhoneOff { pendingStart = start } else { start() }
                 }
                 if model.store.presets.isEmpty {
                     empty
@@ -254,6 +349,8 @@ struct RefreshedWatchPresetsPage: View {
                         .buttonStyle(.plain)
                     }
                 }
+                CommitLabel()
+                    .padding(.top, 4)
             }
             .padding(.horizontal, 2)
         }

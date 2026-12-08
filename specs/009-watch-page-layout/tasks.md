@@ -106,15 +106,15 @@ which needs the action pages. Both new pages rely on this.
 
 **⚠️ CRITICAL**: US2 and US3 cannot start until this phase is complete. US1 does not need it.
 
-- [ ] T004 In `Refreshed/RefreshedWatchCourtPage.swift`, add a SwiftUI environment entry
+- [X] T004 In `Refreshed/RefreshedWatchCourtPage.swift`, add a SwiftUI environment entry
   `returnToScore: @MainActor () -> Void` (default: does nothing). In `RefreshedWatchCourtPage`,
   set it on the vertical `TabView`'s content to `{ page = 0 }`. Keep the existing
   `.onChange(of: round) { page = 0 }`.
-- [ ] T005 In `Refreshed/RefreshedWatchCourtPage.swift`, have `RefreshedWatchCourtPage` read
+- [X] T005 In `Refreshed/RefreshedWatchCourtPage.swift`, have `RefreshedWatchCourtPage` read
   `@Environment(\.scenePhase)` and `@Environment(\.isLuminanceReduced)`. Set `page = 0` when
   `scenePhase` changes to anything other than `.active`, and when `isLuminanceReduced`
   becomes `true` (research D-2: wrist down).
-- [ ] T006 Give `RefreshedWatchCourtPage` a `var isShown = true`, and set `page = 0` when it
+- [X] T006 Give `RefreshedWatchCourtPage` a `var isShown = true`, and set `page = 0` when it
   changes to `false`. In `Refreshed/RefreshedWatchRoot.swift`, pass `isShown: selection ==
   ⟨that page's tag⟩` to every `RefreshedWatchCourtPage`:
   - tag 0 for the single-court and friendly decks;
@@ -166,11 +166,11 @@ entry in Presets.
   - `status`: "at most one short line".
 
   T007 must pass.
-- [ ] T009 [P] [US1] In `Refreshed/RefreshedWatchWorkout.swift`, move the start and stop logic
+- [X] T009 [P] [US1] In `Refreshed/RefreshedWatchWorkout.swift`, move the start and stop logic
   out of `RefreshedWatchWorkoutRows.toggle()` into a small `@MainActor` helper the start slot
   can call: `acknowledgeFailure()`, the start haptic, `start()` / `stop()`. Keep the rows'
   behaviour identical.
-- [ ] T010 [US1] Rewrite `RefreshedWatchIdlePage` in `Refreshed/RefreshedWatchPages.swift`,
+- [X] T010 [US1] Rewrite `RefreshedWatchIdlePage` in `Refreshed/RefreshedWatchPages.swift`,
   following [contracts/screens.md](contracts/screens.md) "Start":
   - **Inputs.** Build a `WatchStart` from `model.store.side == .guest`, `model.store.hostName ??
     model.standIn.phonesHostName`, `model.standIn.hosting` (`countLine` when `isSharing`; in
@@ -197,14 +197,14 @@ entry in Presets.
     - `.joinAgain` calls `model.standIn.joinAgain()`, then opens `WatchJoinView`.
   - **Removed from the page:** the phone's-match banner, the iPhone line, Quick match, Join
     again as its own row, Pause/Resume workout, and `CommitLabel`.
-- [ ] T011 [US1] In the same view, turn the one-off cards into prompts on the page root:
+- [X] T011 [US1] In the same view, turn the one-off cards into prompts on the page root:
   - a `.sheet` showing `RefreshedWatchWorkoutFollowCard`'s content while
     `model.follower.stopsAt != nil || model.follower.isAskingToStop`;
   - a `.sheet` for `model.standIn.phoneTurnedAway`, with its title, advice and OK
     (`dismissPhoneTurnedAway()`).
 
   Keep the between-matches `confirmationDialog` exactly as it is.
-- [ ] T012 [US1] In `RefreshedWatchPresetsPage` (`Refreshed/RefreshedWatchPages.swift`):
+- [X] T012 [US1] In `RefreshedWatchPresetsPage` (`Refreshed/RefreshedWatchPages.swift`):
   - Add "Quick match" (`bolt`) as the first row, always, above the presets list or the empty
     note. It uses today's start closure, `configure(.traditional(rules: TraditionalRules(),
     teams: BySide(a: .home, b: .away)))`, through `asksBeforeTakingThePhoneOff`.

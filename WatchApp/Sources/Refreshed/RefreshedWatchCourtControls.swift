@@ -9,6 +9,7 @@ struct RefreshedWatchCourtControls: View {
     @Environment(\.refreshedPalette) private var palette
     let board: WatchBoard
     let snapshot: ScoreboardSnapshot
+    var returnToScore: () -> Void = {}
 
     private var near: TeamSide { board.nearTeam }
 

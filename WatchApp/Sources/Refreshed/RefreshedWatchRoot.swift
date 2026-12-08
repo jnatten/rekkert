@@ -43,7 +43,7 @@ struct RefreshedWatchRoot: View {
         case .traditional, .winnerCourt, .pointCount:
             TabView(selection: $selection) {
                 workoutPage
-                RefreshedWatchCourtPage(court: 0, onShowWorkout: showWorkout).tag(0)
+                RefreshedWatchCourtPage(court: 0, onShowWorkout: showWorkout, isShown: selection == 0).tag(0)
                 RefreshedWatchMenu().tag(WatchDeck.menu)
             }
             .tabViewStyle(.page)
@@ -52,7 +52,7 @@ struct RefreshedWatchRoot: View {
         case .friendly(let session):
             TabView(selection: $selection) {
                 workoutPage
-                RefreshedWatchCourtPage(round: session.currentIndex, court: 0, onShowWorkout: showWorkout).tag(0)
+                RefreshedWatchCourtPage(round: session.currentIndex, court: 0, onShowWorkout: showWorkout, isShown: selection == 0).tag(0)
                 RefreshedWatchMenu().tag(WatchDeck.menu)
             }
             .tabViewStyle(.page)
@@ -63,8 +63,13 @@ struct RefreshedWatchRoot: View {
                 TabView(selection: $selection) {
                     workoutPage
                     ForEach(round.matches) { match in
-                        RefreshedWatchCourtPage(round: round.index, court: match.courtIndex, onShowWorkout: showWorkout)
-                            .tag(match.courtIndex)
+                        RefreshedWatchCourtPage(
+                            round: round.index,
+                            court: match.courtIndex,
+                            onShowWorkout: showWorkout,
+                            isShown: selection == match.courtIndex
+                        )
+                        .tag(match.courtIndex)
                     }
                     RefreshedWatchStandingsPage(tournament: tournament).tag(WatchDeck.standings)
                     RefreshedWatchMenu().tag(WatchDeck.menu)
