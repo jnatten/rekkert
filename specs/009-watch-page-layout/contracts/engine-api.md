@@ -103,6 +103,8 @@ public enum MeRoster {
     public static func title(_ choice: MeChoice?, in state: SessionState) -> String
     public static func name(_ choice: MeChoice, in state: SessionState) -> String?
     public static func choice(named name: String, in state: SessionState) -> MeChoice?
+    /// The side the wearer counts as theirs for a point, or nil for no buzz at all.
+    public static func buzzSide(round: Int, court: Int, me: MeChoice?, in state: SessionState, fallback: TeamSide) -> TeamSide?
 }
 ```
 
@@ -174,6 +176,6 @@ Behaviour pinned by tests:
 |---|---|---|
 | `WatchBoard.playingAs` | `MeRoster.side(of: store.meChoice, …)` | — |
 | `WatchBoard.layout` / `nearTeam` | `sides.layout(court:…, courtIndex:)`, `display.blueSide(court:)` | — |
-| `WatchHaptics.heard` | `MeRoster.side`; tournaments still skip other courts | — |
+| `WatchHaptics.heard` | `MeRoster.buzzSide`; plays nothing when it returns nil | — |
 | `WatchSidePreferences.layout(court:display:session:courtIndex:)` | `display.isSwapped(court:)` | — |
 | `TeamPalette(display:)`, `RefreshedPalette(display:)` | `areColorsSwapped`, `swappedCourts` | — |

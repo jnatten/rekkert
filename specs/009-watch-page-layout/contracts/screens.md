@@ -144,4 +144,6 @@ New flags:
 
 - `-rekkert-demo-watch-me ⟨player name | a | b⟩`;
 - `-rekkert-demo-watch-hosting 3/8`, a pretend hosting status for the start screen and the
-  court header.
+  court header;
+- `-rekkert-demo-watch-guest ⟨host name⟩`, the start screen as a guest waiting on that host's
+  sharing.

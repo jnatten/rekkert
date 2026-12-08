@@ -64,6 +64,7 @@ flags shown:
 | SC-001 start screen, idle | none (no match) | Share, Start workout (with "Saves to Apple Health") and Join a match are all visible, and the screen does not scroll |
 | SC-001 start screen, sharing | `-rekkert-demo-watch-hosting 3/8` | The Share slot reads "Sharing · N of M", and the screen still does not scroll |
 | SC-001 start screen, workout | `-rekkert-demo-workout` | The workout slot reads Stop workout, and the screen does not scroll |
+| SC-001 start screen, guest waiting | `-rekkert-demo-watch-guest Eve` | The Share slot reads "On Eve's sharing" with "Waiting for the next match" under it, and the screen does not scroll |
 | SC-004 match actions | `-rekkert-demo americano -rekkert-demo-courts 2 -rekkert-demo-watch-page actions` | The first three rows are visible without scrolling, in the fixed order |
 | Court settings | `… -rekkert-demo-watch-page controls` | Swap serve, Swap player, Undo, Swap colours and Fix score; no "I'm the … team" |
 | SC-006 header while sharing | `-rekkert-demo americano -rekkert-demo-courts 2 -rekkert-demo-watch-hosting 3/8` | The top line shows "Round N · … to play", not "Sharing" |

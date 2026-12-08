@@ -75,6 +75,7 @@ session only.
 | `title(_:in:)` | `String` | "Me: Ada", "Me: ⟨team name⟩" or "Me: Not set" |
 | `name(_:in:)` | `String?` | The player's name, or `MySide.name`. Nil for a bare team, which leaves Who's on alone (FR-034) |
 | `choice(named:in:)` | `MeChoice?` | Matches a name typed when joining to a player in any format (`identify(as:)`, `reidentify()`) |
+| `buzzSide(round:court:me:in:fallback:)` | `TeamSide?` | Whose point a buzz counts as the wearer's. Tournament with Me set: the wearer's side on that court, or nil (no buzz) if they are on another court or sitting out. Friendly: Me's side that round, otherwise `fallback`. Fixed teams: Me's side. No Me: `fallback` |
 
 A player who left a tournament (spec 008) is still listed, with their name, and resolves to
 no side on rounds they are not in.

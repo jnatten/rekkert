@@ -331,11 +331,13 @@ wrist-down trigger already covers walking away.
   - `identifyAsMe()` renames to `MeRoster.name` for every format, and leaves the name alone
     for a bare team;
   - `identify(as:)` and `reidentify()` match a typed name to a player in friendlies and
-    fixed-team formats too.
+    fixed-team formats too. So the phone's existing "Playing as" picker sets Me in
+    friendlies and fixed-team matches as well, which moves the watch's near end and its
+    buzz. That is what FR-034's "whichever of them sets it" means.
 - Readers:
   - `WatchBoard.playingAs` → `MeRoster.side(of: meChoice, …)`;
-  - `WatchHaptics.heard` → the same, keeping "only your own court buzzes" to tournaments
-    (FR-023);
+  - `WatchHaptics.heard` → `MeRoster.buzzSide`, which keeps "only your own court buzzes" to
+    tournaments (FR-023). The app only plays what it returns;
   - `showMyCourt` is unchanged (tournaments only).
 - `nearTeam` keeps its fallback order:
   1. Me's side on this board;

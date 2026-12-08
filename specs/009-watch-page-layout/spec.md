@@ -378,8 +378,8 @@ there, and that none of the match actions or court settings are.
 - **FR-012**: Undo on court settings MUST take back the last point on that court only. It
   MUST be unavailable when that court has nothing to take back. The scoreboard's own undo,
   its button and long press, MUST keep working as today.
-- **FR-013**: The menu's match-wide Undo row and the "I'm the ⟨colour⟩ team" row MUST be
-  removed. Court-settings Undo (FR-012) and Me (FR-020 to FR-026) replace them.
+- **FR-013**: In the new look, the menu's match-wide Undo row and the "I'm the ⟨colour⟩ team"
+  row MUST be removed. Court-settings Undo (FR-012) and Me (FR-020 to FR-026) replace them.
 - **FR-031**: A court MUST go back to its score from the page above or below it: when an
   action there is done (after its confirmation, where it asks one; cancelling stays put),
   when the wrist goes down, and when the wearer moves to another court, which opens on its
@@ -441,8 +441,9 @@ there, and that none of the match actions or court settings are.
   whichever of them sets it, as in tournaments today. On a shared match, setting Me to a
   player MUST list the wearer under that player's name in Who's on. When Me is a team, not
   a player, the wearer's name in Who's on MUST stay as it was.
-- **FR-025**: The Me row MUST be on Settings, and nowhere else on the watch. It shows who Me
-  is ("Me: Not set" when nobody), and tapping it offers the choices in FR-021.
+- **FR-025**: In the new look, the Me row MUST be on Settings, and nowhere else. It shows who
+  Me is ("Me: Not set" when nobody), and tapping it offers the choices in FR-021. The classic
+  look keeps its own rows (FR-028).
 - **FR-026**: When a match starts, the watch MUST NOT ask the wearer who they are, whether or
   not the match names its players. Until Me is set, blue MUST be the near team, as today.
 
@@ -519,7 +520,9 @@ there, and that none of the match actions or court settings are.
 - **SC-008**: In a friendly with Me set to a player, the serve indicator is drawn from that
   player's end in every round they play, with no further answer given.
 - **SC-009**: On the match actions page, court settings and the start screen, the wearer
-  never has to scroll past a row that is greyed out to reach one that works.
+  never has to scroll past a greyed-out row to reach one that works. The one exception is
+  Undo in court settings. It keeps its place, greyed out, when the court has nothing to take
+  back (FR-012).
 
 ## Assumptions
 

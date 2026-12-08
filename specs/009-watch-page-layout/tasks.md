@@ -88,10 +88,12 @@ Phase 2 holds the return-to-score machinery that US2 and US3 both rely on.
   only in `.build/shots/raw/` and nothing in `docs/images/`, `fastlane/screenshots/` or
   `fastlane/creative/` changes. Document it in the usage comment at the top of the script.
   Change the three commands in [quickstart.md](quickstart.md) level 3 to pass `--raw`.
-- [ ] T003 [P] Add two DEBUG demo flags in `WatchApp/Sources/Views/WatchDemoLaunch.swift`,
+- [ ] T003 [P] Add three DEBUG demo flags in `WatchApp/Sources/Views/WatchDemoLaunch.swift`,
   following the file's existing pattern of static properties:
   - `static var me: String?` from `-rekkert-demo-watch-me ⟨player name | a | b⟩`;
-  - `static var hosting: (count: Int, limit: Int)?` from `-rekkert-demo-watch-hosting 3/8`.
+  - `static var hosting: (count: Int, limit: Int)?` from `-rekkert-demo-watch-hosting 3/8`;
+  - `static var guestOf: String?` from `-rekkert-demo-watch-guest Eve`: the start screen as a
+    guest waiting on Eve's sharing.
 
   Add nothing that reads them yet. The stories wire them up.
 
@@ -172,7 +174,8 @@ entry in Presets.
   following [contracts/screens.md](contracts/screens.md) "Start":
   - **Inputs.** Build a `WatchStart` from `model.store.side == .guest`, `model.store.hostName ??
     model.standIn.phonesHostName`, `model.standIn.hosting` (`countLine` when `isSharing`; in
-    DEBUG, `WatchDemoLaunch.hosting` overrides it), `model.standIn.phonesMatchElsewhere ==
+    DEBUG, `WatchDemoLaunch.hosting` overrides it, and `WatchDemoLaunch.guestOf` sets `isGuest`
+    and `hostName`), `model.standIn.phonesMatchElsewhere ==
     .canFollow`, `model.standIn.canJoinAgain`, `model.store.isPairReachable`,
     `model.standIn.hostingTrouble == .cannotReachPhone`, `model.workout.isAvailable` and
     `isTracking`.
@@ -431,6 +434,9 @@ orange end.
   - **`name`:** the player's name, the picked name, and nil for a bare team.
   - **`choice(named:in:)`:** finds a player in a tournament, a friendly and a fixed-team match,
     and gives nil for an unknown name.
+  - **`buzzSide`:** a tournament returns nil on another court and while sitting out; a
+    friendly follows Me per round and uses the fallback while sitting out; with no Me it
+    returns the fallback.
 - [ ] T032 [P] [US4] In `CoreTests/HapticTests.swift`, add:
   - `mySide` round-trips through JSON;
   - `choosing(side:)` clears `me`, and `choosing(me:)` clears `mySide`;
@@ -450,7 +456,9 @@ orange end.
   - `meAsATeamReachesThePhone`: the watch calls `setMe(.side(.b, name: nil))`, and the phone's
     `meChoice` equals it;
   - `meIsForgottenWhenTheNextMatchStarts`: once a new session starts, `meChoice == nil` on
-    both devices.
+    both devices;
+  - `playingAsOnThePhoneSetsMeInAFriendly`: the phone calls `identify(as: "Eve")` in a
+    friendly, and the watch's `meChoice` becomes `.player(eve)`.
 - [ ] T035 [P] [US4] In `SyncTests/WhoIsOnTests.swift`, add:
   - on a shared friendly, a guest whose store calls `setMe(.player(eve))` is listed as "Eve"
     in the host's Who's on;
@@ -475,6 +483,7 @@ orange end.
   - Tournament sides come from `side(of:round:court:)`.
   - Fixed-team formats return the side.
   - "Nobody" always heads the list.
+  - `buzzSide` follows the rule in data-model.md.
 
   T031 must pass.
 - [ ] T038 [US4] In `RekkertSync/MatchStore.swift`, add:
@@ -494,10 +503,10 @@ orange end.
   `model.store.meChoice.flatMap { MeRoster.side(of: $0, in: state, round: round, court: court) }`.
   Keep `nearTeam`'s fallback order: Me's side, then the per-board answer, then
   `blueSide(court:)`.
-- [ ] T040 [US4] In `WatchApp/Sources/WatchHaptics.swift`, change `me` to `() -> MeChoice?`. In
-  `heard(_:)`, resolve "mine" with `MeRoster.side`. In a tournament, keep returning early when
-  the wearer is not on that court, so only their court buzzes. Elsewhere, fall back to
-  `nearTeam` when the side is nil. In `Shared/AppModel.swift`, wire `haptics.me = { [store] in
+- [ ] T040 [US4] In `WatchApp/Sources/WatchHaptics.swift`, change `me` to `() -> MeChoice?`.
+  `heard(_:)` calls `MeRoster.buzzSide(round: point.round, court: point.court, me: me(), in:
+  state, fallback: sides?.nearTeam(…) ?? .a)` and returns when it is nil. No other rule stays
+  in the watch app (Principle I). In `Shared/AppModel.swift`, wire `haptics.me = { [store] in
   store.meChoice }`. Apply `WatchDemoLaunch.me` in DEBUG, beside the other watch demo setup:
   - a name: `MeRoster.choice(named:in:)`;
   - `a` / `b`: `.side(.a/.b, name: nil)`.
@@ -688,7 +697,13 @@ endings and Undo, which are only safe to remove once they live elsewhere (FR-027
 - [ ] T057 FR-027 audit: walk the "Where today's controls go" table in spec.md row by row in
   the simulator, and confirm each control is reachable where the table says. Record anything
   missing as a new task here before closing the feature.
-- [ ] T058 Run the whole of [quickstart.md](quickstart.md):
+- [ ] T058 VoiceOver pass (FR-030). Turn VoiceOver on in the watch simulator, or use
+  Accessibility Inspector. Walk the start screen, Presets, a court's match actions, score and
+  court settings (reach the pages above and below with the three-finger swipe), Settings, and
+  Settings before a match. Every row must read its title and state. The warning symbol must
+  read the trouble, and the heart must read beats per minute. Fix any unlabelled control in
+  the file that draws it.
+- [ ] T059 Run the whole of [quickstart.md](quickstart.md):
   - level 1: `swift test`;
   - level 2: `scripts/verify.sh`;
   - level 3: shots with `--raw` on "Apple Watch SE 3 (40mm)" and "Apple Watch Ultra 3
