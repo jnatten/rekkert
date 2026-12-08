@@ -4,7 +4,7 @@ import WidgetKit
 
 extension LiveScore {
     var order: [TeamSide] { leftSide == .a ? [.a, .b] : [.b, .a] }
-    var palette: TeamPalette { TeamPalette(isSwapped: colorsSwapped) }
+    var palette: TeamPalette { TeamPalette(isSwapped: colorsSwapped, swappedCourts: Set(swappedCourts ?? [])) }
     var isTournament: Bool { kind == .tournament }
     var isSuddenDeath: Bool { boards.first?.isSuddenDeath ?? false }
 

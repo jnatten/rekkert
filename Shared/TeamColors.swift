@@ -31,9 +31,20 @@ struct CourtSwatch: View {
 /// called directly, so one preference reaches every screen that paints a team.
 struct TeamPalette: Sendable, Hashable {
     var isSwapped = false
+    /// Courts turned round on their own, read against `isSwapped`.
+    var swappedCourts: Set<Int> = []
     /// Each court of a tournament has a pair of its own, picked by index alone so every device
     /// agrees. Everything else is court 0, which is blue and orange.
     var court = 0
+
+    init(isSwapped: Bool = false, swappedCourts: Set<Int> = []) {
+        self.isSwapped = isSwapped
+        self.swappedCourts = swappedCourts
+    }
+
+    init(display: DisplayPreferences) {
+        self.init(isSwapped: display.areColorsSwapped, swappedCourts: Set(display.swappedCourts))
+    }
 
     func court(_ index: Int) -> TeamPalette {
         var palette = self
@@ -51,7 +62,7 @@ struct TeamPalette: Sendable, Hashable {
 
     private func team(_ side: TeamSide) -> (color: Color, name: String) {
         let pair = Self.pairs[court % Self.pairs.count]
-        return (isSwapped ? side.other : side) == .a ? pair.a : pair.b
+        return ((isSwapped != swappedCourts.contains(court)) ? side.other : side) == .a ? pair.a : pair.b
     }
 
     private static func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {

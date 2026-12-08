@@ -81,7 +81,18 @@ extension UIColor {
 /// answered from `TeamShades`.
 struct RefreshedPalette: Sendable, Hashable {
     var isSwapped = false
+    /// Courts turned round on their own, read against `isSwapped`.
+    var swappedCourts: Set<Int> = []
     var court = 0
+
+    init(isSwapped: Bool = false, swappedCourts: Set<Int> = []) {
+        self.isSwapped = isSwapped
+        self.swappedCourts = swappedCourts
+    }
+
+    init(display: DisplayPreferences) {
+        self.init(isSwapped: display.areColorsSwapped, swappedCourts: Set(display.swappedCourts))
+    }
 
     func court(_ index: Int) -> RefreshedPalette {
         var palette = self
@@ -108,7 +119,7 @@ struct RefreshedPalette: Sendable, Hashable {
 
     private func shade(_ side: TeamSide) -> TeamShades.Shade {
         let pair = TeamShades.pair(forCourt: court)
-        return (isSwapped ? side.other : side) == .a ? pair.a : pair.b
+        return ((isSwapped != swappedCourts.contains(court)) ? side.other : side) == .a ? pair.a : pair.b
     }
 }
 

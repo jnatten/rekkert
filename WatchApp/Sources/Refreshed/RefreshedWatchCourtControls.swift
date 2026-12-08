@@ -3,15 +3,14 @@ import RekkertSync
 import SwiftUI
 import WatchKit
 
-/// The page under the score: what you reach for between points rather than during them.
+/// The page under the score: what this court alone needs between points. Each tap goes back to
+/// the score, apart from fixing the score, which takes several.
 struct RefreshedWatchCourtControls: View {
     @Environment(AppModel.self) private var model
     @Environment(\.refreshedPalette) private var palette
     let board: WatchBoard
     let snapshot: ScoreboardSnapshot
     var returnToScore: () -> Void = {}
-
-    private var near: TeamSide { board.nearTeam }
 
     var body: some View {
         ScrollView {
@@ -29,25 +28,29 @@ struct RefreshedWatchCourtControls: View {
                     WatchGlassRow("Swap serve", systemImage: "arrow.left.arrow.right") {
                         WKInterfaceDevice.current().play(.click)
                         model.store.swapServingTeam(round: board.round, court: board.court)
+                        returnToScore()
                     }
                 }
                 if model.store.canScore, snapshot.canSwapServingPlayer {
                     WatchGlassRow("Swap player", systemImage: Self.swapPlayerSymbol) {
                         WKInterfaceDevice.current().play(.click)
                         model.store.swapServingPlayer(round: board.round, court: board.court)
+                        returnToScore()
                     }
+                }
+                if model.store.canScore {
+                    WatchGlassRow("Undo", systemImage: "arrow.uturn.backward") {
+                        board.undo()
+                        returnToScore()
+                    }
+                    .disabled(!board.canUndo)
                 }
                 WatchGlassRow("Swap colours", systemImage: "circle.lefthalf.filled") {
                     WKInterfaceDevice.current().play(.click)
-                    model.store.toggleTeamColors()
+                    model.store.toggleCourtColors(board.court)
+                    returnToScore()
                 }
-                if board.playingAs == nil {
-                    WatchGlassRow("I'm the \(palette.name(near.other)) team", systemImage: "person.fill") {
-                        WKInterfaceDevice.current().play(.click)
-                        model.sides.chooseOtherSide(display: model.store.display, board: board.board)
-                    }
-                    .accessibilityHint("You are the \(palette.name(near)) team")
-                }
+                .accessibilityHint(snapshot.courtLabel.map { "\($0) only" } ?? "")
                 correction
             }
             .padding(.top, 6)

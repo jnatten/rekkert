@@ -359,7 +359,7 @@ not, and the watch is back on court 1's score after each tap.
 - [X] T025 [US3] In `RekkertSync/MatchStore.swift`, add `setCourtColorsSwapped(_ court: Int, _
   swapped: Bool)`, which does nothing if unchanged and otherwise calls `apply(display.setting(court:
   swapped:), publish: true)`, and `toggleCourtColors(_ court: Int)`. T022 must pass.
-- [ ] T026 [P] [US3] In `Shared/TeamColors.swift`, give `TeamPalette`:
+- [X] T026 [P] [US3] In `Shared/TeamColors.swift`, give `TeamPalette`:
   - `var swappedCourts: Set<Int> = []`;
   - `init(display: DisplayPreferences)`;
   - a `team(_:)` that uses `(isSwapped != swappedCourts.contains(court))` in place of
@@ -367,22 +367,22 @@ not, and the watch is back on court 1's score after each tap.
 
   Do the same for `RefreshedPalette` in `Shared/Refreshed/GlassTheme.swift`. `court(_:)` keeps
   only setting the index.
-- [ ] T027 [P] [US3] In `Widgets/Sources/LiveScoreViews.swift`, have `palette` pass
+- [X] T027 [P] [US3] In `Widgets/Sources/LiveScoreViews.swift`, have `palette` pass
   `swappedCourts` into `TeamPalette`. In `Widgets/Sources/Refreshed/RefreshedLiveScoreViews.swift`,
   give `RefreshedLivePalette` the same `swappedCourts` handling as `RefreshedPalette`, and fill
   it from `LiveScore.swappedCourts`.
-- [ ] T028 [US3] Build both palettes with `init(display: model.store.display)` in
+- [X] T028 [US3] Build both palettes with `init(display: model.store.display)` in
   `App/Sources/Views/RootView.swift`, `App/Sources/Board/BoardScene.swift` and
   `WatchApp/Sources/Views/WatchRootView.swift`. Then audit the code by grepping for
   `TeamPalette(` and `RefreshedPalette(`. No palette for a live match may be built from
   `areColorsSwapped` alone.
-- [ ] T029 [US3] In `WatchApp/Sources/WatchSidePreferences.swift`:
+- [X] T029 [US3] In `WatchApp/Sources/WatchSidePreferences.swift`:
   - Give `layout(court:display:session:)` a `courtIndex: Int` parameter, and use
     `display.isSwapped(court: courtIndex)` where it reads `display.areColorsSwapped`.
   - Make `nearTeam(display:board:)` fall back to `display.blueSide(court: board.court)`.
   - Update the callers: `WatchBoard.layout` (`WatchApp/Sources/Views/WatchBoard.swift`) passes
     `court`, and `WatchMenuState.layout` passes 0.
-- [ ] T030 [US3] Rewrite the rows of `RefreshedWatchCourtControls` in
+- [X] T030 [US3] Rewrite the rows of `RefreshedWatchCourtControls` in
   `Refreshed/RefreshedWatchCourtControls.swift` per [contracts/screens.md](contracts/screens.md)
   "Court settings", in this order:
   1. Swap serve;

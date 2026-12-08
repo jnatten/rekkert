@@ -51,8 +51,8 @@ struct BoardRoot: View {
         } refreshed: {
             RefreshedBoardView(board: board)
         }
-        .environment(\.teamPalette, TeamPalette(isSwapped: model.store.display.areColorsSwapped))
-        .environment(\.refreshedPalette, RefreshedPalette(isSwapped: model.store.display.areColorsSwapped))
+        .environment(\.teamPalette, TeamPalette(display: model.store.display))
+        .environment(\.refreshedPalette, RefreshedPalette(display: model.store.display))
         .environment(\.look, model.look)
         .preferredColorScheme(.dark)
     }

@@ -127,10 +127,10 @@ final class WatchSidePreferences {
     func nearTeam(display: DisplayPreferences, board: Board) -> TeamSide {
         #if DEBUG
         if let demo = WatchDemoLaunch.isMineSwapped {
-            return demo ? display.blueSide.other : display.blueSide
+            return demo ? display.blueSide(court: board.court).other : display.blueSide(court: board.court)
         }
         #endif
-        return chosen[board.key].flatMap(TeamSide.init(rawValue:)) ?? display.blueSide
+        return chosen[board.key].flatMap(TeamSide.init(rawValue:)) ?? display.blueSide(court: board.court)
     }
 
     /// Moves the wearer to the other team on this board.
@@ -162,14 +162,14 @@ final class WatchSidePreferences {
     /// reads the phone's whole board, its flip as well as the court. `.manual` is `.fixed`
     /// turned round by hand and left there: somebody who wanted it to follow the court would
     /// have picked the middle one.
-    func layout(court endsSwapped: Bool, display: DisplayPreferences, session: UUID) -> ScoreboardLayout {
+    func layout(court endsSwapped: Bool, display: DisplayPreferences, session: UUID, courtIndex: Int = 0) -> ScoreboardLayout {
         switch mode {
         case .fixed:
-            ScoreboardLayout(isMirrored: display.areColorsSwapped)
+            ScoreboardLayout(isMirrored: display.isSwapped(court: courtIndex))
         case .followPhone:
             ScoreboardLayout(isMirrored: display.isMirrored != endsSwapped)
         case .manual:
-            ScoreboardLayout(isMirrored: display.areColorsSwapped != isFlipped(in: session))
+            ScoreboardLayout(isMirrored: display.isSwapped(court: courtIndex) != isFlipped(in: session))
         }
     }
 
@@ -180,7 +180,7 @@ final class WatchSidePreferences {
     func flip(from shown: ScoreboardLayout, display: DisplayPreferences, session: UUID) {
         let wanted = !shown.isMirrored
         mode = .manual
-        flippedFor = wanted != display.areColorsSwapped ? session.uuidString : nil
+        flippedFor = wanted != display.isSwapped(court: 0) ? session.uuidString : nil
     }
 
     private static let modeKey = "watchSideMode"

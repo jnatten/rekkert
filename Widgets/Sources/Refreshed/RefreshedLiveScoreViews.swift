@@ -5,10 +5,12 @@ import WidgetKit
 /// The new look's team colours, from the same tested table the app draws with.
 struct RefreshedLivePalette {
     var isSwapped: Bool
+    /// Courts turned round on their own from the watch, read against `isSwapped`.
+    var swappedCourts: Set<Int> = []
     var court = 0
 
     func court(_ index: Int) -> RefreshedLivePalette {
-        RefreshedLivePalette(isSwapped: isSwapped, court: index)
+        RefreshedLivePalette(isSwapped: isSwapped, swappedCourts: swappedCourts, court: index)
     }
 
     /// The team's fill, for tiles with white writing on them.
@@ -19,7 +21,7 @@ struct RefreshedLivePalette {
 
     private func shade(_ side: TeamSide) -> TeamShades.Shade {
         let pair = TeamShades.pair(forCourt: court)
-        return (isSwapped ? side.other : side) == .a ? pair.a : pair.b
+        return ((isSwapped != swappedCourts.contains(court)) ? side.other : side) == .a ? pair.a : pair.b
     }
 
     private func color(_ rgb: TeamShades.RGB) -> Color {
@@ -28,7 +30,9 @@ struct RefreshedLivePalette {
 }
 
 extension LiveScore {
-    var refreshedPalette: RefreshedLivePalette { RefreshedLivePalette(isSwapped: colorsSwapped) }
+    var refreshedPalette: RefreshedLivePalette {
+        RefreshedLivePalette(isSwapped: colorsSwapped, swappedCourts: Set(swappedCourts ?? []))
+    }
     var isRefreshed: Bool { look == .refreshed }
 }
 

@@ -39,7 +39,8 @@ struct WatchBoard {
         model.sides.layout(
             court: snapshot?.endsSwapped ?? false,
             display: model.store.display,
-            session: model.store.log.sessionID
+            session: model.store.log.sessionID,
+            courtIndex: court
         )
     }
 

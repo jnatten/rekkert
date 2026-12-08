@@ -11,8 +11,8 @@ struct WatchRootView: View {
 
     var body: some View {
         LookSwitch { content } refreshed: { RefreshedWatchRoot(selection: $selection) }
-            .environment(\.teamPalette, TeamPalette(isSwapped: model.store.display.areColorsSwapped))
-            .environment(\.refreshedPalette, RefreshedPalette(isSwapped: model.store.display.areColorsSwapped))
+            .environment(\.teamPalette, TeamPalette(display: model.store.display))
+            .environment(\.refreshedPalette, RefreshedPalette(display: model.store.display))
             .environment(\.look, model.look)
             // The workout page is only in the deck while one is running, so stopping it from
             // that page would otherwise leave the selection pointing at a page that has gone.
