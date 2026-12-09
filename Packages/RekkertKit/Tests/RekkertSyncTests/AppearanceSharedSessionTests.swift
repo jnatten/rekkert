@@ -20,8 +20,8 @@ struct AppearanceSharedSessionTests {
         let host = court.host
         let guest = try #require(court.guests.first)
 
-        host.phone.store.setAppearance(.refreshed)
-        #expect(await court.until(within: .seconds(10)) { host.watch?.store.appearance.look == .refreshed })
+        host.phone.store.setAppearance(.classic)
+        #expect(await court.until(within: .seconds(10)) { host.watch?.store.appearance.look == .classic })
         await court.run(for: .seconds(10))
 
         #expect(guest.phone.store.appearance.revision == 0, "somebody else's phone keeps its own look")
@@ -32,15 +32,14 @@ struct AppearanceSharedSessionTests {
         let court = await sharedMatch()
         let host = court.host
         let guest = try #require(court.guests.first)
-        host.phone.store.setAppearance(.refreshed)
-        guest.phone.store.setAppearance(.classic)
+        host.phone.store.setAppearance(.classic)
 
         _ = court.score(on: guest.phone, team: .a)
         _ = court.score(on: host.phone, team: .b)
         #expect(await court.until(within: .seconds(10)) { court.allInStep() })
 
-        #expect(host.phone.store.appearance.effectiveLook == .refreshed)
-        #expect(guest.phone.store.appearance.effectiveLook == .classic)
+        #expect(host.phone.store.appearance.effectiveLook == .classic)
+        #expect(guest.phone.store.appearance.effectiveLook == .refreshed, "the guest never chose, so it has the new look")
     }
 
     @Test func aRelaunchedWatchKeepsTheLookItHad() async throws {
@@ -49,13 +48,13 @@ struct AppearanceSharedSessionTests {
         let watch = try #require(host.watch)
         await court.run(for: .seconds(2))
 
-        host.phone.store.setAppearance(.refreshed)
-        #expect(await court.until(within: .seconds(10)) { watch.store.appearance.look == .refreshed })
+        host.phone.store.setAppearance(.classic)
+        #expect(await court.until(within: .seconds(10)) { watch.store.appearance.look == .classic })
 
         court.endApp(host.phone)
         court.endApp(watch)
         court.relaunch(watch)
         await court.run(for: .seconds(2))
-        #expect(watch.store.appearance.look == .refreshed, "kept on disk, with its phone nowhere")
+        #expect(watch.store.appearance.look == .classic, "kept on disk, with its phone nowhere")
     }
 }

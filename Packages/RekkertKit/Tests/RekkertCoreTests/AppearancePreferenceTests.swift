@@ -15,8 +15,14 @@ struct AppearancePreferenceTests {
     }
 
     @Test func anUnchosenValueFollowsTheDefaultWhateverItHolds() {
-        let unchosen = AppearancePreference(look: .refreshed, revision: 0)
-        #expect(unchosen.effectiveLook == Look.default)
+        let unchosen = AppearancePreference(look: .classic, revision: 0)
+        #expect(unchosen.effectiveLook == .refreshed, "a phone that never chose gets the new look")
+    }
+
+    @Test func aPhoneThatChoseClassicKeepsIt() throws {
+        let chosen = AppearancePreference().choosing(.classic, at: early)
+        let saved = try JSONCoding.decoder.decode(AppearancePreference.self, from: JSONCoding.encoder.encode(chosen))
+        #expect(saved.effectiveLook == .classic, "a choice made before the default moved outlasts the update")
     }
 
     @Test func choosingCountsUpAndIsWhatIsDrawn() {

@@ -308,6 +308,10 @@ every set, the set and the 40–40 rule. Full screen shows the point score and n
 but a small capsule with the games and the set. The classic look is the app as it was
 before, screen for screen.
 
+The new look is the default. A phone that has never chosen gets it, its watch with it; a
+phone that switched to the classic look before keeps it, and whichever look is chosen stays
+chosen through every later update.
+
 **Classic look**, at the top of Settings, switches between them at once, mid-match too, and
 nothing else changes: not the match, not History, not any other setting. A phone's own
 watch follows it. Nobody else's phone does: on a shared match each phone draws its own look,

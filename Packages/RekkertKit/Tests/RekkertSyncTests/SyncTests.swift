@@ -672,12 +672,12 @@ struct SyncTests {
         defer { tasks.forEach { $0.cancel() } }
         await quietPeriod()
 
-        pair.phone.setAppearance(.refreshed)
-        await eventually { pair.watch.appearance.look == .refreshed }
-        #expect(pair.watch.appearance == pair.phone.appearance, "the wrist draws what its phone draws")
-
         pair.phone.setAppearance(.classic)
         await eventually { pair.watch.appearance.look == .classic }
+        #expect(pair.watch.appearance == pair.phone.appearance, "the wrist draws what its phone draws")
+
+        pair.phone.setAppearance(.refreshed)
+        await eventually { pair.watch.appearance.look == .refreshed }
         #expect(pair.watch.appearance.revision == 2)
     }
 
@@ -687,13 +687,13 @@ struct SyncTests {
         defer { phoneTask.cancel() }
         await quietPeriod()
 
-        pair.phone.setAppearance(.refreshed)
+        pair.phone.setAppearance(.classic)
         await quietPeriod()
         #expect(pair.watch.appearance.revision == 0, "nothing has reached a watch that is not running")
 
         let watchTask = Task { await pair.watch.run() }
         defer { watchTask.cancel() }
-        await eventually { pair.watch.appearance.look == .refreshed }
+        await eventually { pair.watch.appearance.look == .classic }
         #expect(pair.watch.appearance == pair.phone.appearance, "the queued choice lands when the watch is back")
     }
 
@@ -704,8 +704,8 @@ struct SyncTests {
         await quietPeriod()
 
         pair.phone.configure(setup)
-        pair.phone.setAppearance(.refreshed)
-        await eventually { pair.watch.appearance.look == .refreshed }
+        pair.phone.setAppearance(.classic)
+        await eventually { pair.watch.appearance.look == .classic }
         let chosen = pair.phone.appearance
 
         pair.phone.startNewSession()

@@ -21,7 +21,7 @@ struct LookTests {
         }
     }
 
-    @Test func classicIsTheDefaultWhileTheNewLookIsBuilt() {
-        #expect(Look.default == .classic)
+    @Test func theNewLookIsTheDefault() {
+        #expect(Look.default == .refreshed)
     }
 }
