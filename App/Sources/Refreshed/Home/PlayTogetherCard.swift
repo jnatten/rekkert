@@ -1,7 +1,7 @@
 import RekkertCore
 import SwiftUI
 
-/// Home's "Play together" in the new look: sharing, Join again and stepping off, as a card.
+/// Home's "Play together" in the new look: sharing, joining and stepping off, as a card.
 struct PlayTogetherCard: View {
     @Environment(AppModel.self) private var model
     let state: PlayTogether
@@ -18,6 +18,12 @@ struct PlayTogetherCard: View {
                         model.shareFromHome()
                     } label: {
                         row(PlayTogether.share)
+                    }
+                    HomeCardDivider()
+                    Button {
+                        model.showingJoin = true
+                    } label: {
+                        row(PlayTogether.join)
                     }
                     if let kept {
                         HomeCardDivider()

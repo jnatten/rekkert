@@ -1,7 +1,7 @@
 import RekkertCore
 import SwiftUI
 
-/// Home in the new look: presets that start in one tap, the six modes, joining and sharing,
+/// Home in the new look: presets that start in one tap, the six modes, sharing and joining,
 /// the workout, and the way into History.
 struct RefreshedHomeView: View {
     @Environment(AppModel.self) private var model
@@ -22,11 +22,7 @@ struct RefreshedHomeView: View {
                         presets
                     }
                     start
-                    let playTogether = PlayTogether(model)
-                    if case .notSharing = playTogether {
-                        join
-                    }
-                    PlayTogetherCard(state: playTogether)
+                    PlayTogetherCard(state: PlayTogether(model))
                     if model.workout.isAvailable {
                         HomeWorkoutCard()
                     }
@@ -136,38 +132,6 @@ struct RefreshedHomeView: View {
                 }
             }
         }
-    }
-
-    private var join: some View {
-        Button {
-            model.showingJoin = true
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "qrcode.viewfinder")
-                    .font(.title3)
-                    .foregroundStyle(GlassTheme.accentText)
-                Text("Join a match")
-                    .font(.headline)
-                    .foregroundStyle(GlassTheme.text)
-                Spacer(minLength: 8)
-                if !dynamicTypeSize.isAccessibilitySize {
-                    Text("Scan or enter code")
-                        .font(.subheadline)
-                        .foregroundStyle(GlassTheme.secondary)
-                }
-            }
-            .padding(.leading, 16)
-            .padding(.trailing, 20)
-            .padding(.vertical, 12)
-            .frame(minHeight: 50)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Join a match")
-        .accessibilityHint("Scan or enter code")
-        .glassSurface(in: Capsule())
-        .padding(.horizontal, GlassTheme.margin)
-        .padding(.top, 20)
     }
 
     @ViewBuilder

@@ -32,6 +32,12 @@ enum PlayTogether {
         symbol: "person.2.wave.2"
     )
 
+    static let join = Line(
+        title: "Join a match",
+        subtitle: "Scan or type the host's code",
+        symbol: "qrcode.viewfinder"
+    )
+
     static func joinAgain(_ code: SessionCode) -> Line {
         Line(title: "Join again", subtitle: "Back on \(code.readOut), no code to type", symbol: "arrow.right.circle")
     }

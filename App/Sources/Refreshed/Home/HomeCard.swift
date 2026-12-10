@@ -48,13 +48,17 @@ struct HomeCardRow: View {
     var subtitle: String?
     let symbol: String
     var role: ButtonRole?
+    /// One width for every glyph, so a wide one does not push its title out of line.
+    @ScaledMetric(relativeTo: .title3) private var glyphWidth: CGFloat = HomeCardRow.glyphWidth
+
+    static let glyphWidth: CGFloat = 34
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.title3)
                 .foregroundStyle(role == .destructive ? GlassTheme.destructive : GlassTheme.accentText)
-                .frame(minWidth: 28)
+                .frame(width: glyphWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -86,11 +90,12 @@ extension View {
 /// A hairline between rows of a Home card, inset past the glyph.
 struct HomeCardDivider: View {
     @Environment(\.displayScale) private var displayScale
+    @ScaledMetric(relativeTo: .title3) private var glyphWidth: CGFloat = HomeCardRow.glyphWidth
 
     var body: some View {
         Rectangle()
             .fill(GlassTheme.hairline)
             .frame(height: 1 / displayScale)
-            .padding(.leading, 56)
+            .padding(.leading, 16 + glyphWidth + 12)
     }
 }
