@@ -85,6 +85,16 @@ struct WarmupView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            ForEach(round.unkept, id: \.self) { rule in
+                Label(PairingText.unkept(rule, in: session, offered: false), systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            if model.store.pairNeedsUpdate {
+                Label(PairingText.watchNeedsUpdate, systemImage: "applewatch.slash")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
         .multilineTextAlignment(.center)
     }

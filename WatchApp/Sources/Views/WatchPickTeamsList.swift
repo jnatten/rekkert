@@ -6,6 +6,7 @@ struct WatchPickTeamsList: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.teamPalette) private var palette
+    var picked: () -> Void = {}
 
     private var state: WatchMenuState { WatchMenuState(model: model) }
 
@@ -14,8 +15,10 @@ struct WatchPickTeamsList: View {
             if case .friendly(let session)? = model.store.state {
                 ForEach(session.pairingOptions()) { option in
                     Button {
-                        if !option.isCurrent { state.pick(option) }
                         dismiss()
+                        guard !option.isCurrent else { return }
+                        state.pick(option)
+                        picked()
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {

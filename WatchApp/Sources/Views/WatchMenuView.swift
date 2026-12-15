@@ -7,6 +7,7 @@ import WatchKit
 /// scoring screen so a stray tap cannot finish a round.
 struct WatchMenuView: View {
     @Environment(AppModel.self) private var model
+    var returnToScore: () -> Void = {}
     @State private var confirming: WatchMenu.Confirmation?
     @State private var choosingMe = false
     @State private var joiningAgain = false
@@ -148,7 +149,7 @@ struct WatchMenuView: View {
             Button("Cancel", role: .cancel) {}
         }
         .sheet(isPresented: $showingCode) { NavigationStack { WatchCodeView() } }
-        .sheet(isPresented: $pickingTeams) { NavigationStack { WatchPickTeamsList() } }
+        .sheet(isPresented: $pickingTeams) { NavigationStack { WatchPickTeamsList(picked: returnToScore) } }
         .task {
             #if DEBUG
             if WatchDemoLaunch.page == "code" { showingCode = true }

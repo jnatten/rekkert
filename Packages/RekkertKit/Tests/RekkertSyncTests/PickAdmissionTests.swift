@@ -93,8 +93,8 @@ struct PickAdmissionTests {
         current.startFriendly()
         current.share()
         current.joinAll()
-        #expect(await current.until(within: .seconds(60)) { current.allInStep() })
-        #expect(current.guests.first!.watch!.store.canPickTeams)
-        #expect(current.host.watch!.store.canPickTeams)
+        #expect(await current.until(within: .seconds(60)) {
+            current.allInStep() && current.guests.first!.watch!.store.canPickTeams && current.host.watch!.store.canPickTeams
+        })
     }
 }

@@ -157,7 +157,13 @@ struct RefreshedPickTeamsSheet: View {
             selected = player
             return
         }
-        if chosen != player { draft = draft?.swapping(chosen, player) }
+        if chosen != player, let draft, let session {
+            let next = draft.swapping(chosen, player)
+            if next != draft {
+                self.draft = next
+                AccessibilityNotification.Announcement(PickText.swapped(chosen, player, in: session)).post()
+            }
+        }
         selected = nil
     }
 }

@@ -35,6 +35,10 @@ public enum PickText {
         lineup(option.teams, in: session)
     }
 
+    public static func swapped(_ one: PlayerID, _ other: PlayerID, in session: FriendlySession) -> String {
+        "\(session.name(one)) and \(session.name(other)) swapped"
+    }
+
     public static func warmupLineup(_ round: FriendlyRound, in session: FriendlySession) -> String {
         "Round \(round.index + 1) · \(lineup(round.teams, in: session))"
     }

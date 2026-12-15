@@ -48,6 +48,10 @@ struct PickTextTests {
         #expect(PickText.warmupLineup(round, in: session) == "Round 1 · Ada & Bob vs Cy & Dan")
     }
 
+    @Test func aSwapIsAnnounced() {
+        #expect(PickText.swapped(ids[0], ids[2], in: session) == "Ada and Cy swapped")
+    }
+
     @Test func somebodyNoLongerListed() {
         let option = PairingOption(teams: BySide(a: [ids[0], PlayerID()], b: [ids[1], ids[2]]), isCurrent: false)
         #expect(PickText.option(option, in: session) == "Ada & — vs Bob & Cy")

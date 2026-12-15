@@ -98,7 +98,7 @@ struct WatchRootView: View {
             TabView(selection: $selection) {
                 workoutPage
                 WatchWarmupPage(since: since).tag(0)
-                WatchMenuView().tag(menuTag)
+                WatchMenuView { selection = 0 }.tag(menuTag)
             }
             .tabViewStyle(.page)
         } else {
@@ -143,7 +143,7 @@ struct WatchRootView: View {
             TabView(selection: $selection) {
                 workoutPage
                 WatchCourtPage(round: session.currentIndex, court: 0, onShowWorkout: showWorkout).tag(0)
-                WatchMenuView().tag(menuTag)
+                WatchMenuView { selection = 0 }.tag(menuTag)
             }
             .tabViewStyle(.page)
             .task { openDemoPage() }

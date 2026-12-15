@@ -131,7 +131,9 @@ struct FriendlyPickSyncTests {
         court.startFriendly()
         #expect(await court.until(within: .seconds(10)) { court.allInStep() })
         let watch = court.host.watch!
-        #expect(watch.store.canPickTeams)
+        // The watch learns its phone's protocol from the phone's hello, which can come after
+        // the logs are in step.
+        #expect(await court.until(within: .seconds(10)) { watch.store.canPickTeams })
         let option = court.friendly(on: watch)?.pairingOptions().first { !$0.isCurrent }
         #expect(option != nil)
         if let option { watch.store.pickTeams(option) }
