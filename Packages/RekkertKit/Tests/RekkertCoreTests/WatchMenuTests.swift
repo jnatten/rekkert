@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import RekkertCore
 
-private func menu(_ state: SessionState?, canRunRounds: Bool = true, canEndSession: Bool = true) -> WatchMenu {
-    WatchMenu(state: state, canRunRounds: canRunRounds, canEndSession: canEndSession)
+private func menu(_ state: SessionState?, canRunRounds: Bool = true, canEndSession: Bool = true, canPickTeams: Bool = false) -> WatchMenu {
+    WatchMenu(state: state, canRunRounds: canRunRounds, canEndSession: canEndSession, canPickTeams: canPickTeams)
 }
 
 private func traditional(points: Int = 0, warmingUp: Bool = false) -> SessionState {
@@ -221,10 +221,11 @@ struct WatchMenuTests {
             switch action {
             case .nextRound: 0
             case .endRound: 1
-            case .pause, .resume: 2
-            case .addTime: 3
-            case .finish: 4
-            case .discard, .callOff, .leave: 5
+            case .pickTeams: 2
+            case .pause, .resume: 3
+            case .addTime: 4
+            case .finish: 5
+            case .discard, .callOff, .leave: 6
             }
         }
         var friendly = try draw(makeFriendly(players: 4), rounds: 1)
@@ -243,11 +244,43 @@ struct WatchMenuTests {
             .tournament(try #require(ladder(log))),
         ]
         for state in states {
-            for canEndSession in [true, false] {
-                let actions = menu(state, canEndSession: canEndSession).actions
+            for (canEndSession, canPickTeams) in [(true, false), (false, false), (true, true)] {
+                let actions = menu(state, canEndSession: canEndSession, canPickTeams: canPickTeams).actions
                 #expect(actions.map(rank) == actions.map(rank).sorted(), "\(actions)")
                 #expect(actions.filter { $0 == .finish }.count <= 1)
             }
         }
+    }
+
+    @Test func aFriendlyOffersPickTeamsBeforeThePoint() throws {
+        var session = try draw(makeFriendly(players: 4), rounds: 1)
+        let page = menu(.friendly(session), canPickTeams: true)
+        #expect(page.roundActions == [.endRound(isEnabled: false), .pickTeams])
+        #expect(page.actions == [.pickTeams, .callOff])
+        #expect(WatchMenu.RoundAction.pickTeams.title == "Pick teams")
+        #expect(WatchMenu.RoundAction.pickTeams.confirmation == nil)
+        #expect(WatchMenu.Action.pickTeams.confirmation == nil)
+
+        session.rounds[0].score.points.a = 1
+        #expect(!menu(.friendly(session), canPickTeams: true).roundActions.contains(.pickTeams), "a point has been scored")
+    }
+
+    @Test func pickTeamsIsOfferedDuringWarmUp() throws {
+        var session = try draw(makeFriendly(players: 4), rounds: 1)
+        session.warmupStartedAt = Date(timeIntervalSince1970: 0)
+        let page = menu(.friendly(session), canPickTeams: true)
+        #expect(page.roundActions == [.pickTeams], "unlike ending or drawing a round")
+        #expect(page.actions.first == .pickTeams)
+    }
+
+    @Test func noPickTeamsWithoutCanPickTeams() throws {
+        let session = try draw(makeFriendly(players: 4), rounds: 1)
+        #expect(!menu(.friendly(session)).roundActions.contains(.pickTeams))
+        #expect(!menu(.friendly(session)).actions.contains(.pickTeams))
+    }
+
+    @Test func noPickTeamsWithFivePlayers() throws {
+        let session = try draw(makeFriendly(players: 5), rounds: 1)
+        #expect(!menu(.friendly(session), canPickTeams: true).roundActions.contains(.pickTeams))
     }
 }

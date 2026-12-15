@@ -40,13 +40,13 @@ public struct RoundPlacement: Codable, Sendable, Hashable {
 
     /// The friendly round as placed, as long as it places the friendly's players, each of them
     /// once, `teamSize` a side, and benches as many as the seats leave over.
-    func friendlyRound(for session: FriendlySession) -> FriendlyRound? {
+    func friendlyRound(for session: FriendlySession, index: Int? = nil) -> FriendlyRound? {
         guard courts.count == 1, let teams = courts.first else { return nil }
         let everyone = Set(session.players.map(\.id))
         let placed = teams.a + teams.b + sitOuts
         guard teams.a.count == session.teamSize, teams.b.count == session.teamSize,
               sitOuts.count == session.sitOutCount,
               placed.count == everyone.count, Set(placed) == everyone else { return nil }
-        return FriendlyScheduler.makeRound(index: session.rounds.count, teams: teams, sitOuts: sitOuts, in: session)
+        return FriendlyScheduler.makeRound(index: index ?? session.rounds.count, teams: teams, sitOuts: sitOuts, in: session)
     }
 }

@@ -388,3 +388,98 @@ struct LeavingEarlyWireTests {
         #expect(read.me?.player == player.player, "a player Me reads in the shape it always had")
     }
 }
+
+@Suite("Picked teams on the wire")
+struct PickedTeamsWireTests {
+    private enum PointBeforePicks: Decodable {
+        case point(round: Int, court: Int, team: TeamSide)
+    }
+
+    private struct TableBeforePicks: Decodable {
+        var id: UUID
+        var revision: Int
+        var standard: ShareAccess
+    }
+
+    private func placement() -> RoundPlacement {
+        let p = (0 ..< 5).map { _ in PlayerID() }
+        return RoundPlacement(courts: [BySide(a: [p[2], p[1]], b: [p[0], p[3]])], sitOuts: [p[4]])
+    }
+
+    @Test func aPickRoundRoundTrips() throws {
+        for kind in [
+            EventKind.pickRound(round: 0, at: nil, placed: placement()),
+            EventKind.pickRound(round: 3, at: Date(timeIntervalSince1970: 5_000), placed: placement()),
+        ] {
+            #expect(try JSONCoding.decoder.decode(EventKind.self, from: JSONCoding.encoder.encode(kind)) == kind)
+        }
+    }
+
+    @Test func anOlderBuildKeepsAPickRoundAsUnrecognised() throws {
+        let event = MatchEvent(id: EventID(device: DeviceID(), seq: 1), lamport: 4, kind: .pickRound(round: 0, placed: placement()))
+        let json = String(decoding: try JSONCoding.encoder.encode(event), as: UTF8.self)
+        #expect(json.contains("\"pickRound\""))
+        let older = Data(json.replacingOccurrences(of: "\"pickRound\"", with: "\"pickRoundFromTheFuture\"").utf8)
+        let read = try JSONCoding.decoder.decode(MatchEvent.self, from: older)
+        #expect(read.kind == .unrecognised)
+        let passedOn = try JSONCoding.decoder.decode(MatchEvent.self, from: JSONCoding.encoder.encode(read))
+        #expect(passedOn.unrecognisedKind == read.unrecognisedKind)
+    }
+
+    @Test func picksAreWrittenOnlyWhenAPickStands() throws {
+        let p = (0 ..< 4).map { _ in PlayerID() }
+        let drawn = FriendlyRound(index: 0, teams: BySide(a: [p[0], p[1]], b: [p[2], p[3]]))
+        let json = String(decoding: try JSONCoding.encoder.encode(drawn), as: UTF8.self)
+        #expect(!json.contains("picks"))
+        #expect(!json.contains("earlierLineups"))
+        #expect(try JSONCoding.decoder.decode(FriendlyRound.self, from: JSONCoding.encoder.encode(drawn)) == drawn)
+
+        let picked = FriendlyRound(
+            index: 0, teams: BySide(a: [p[2], p[1]], b: [p[0], p[3]]),
+            picks: 1, earlierLineups: [RoundPlacement(drawn)]
+        )
+        #expect(try JSONCoding.decoder.decode(FriendlyRound.self, from: JSONCoding.encoder.encode(picked)) == picked)
+    }
+
+    @Test func aPointsLineupIsOptional() throws {
+        let plain = EventKind.point(round: 0, court: 0, team: .a)
+        #expect(String(decoding: try JSONCoding.encoder.encode(plain), as: UTF8.self) == #"{"point":{"court":0,"round":0,"team":"a"}}"#)
+
+        let stamped = EventKind.point(round: 0, court: 0, team: .a, lineup: 1)
+        let data = try JSONCoding.encoder.encode(stamped)
+        #expect(try JSONCoding.decoder.decode(EventKind.self, from: data) == stamped)
+        guard case .point(let round, _, let team) = try JSONCoding.decoder.decode(PointBeforePicks.self, from: data) else {
+            Issue.record("an older build cannot read a point that names its line-up")
+            return
+        }
+        #expect(round == 0)
+        #expect(team == .a)
+    }
+
+    @Test func hostProtocolIsOptionalBothWays() throws {
+        let table = ShareAccessTable(standard: .full)
+        #expect(!String(decoding: try JSONCoding.encoder.encode(table), as: UTF8.self).contains("hostProtocol"))
+        #expect(try JSONCoding.decoder.decode(ShareAccessTable.self, from: JSONCoding.encoder.encode(table)).hostProtocol == nil)
+
+        let stamped = table.with(hostProtocol: 5)
+        #expect(stamped.revision == table.revision + 1)
+        #expect(stamped.with(hostProtocol: 5) == stamped, "stamping the same protocol again is no revision")
+        let data = try JSONCoding.encoder.encode(stamped)
+        #expect(try JSONCoding.decoder.decode(ShareAccessTable.self, from: data).hostProtocol == 5)
+        #expect(try JSONCoding.decoder.decode(TableBeforePicks.self, from: data).revision == stamped.revision)
+    }
+
+    @Test func aFriendlyWithAPickedRoundNeedsProtocolFive() {
+        let p = (0 ..< 4).map { Player(name: "P\($0)") }
+        let teams = BySide(a: [p[0].id, p[1].id], b: [p[2].id, p[3].id])
+        let rules = [PairingRule(kind: .apart, players: [p[0].id, p[2].id])]
+        let drawn = FriendlySession(players: p, rounds: [FriendlyRound(index: 0, teams: teams)], pairingRules: rules)
+        #expect(SessionState.friendly(drawn).sharingProtocolNeeded == 3)
+
+        var picked = drawn
+        picked.rounds[0].picks = 1
+        picked.rounds[0].earlierLineups = [RoundPlacement(courts: [teams], sitOuts: [])]
+        #expect(SessionState.friendly(picked).sharingProtocolNeeded == 5)
+        #expect(Wire.sharingProtocol == 5)
+    }
+}

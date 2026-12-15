@@ -101,9 +101,20 @@ the board, on every phone. Setup plays the draw forward over one turn of the ben
 how often that will happen — "Ada, Bob and Cy can't all be kept apart in 2 of every 5 rounds" —
 and refuses rules that contradict each other. The match menu changes them during the evening,
 from the next round on; the round being played stays as it was drawn. A preset keeps them.
-A phone on an older Rekkert is kept off a friendly with rules and told to update, and a
-phone's own watch that has not updated yet is left out of it, with a line on the phone saying
-so.
+A phone on an older Rekkert is kept off a friendly with rules, or with picked teams, and told
+to update, and a phone's own watch that has not updated yet is left out of it, with a line on
+the phone saying so.
+
+**Picking the teams** is for a group already paired up on court. Before the first point of the
+round in play — in the warm-up, too — Pick teams swaps players two at a time into the line-up
+that is actually playing, the bench included, and the next round can be picked the same way
+instead of the one offered. The watch can pick among the three pairings of four. The picked
+round counts as if it had been drawn, so the rotation carries on fairly from it: with four,
+pick C & B against A & D for round one, and the other two line-ups follow before C & B against
+A & D comes round again, on the same sides. Once a point has been scored the round can no
+longer be picked, until it is back at love. Every point says which line-up it was scored for,
+so a point scored on a watch that had not yet heard of a pick wins: the round goes back to
+the teams it was scored for, and the phone that picked says so.
 
 Rounds go on until somebody finishes the session. The rounds list, in the match menu, holds
 every round played and the table so far — ranked on rounds won, ties broken on games won —
@@ -502,8 +513,8 @@ each can be given a level of its own or put back on the default.
 
 *Only score* is everything on a court: points, a typed or stepped score, the serve and the
 deciding point's side, and taking those back. Not the whistle, drawing or confirming a round,
-the round clock, who sits out, who has left a tournament, the change-ends rule or a friendly's
-pairing rules; and an Undo
+the round clock, who sits out, who has left a tournament, the change-ends rule, a friendly's
+pairing rules or its picked teams; and an Undo
 that would take back one of those is not offered. *Read-only* follows the match and changes nothing. Finishing it stays
 the host's whatever the level, as before, and so does the question a tournament asks when its
 planned rounds are played. A guest's watch goes by its phone's level.

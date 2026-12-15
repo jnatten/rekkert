@@ -211,9 +211,11 @@ public enum SessionState: Codable, Sendable, Hashable {
 
     /// The oldest sharing protocol that draws this session as this build does. A tournament anyone
     /// has left needs 4 for the rest of it: an older build would redraw every round since without
-    /// the absence.
+    /// the absence. A friendly with a picked round needs 5 while the pick stands: an older build
+    /// would keep the drawn teams.
     public var sharingProtocolNeeded: Int {
         switch self {
+        case .friendly(let session) where session.hasPickedRound: 5
         case .friendly(let session) where !session.activeRules.isEmpty: 3
         case .tournament(let tournament) where tournament.hasAbsences: 4
         default: 1

@@ -11,6 +11,7 @@ struct RefreshedWatchMatchActions: View {
     var returnToScore: () -> Void = {}
     @State private var confirming: WatchMenu.Confirmation?
     @State private var confirmingLeave = false
+    @State private var pickingTeams = false
 
     private var state: WatchMenuState { WatchMenuState(model: model) }
 
@@ -48,6 +49,9 @@ struct RefreshedWatchMatchActions: View {
             }
             Button("Cancel", role: .cancel) {}
         }
+        .sheet(isPresented: $pickingTeams) {
+            RefreshedWatchPickTeams { returnToScore() }
+        }
         .confirmationDialog(state.leaveQuestion, isPresented: $confirmingLeave, titleVisibility: .visible) {
             Button("Leave", role: .destructive) {
                 WKInterfaceDevice.current().play(.click)
@@ -60,6 +64,8 @@ struct RefreshedWatchMatchActions: View {
     private func tap(_ action: WatchMenu.Action) {
         if action == .leave {
             confirmingLeave = true
+        } else if action == .pickTeams {
+            pickingTeams = true
         } else if let confirmation = state.tap(action) {
             confirming = confirmation
         } else {
@@ -72,7 +78,7 @@ struct RefreshedWatchMatchActions: View {
         case .endRound: .orange
         case .nextRound: GlassTheme.accentText
         case .finish, .discard, .callOff: GlassTheme.destructive
-        case .pause, .resume, .addTime, .leave: nil
+        case .pickTeams, .pause, .resume, .addTime, .leave: nil
         }
     }
 }

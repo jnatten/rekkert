@@ -304,7 +304,12 @@ public final class MatchStore {
     }
     public func tap(round: Int = 0, court: Int = 0, team: TeamSide) {
         guard canScore else { return }
-        record(.point(round: round, court: court, team: team))
+        record(.point(round: round, court: court, team: team, lineup: picksSeen(in: round)))
+    }
+
+    private func picksSeen(in round: Int) -> Int? {
+        guard case .friendly(let session)? = state, let picks = session.round(at: round)?.picks, picks > 0 else { return nil }
+        return picks
     }
 
     public func setScore(round: Int = 0, court: Int, points: BySide<Int>) {
@@ -632,7 +637,7 @@ public final class MatchStore {
         guard role != .guest else { return }
         // Back from a relaunch, the phones on the old code are still somebody: keep what was said.
         if role != .host || accessTable == nil {
-            accessTable = ShareAccessTable(standard: defaultAccess, hostName: identity)
+            accessTable = ShareAccessTable(standard: defaultAccess, hostName: identity, hostProtocol: ownProtocol)
             guests = []
             participants = Participants()
             linkOwners = [:]
@@ -1664,7 +1669,7 @@ public final class MatchStore {
     ) {
         guard onPoint != nil, let after else { return }
         let points = events.compactMap { event -> ScoredPoint? in
-            guard case .point(let round, let court, let team) = event.kind else { return nil }
+            guard case .point(let round, let court, let team, _) = event.kind else { return nil }
             return ScoredPoint(
                 team: team, round: round, court: court,
                 session: session, scoredBy: event.id.device
@@ -3057,6 +3062,7 @@ public final class MatchStore {
 
     static let pairingRulesProtocol = 3
     static let absenceProtocol = 4
+    static let pickProtocol = 5
 
     /// Links turned away for being older than the session needs, and what each one speaks:
     /// everything they send after is answered with the same refusal, so a guest is never told
@@ -3077,6 +3083,62 @@ public final class MatchStore {
         guard canEditPairingRules, rules.conflicts.isEmpty, case .friendly(var session)? = state else { return }
         session.pairingRules = rules.pruned(to: session.players.map(\.id))
         record(.configure(.friendly(session)))
+    }
+
+    /// A watch picks only among the three pairings of four, and only through a phone, and a host,
+    /// that would not drop the pick.
+    public var canPickTeams: Bool {
+        guard canRunRounds, case .friendly(let session)? = state, session.players.count >= 3,
+              let pickable = session.pickableRound else { return false }
+        if keepsHistory {
+            guard role == .guest else { return true }
+            return (hostDevice.flatMap { peerProtocols[$0] } ?? 1) >= Self.pickProtocol
+        }
+        guard session.players.count == 4, case .inPlay = pickable,
+              (pairedDevice.flatMap { peerProtocols[$0] } ?? 1) >= Self.pickProtocol else { return false }
+        return pairedRole != .guest || (accessTable?.hostProtocol ?? 1) >= Self.pickProtocol
+    }
+
+    /// Older phones the first pick of this friendly would turn away; none once one stands.
+    public var olderPeersTurnedAwayByPicking: Int {
+        guard case .friendly(let session)? = state, !session.hasPickedRound else { return 0 }
+        return olderPeersTurnedAway(ifNeeding: Self.pickProtocol)
+    }
+
+    public func pickTeams(_ option: PairingOption) {
+        guard canPickTeams, !option.isCurrent, case .friendly(let session)? = state,
+              case .inPlay(let round)? = session.pickableRound else { return }
+        record(.pickRound(round: round, at: Date(), placed: RoundPlacement(courts: [option.teams], sitOuts: [])))
+    }
+
+    /// This device's own last pick, if it did not take, until it is dismissed.
+    public var refusedPick: RefusedPick? {
+        let refused: RefusedPick?
+        if let known = knownRefusedPick, known.session == log.sessionID, known.count == log.events.count {
+            refused = known.refused
+        } else {
+            refused = log.lastRefusedPick(by: device)
+            knownRefusedPick = (log.sessionID, log.events.count, refused)
+        }
+        return refused?.event == dismissedRefusal ? nil : refused
+    }
+
+    public func dismissRefusedPick() {
+        dismissedRefusal = refusedPick?.event
+    }
+
+    @ObservationIgnored private var knownRefusedPick: (session: UUID, count: Int, refused: RefusedPick?)?
+    private var dismissedRefusal: EventID?
+
+    /// The next round's offer confirmed as it stands is a plain draw, not a pick, so it turns no
+    /// older device away.
+    public func pickTeams(_ draft: LineupDraft) {
+        guard canPickTeams, case .friendly(let session)? = state, draft.pickable == session.pickableRound else { return }
+        if !draft.isUnchanged {
+            record(.pickRound(round: draft.round, at: Date(), placed: draft.placement))
+        } else if case .next = draft.pickable {
+            record(.nextRound(after: draft.round - 1, at: Date(), placed: draft.placement))
+        }
     }
 
     public var canMarkAway: Bool {

@@ -9,6 +9,7 @@ struct RefreshedFriendlyMatchView: View {
     @State private var showingRounds = false
     @State private var confirmingEndRound = false
     @State private var fullscreen = false
+    @State private var pickingTeams = false
 
     private var session: FriendlySession? {
         guard case .friendly(let value)? = model.store.state else { return nil }
@@ -55,6 +56,7 @@ struct RefreshedFriendlyMatchView: View {
         .sheet(isPresented: $showingRounds) {
             if let session { RefreshedFriendlyRoundsSheet(session: session) }
         }
+        .sheet(isPresented: $pickingTeams) { RefreshedPickTeamsSheet() }
         .task {
             #if DEBUG
             if DemoLaunch.fullscreen { fullscreen = true }
@@ -90,6 +92,7 @@ struct RefreshedFriendlyMatchView: View {
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.5)
             }
+            refusedPick
             if round.isFinished {
                 upNext(session, after: round)
             } else {
@@ -109,11 +112,21 @@ struct RefreshedFriendlyMatchView: View {
         if verticalSizeClass == .compact {
             HStack(spacing: 16) {
                 if hasNotes { notes.frame(maxWidth: .infinity) }
-                endRoundButton(round, fills: !hasNotes)
+                pickTeamsButton(fills: false)
+                endRoundButton(round, fills: !hasNotes && !model.store.canPickTeams)
             }
         } else {
             VStack(spacing: 10) {
-                endRoundButton(round, fills: true)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        pickTeamsButton(fills: true)
+                        endRoundButton(round, fills: true)
+                    }
+                    VStack(spacing: 10) {
+                        pickTeamsButton(fills: true)
+                        endRoundButton(round, fills: true)
+                    }
+                }
                 if hasNotes { notes }
             }
         }
@@ -142,12 +155,56 @@ struct RefreshedFriendlyMatchView: View {
         if verticalSizeClass == .compact {
             HStack(spacing: 16) {
                 offer.frame(maxWidth: .infinity)
-                startButton(round, fills: false)
+                VStack(spacing: 6) {
+                    startButton(round, fills: false)
+                    pickNextButton
+                }
             }
         } else {
             VStack(spacing: 10) {
                 offer
                 startButton(round, fills: true)
+                pickNextButton
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func pickTeamsButton(fills: Bool) -> some View {
+        if model.store.canPickTeams {
+            Button {
+                pickingTeams = true
+            } label: {
+                Label(PickText.pickTeams, systemImage: "person.line.dotted.person")
+                    .font(.headline)
+                    .frame(maxWidth: fills ? .infinity : nil)
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+        }
+    }
+
+    @ViewBuilder
+    private var pickNextButton: some View {
+        if model.store.canPickTeams {
+            Button(PickText.pickTeams, systemImage: "person.line.dotted.person") { pickingTeams = true }
+                .buttonStyle(.borderless)
+                .foregroundStyle(GlassTheme.accentText)
+        }
+    }
+
+    @ViewBuilder
+    private var refusedPick: some View {
+        if let refused = model.store.refusedPick {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Label(PickText.refused(refused.refusal, round: refused.round), systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                    .foregroundStyle(GlassTheme.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Dismiss", systemImage: "xmark.circle.fill") { model.store.dismissRefusedPick() }
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(GlassTheme.secondary)
             }
         }
     }

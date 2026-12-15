@@ -9,7 +9,10 @@ struct WatchMenuState {
     let model: AppModel
 
     var menu: WatchMenu {
-        WatchMenu(state: model.store.state, canRunRounds: model.store.canRunRounds, canEndSession: model.store.canEndSession)
+        WatchMenu(
+            state: model.store.state, canRunRounds: model.store.canRunRounds, canEndSession: model.store.canEndSession,
+            canPickTeams: model.store.canPickTeams
+        )
     }
 
     func question(_ pending: WatchMenu.Confirmation) -> String { menu.question(pending) }
@@ -24,7 +27,7 @@ struct WatchMenuState {
         case .pause: model.store.pauseRound()
         case .resume: model.store.resumeRound()
         case .addTime(let minutes): model.store.snoozeRound(minutes: minutes)
-        case .endRound, .finish, .nextRound: break
+        case .endRound, .finish, .nextRound, .pickTeams: break
         }
         return nil
     }
@@ -43,10 +46,21 @@ struct WatchMenuState {
         case .addTime(let minutes):
             WKInterfaceDevice.current().play(.click)
             model.store.snoozeRound(minutes: minutes)
-        case .nextRound, .endRound, .finish, .discard, .callOff, .leave:
+        case .nextRound, .endRound, .pickTeams, .finish, .discard, .callOff, .leave:
             break
         }
         return nil
+    }
+
+    /// One of the three pairings of four, picked from the wrist. Turned away at once, because a
+    /// point got there first, it says so the only way a wrist can.
+    func pick(_ option: PairingOption) {
+        model.store.pickTeams(option)
+        guard case .friendly(let session)? = model.store.state, session.currentRound?.teams == option.teams else {
+            WKInterfaceDevice.current().play(.failure)
+            return
+        }
+        WKInterfaceDevice.current().play(.click)
     }
 
     func perform(_ action: WatchMenu.Confirmation) {
@@ -99,6 +113,7 @@ extension WatchMenu.RoundAction {
         case .endRound: "flag.pattern.checkered"
         case .finish: "stop.circle"
         case .nextRound: "arrow.right.circle.fill"
+        case .pickTeams: "person.line.dotted.person"
         }
     }
 }
@@ -118,6 +133,7 @@ extension WatchMenu.Action {
         switch self {
         case .nextRound: "arrow.right.circle.fill"
         case .endRound: "flag.pattern.checkered"
+        case .pickTeams: "person.line.dotted.person"
         case .pause: "pause.fill"
         case .resume: "play.fill"
         case .addTime: "plus.circle"

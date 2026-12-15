@@ -188,7 +188,7 @@ extension MatchTimeline {
 
     private static func entry(for event: MatchEvent, slot: Slot, board: Board, before: SessionState?, after: SessionState) -> Entry {
         let kind: Kind = switch event.kind {
-        case .point(_, _, let team): .point(team)
+        case .point(_, _, let team, _): .point(team)
         case .endRound: .whistle
         case .restore: .settled
         default: .corrected

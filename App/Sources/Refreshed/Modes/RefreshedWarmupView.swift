@@ -9,7 +9,13 @@ struct RefreshedWarmupView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var timerSize: CGFloat = 96
     @State private var showingEnd = false
     @State private var confirmingLeave = false
+    @State private var pickingTeams = false
     let since: Date
+
+    private var friendly: (session: FriendlySession, round: FriendlyRound)? {
+        guard case .friendly(let session)? = model.store.state, let round = session.currentRound else { return nil }
+        return (session, round)
+    }
 
     var body: some View {
         NavigationStack {
@@ -26,9 +32,24 @@ struct RefreshedWarmupView: View {
                 if model.workout.isTracking {
                     workout
                 }
+                if let friendly {
+                    lineup(friendly.session, friendly.round)
+                }
                 Spacer()
+                if model.store.canPickTeams {
+                    Button {
+                        pickingTeams = true
+                    } label: {
+                        Label(PickText.pickTeams, systemImage: "person.line.dotted.person")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                }
                 start
             }
+            .sheet(isPresented: $pickingTeams) { RefreshedPickTeamsSheet() }
             .padding(.horizontal, GlassTheme.margin)
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -45,6 +66,9 @@ struct RefreshedWarmupView: View {
                     if sizeClass == .regular {
                         BoardButton()
                         TVButton()
+                    }
+                    if friendly?.round.isPicked == true, model.store.canUndo {
+                        Button(PickText.undoPick, systemImage: "arrow.uturn.backward") { model.store.undoLast() }
                     }
                     MatchOptionsMenu(trailing: AnyView(SettingsAndHistoryItems()))
                     if model.store.canEndSession {
@@ -65,6 +89,20 @@ struct RefreshedWarmupView: View {
                 Text("The match goes on for everybody else. This phone stops following it.")
             }
         }
+    }
+
+    private func lineup(_ session: FriendlySession, _ round: FriendlyRound) -> some View {
+        VStack(spacing: 4) {
+            Text(PickText.warmupLineup(round, in: session))
+                .font(.headline)
+                .foregroundStyle(GlassTheme.text)
+            if !round.sitOuts.isEmpty {
+                Text("Sitting out: \(session.sitOutNames(in: round).joined(separator: ", "))")
+                    .font(.footnote)
+                    .foregroundStyle(GlassTheme.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
     }
 
     private var workout: some View {

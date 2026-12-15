@@ -19,6 +19,10 @@ public struct FriendlyRound: Codable, Sendable, Hashable, Identifiable {
     /// the reducer from the event that drew it, so both devices read the same one.
     public var startedAt: Date?
     public var unkept: [UnkeptRule]
+    /// How many picks stand on the round, 0 when it is as drawn, and the line-up before each,
+    /// oldest first: a point scored without the later picks takes the round back (spec 010).
+    public var picks: Int
+    public var earlierLineups: [RoundPlacement]
 
     public init(
         index: Int,
@@ -27,7 +31,9 @@ public struct FriendlyRound: Codable, Sendable, Hashable, Identifiable {
         score: TraditionalState = TraditionalState(),
         isStopped: Bool = false,
         startedAt: Date? = nil,
-        unkept: [UnkeptRule] = []
+        unkept: [UnkeptRule] = [],
+        picks: Int = 0,
+        earlierLineups: [RoundPlacement] = []
     ) {
         self.index = index
         self.teams = teams
@@ -36,7 +42,11 @@ public struct FriendlyRound: Codable, Sendable, Hashable, Identifiable {
         self.isStopped = isStopped
         self.startedAt = startedAt
         self.unkept = unkept
+        self.picks = picks
+        self.earlierLineups = earlierLineups
     }
+
+    public var isPicked: Bool { picks > 0 }
 
     /// Over, either way: won outright or stopped short. Nothing more is scored on it.
     public var isFinished: Bool { score.isFinished || isStopped }
@@ -54,7 +64,7 @@ public struct FriendlyRound: Codable, Sendable, Hashable, Identifiable {
         }
     }
 
-    private enum CodingKeys: String, CodingKey { case index, teams, sitOuts, score, isStopped, startedAt, unkept }
+    private enum CodingKeys: String, CodingKey { case index, teams, sitOuts, score, isStopped, startedAt, unkept, picks, earlierLineups }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -65,6 +75,8 @@ public struct FriendlyRound: Codable, Sendable, Hashable, Identifiable {
         isStopped = try container.decodeIfPresent(Bool.self, forKey: .isStopped) ?? false
         startedAt = try container.decodeIfPresent(Date.self, forKey: .startedAt)
         unkept = try container.decodeIfPresent([UnkeptRule].self, forKey: .unkept) ?? []
+        picks = try container.decodeIfPresent(Int.self, forKey: .picks) ?? 0
+        earlierLineups = try container.decodeIfPresent([RoundPlacement].self, forKey: .earlierLineups) ?? []
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -76,6 +88,8 @@ public struct FriendlyRound: Codable, Sendable, Hashable, Identifiable {
         try container.encode(isStopped, forKey: .isStopped)
         try container.encodeIfPresent(startedAt, forKey: .startedAt)
         if !unkept.isEmpty { try container.encode(unkept, forKey: .unkept) }
+        if picks > 0 { try container.encode(picks, forKey: .picks) }
+        if !earlierLineups.isEmpty { try container.encode(earlierLineups, forKey: .earlierLineups) }
     }
 }
 
@@ -231,4 +245,6 @@ public struct FriendlySession: Codable, Sendable, Hashable {
 
     /// Whether anything was actually played, as opposed to merely drawn.
     public var wasPlayed: Bool { rounds.contains { $0.wasPlayed } }
+
+    public var hasPickedRound: Bool { rounds.contains(where: \.isPicked) }
 }

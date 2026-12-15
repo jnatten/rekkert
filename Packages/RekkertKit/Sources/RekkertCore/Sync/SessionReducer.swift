@@ -21,7 +21,11 @@ public enum SessionReducer {
         case .restore(let archived, _):
             state = archived
 
-        case .point(let round, let court, let team):
+        case .point(let round, let court, let team, let lineup):
+            if case .friendly(var session)? = state {
+                session.cancellingPicks(in: round, scoredOn: lineup)
+                state = .friendly(session)
+            }
             mutateCourt(round: round, court: court, in: &state) { engine, match in
                 match.state = engine.scoringPoint(team, in: match.state)
             } traditional: { session in
@@ -183,6 +187,11 @@ public enum SessionReducer {
             case .traditional, .winnerCourt, .pointCount, .none:
                 break
             }
+
+        case .pickRound(let round, let at, let placed):
+            guard case .friendly(let session)? = state,
+                  let picked = session.picking(round: round, at: at, placed: placed) else { return }
+            state = .friendly(picked)
 
         case .setRoundClock(let round, let clock):
             guard case .tournament(var tournament) = state, tournament.ladder?.isTimed == true,

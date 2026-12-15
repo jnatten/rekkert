@@ -50,10 +50,13 @@ public struct ShareAccessTable: Codable, Sendable, Hashable {
     /// Who the host said they are, for the guests to call the match by: "Ada's match".
     public private(set) var hostName: String?
     public private(set) var keptSharingAfter: UUID?
+    /// The sharing protocol the host speaks, for a watch, which never hears the host's hello
+    /// itself. Absent from older hosts.
+    public private(set) var hostProtocol: Int?
 
     public init(
         id: UUID = UUID(), revision: Int = 0, standard: ShareAccess, overrides: [Grant] = [], hostName: String? = nil,
-        keptSharingAfter: UUID? = nil
+        keptSharingAfter: UUID? = nil, hostProtocol: Int? = nil
     ) {
         self.id = id
         self.revision = revision
@@ -61,6 +64,7 @@ public struct ShareAccessTable: Codable, Sendable, Hashable {
         self.overrides = overrides.sorted { $0.device < $1.device }
         self.hostName = hostName
         self.keptSharingAfter = keptSharingAfter
+        self.hostProtocol = hostProtocol
     }
 
     public func override(for device: DeviceID) -> ShareAccess? {
@@ -97,6 +101,14 @@ public struct ShareAccessTable: Codable, Sendable, Hashable {
         guard hostName != self.hostName else { return self }
         var next = self
         next.hostName = hostName
+        next.revision += 1
+        return next
+    }
+
+    public func with(hostProtocol: Int?) -> ShareAccessTable {
+        guard hostProtocol != self.hostProtocol else { return self }
+        var next = self
+        next.hostProtocol = hostProtocol
         next.revision += 1
         return next
     }

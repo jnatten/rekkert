@@ -19,7 +19,7 @@ public struct MatchLog: Codable, Sendable, Hashable {
             switch event.kind {
             // A restored session arrives with a score already on it, so it is worth
             // keeping if something else displaces it.
-            case .point, .setScore, .setRoundConfirmed, .setRoundCancelled, .nextRound, .setAway, .finish, .endRound, .restore: true
+            case .point, .setScore, .setRoundConfirmed, .setRoundCancelled, .nextRound, .pickRound, .setAway, .finish, .endRound, .restore: true
             case .setFirstServer, .setServeOrder: false
             case .configure, .endWarmup, .undo, .chooseServeSide, .setRoundClock, .unrecognised: false
             }
@@ -189,7 +189,7 @@ public struct MatchLog: Codable, Sendable, Hashable {
     private static func touching(round: Int, court: Int) -> (EventKind) -> Bool {
         { kind in
             switch kind {
-            case .point(let r, let c, _), .setScore(let r, let c, _): r == round && c == court
+            case .point(let r, let c, _, _), .setScore(let r, let c, _): r == round && c == court
             case .setRoundConfirmed(let r, _), .setRoundCancelled(let r, _): r == round
             default: false
             }
@@ -216,5 +216,57 @@ public struct MatchLog: Codable, Sendable, Hashable {
         try container.encode(sessionID, forKey: .sessionID)
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(ordered, forKey: .events)
+    }
+}
+
+public enum PickRefusal: Sendable, Hashable {
+    case roundStarted
+    case listChanged
+}
+
+public struct RefusedPick: Sendable, Hashable {
+    public let event: EventID
+    public let round: Int
+    public let refusal: PickRefusal
+}
+
+extension MatchLog {
+    public func refusedPick(by device: DeviceID) -> PickRefusal? {
+        lastRefusedPick(by: device)?.refusal
+    }
+
+    /// The last pick `device` made that still stands, if it did not take: turned away where it
+    /// fell in the log, or cancelled later by a point scored without it (spec 010, D-4, D-12).
+    /// Judged where the pick falls, so a pick somebody later replaced, or one that duplicated an
+    /// identical pick, is not refused.
+    public func lastRefusedPick(by device: DeviceID) -> RefusedPick? {
+        var state: SessionState?
+        var standing: (event: EventID, round: Int, picks: Int)?
+        var refused: RefusedPick?
+        for event in effectiveEvents {
+            let before = state
+            SessionReducer.apply(event.kind, to: &state)
+            if case .pickRound(let round, _, let placed) = event.kind, event.id.device == device {
+                standing = nil
+                refused = nil
+                if state != before, case .friendly(let after)? = state, let picked = after.round(at: round) {
+                    standing = (event.id, round, picked.picks)
+                    continue
+                }
+                guard case .friendly(let session)? = before else {
+                    refused = RefusedPick(event: event.id, round: round, refusal: .roundStarted)
+                    continue
+                }
+                if let shown = session.round(at: round), RoundPlacement(shown) == placed { continue }
+                let fits = placed.friendlyRound(for: session, index: round) != nil
+                refused = RefusedPick(event: event.id, round: round, refusal: fits ? .roundStarted : .listChanged)
+                continue
+            }
+            guard let pick = standing, case .point = event.kind, case .friendly(let session)? = state,
+                  let round = session.round(at: pick.round), round.picks < pick.picks else { continue }
+            refused = RefusedPick(event: pick.event, round: pick.round, refusal: .roundStarted)
+            standing = nil
+        }
+        return refused
     }
 }

@@ -5,7 +5,13 @@ struct WarmupView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showingEnd = false
+    @State private var pickingTeams = false
     let since: Date
+
+    private var friendly: (session: FriendlySession, round: FriendlyRound)? {
+        guard case .friendly(let session)? = model.store.state, let round = session.currentRound else { return nil }
+        return (session, round)
+    }
 
     var body: some View {
         NavigationStack {
@@ -21,10 +27,24 @@ struct WarmupView: View {
                 if model.workout.isTracking {
                     workout
                 }
+                if let friendly {
+                    lineup(friendly.session, friendly.round)
+                }
                 Spacer()
+                if model.store.canPickTeams {
+                    Button {
+                        pickingTeams = true
+                    } label: {
+                        Label(PickText.pickTeams, systemImage: "person.line.dotted.person")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                }
                 start
             }
             .padding()
+            .sheet(isPresented: $pickingTeams) { PickTeamsSheet() }
             .navigationTitle(model.store.state?.modeName ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -36,6 +56,11 @@ struct WarmupView: View {
                 }
                 if sizeClass == .regular {
                     ToolbarItem(placement: .topBarTrailing) { BoardButton() }
+                }
+                if friendly?.round.isPicked == true, model.store.canUndo {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(PickText.undoPick, systemImage: "arrow.uturn.backward") { model.store.undoLast() }
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     MatchOptionsMenu()
@@ -49,6 +74,19 @@ struct WarmupView: View {
                 Button("Keep warming up", role: .cancel) {}
             }
         }
+    }
+
+    private func lineup(_ session: FriendlySession, _ round: FriendlyRound) -> some View {
+        VStack(spacing: 4) {
+            Text(PickText.warmupLineup(round, in: session))
+                .font(.headline)
+            if !round.sitOuts.isEmpty {
+                Text("Sitting out: \(session.sitOutNames(in: round).joined(separator: ", "))")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
     }
 
     private var workout: some View {

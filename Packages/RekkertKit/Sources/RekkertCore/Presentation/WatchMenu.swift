@@ -38,6 +38,8 @@ public struct WatchMenu: Sendable, Hashable {
         /// The plan is played out, so finishing comes before another round.
         case finish
         case nextRound(isAnother: Bool, isEnabled: Bool)
+        /// A friendly of four before its first point: pick among the three pairings (spec 010).
+        case pickTeams
 
         /// The same row as it changes: a clock that pauses, a round that can now be drawn.
         public var id: String {
@@ -47,6 +49,7 @@ public struct WatchMenu: Sendable, Hashable {
             case .endRound: "endRound"
             case .finish: "finish"
             case .nextRound: "nextRound"
+            case .pickTeams: "pickTeams"
             }
         }
 
@@ -58,6 +61,7 @@ public struct WatchMenu: Sendable, Hashable {
             case .endRound: "End round"
             case .finish: "Finish & save"
             case .nextRound(let isAnother, _): isAnother ? "Another round" : "Next round"
+            case .pickTeams: PickText.pickTeams
             }
         }
 
@@ -71,7 +75,7 @@ public struct WatchMenu: Sendable, Hashable {
         /// Nil for a row that does what it says on the tap.
         public var confirmation: Confirmation? {
             switch self {
-            case .pause, .resume, .addTime: nil
+            case .pause, .resume, .addTime, .pickTeams: nil
             case .endRound: .endRound
             case .finish: .finish
             case .nextRound: .nextRound
@@ -119,6 +123,7 @@ public struct WatchMenu: Sendable, Hashable {
     public enum Action: Sendable, Hashable, Identifiable {
         case nextRound(isAnother: Bool)
         case endRound
+        case pickTeams
         case pause
         case resume
         case addTime(minutes: Int)
@@ -133,6 +138,7 @@ public struct WatchMenu: Sendable, Hashable {
             switch self {
             case .nextRound: "nextRound"
             case .endRound: "endRound"
+            case .pickTeams: "pickTeams"
             case .pause, .resume: "clock"
             case .addTime: "addTime"
             case .finish: "finish"
@@ -145,6 +151,7 @@ public struct WatchMenu: Sendable, Hashable {
             switch self {
             case .nextRound(let isAnother): isAnother ? "Another round" : "Next round"
             case .endRound: "End round"
+            case .pickTeams: PickText.pickTeams
             case .pause: "Pause"
             case .resume: "Resume"
             case .addTime(let minutes): "Add \(minutes) min"
@@ -163,7 +170,7 @@ public struct WatchMenu: Sendable, Hashable {
             case .endRound: .endRound
             case .finish: .finish
             case .discard, .callOff: .discard
-            case .pause, .resume, .addTime, .leave: nil
+            case .pickTeams, .pause, .resume, .addTime, .leave: nil
             }
         }
 
@@ -174,10 +181,11 @@ public struct WatchMenu: Sendable, Hashable {
             switch self {
             case .nextRound: 0
             case .endRound: 1
-            case .pause, .resume: 2
-            case .addTime: 3
-            case .finish: 4
-            case .discard, .callOff, .leave: 5
+            case .pickTeams: 2
+            case .pause, .resume: 3
+            case .addTime: 4
+            case .finish: 5
+            case .discard, .callOff, .leave: 6
             }
         }
     }
@@ -194,6 +202,7 @@ public struct WatchMenu: Sendable, Hashable {
             case .endRound: .endRound
             case .finish: .finish
             case .nextRound(let isAnother, _): .nextRound(isAnother: isAnother)
+            case .pickTeams: .pickTeams
             }
         }
         for ending in endings {
@@ -218,7 +227,7 @@ public struct WatchMenu: Sendable, Hashable {
     public let roundSettledByNext: Int?
     private let state: SessionState?
 
-    public init(state: SessionState?, canRunRounds: Bool, canEndSession: Bool) {
+    public init(state: SessionState?, canRunRounds: Bool, canEndSession: Bool, canPickTeams: Bool = false) {
         self.state = state
         let isWarmingUp = state?.warmingUpSince != nil
         let hasResults = !isWarmingUp && state?.hasResults ?? false
@@ -254,6 +263,8 @@ public struct WatchMenu: Sendable, Hashable {
             if runsRounds, let round = session.currentRound {
                 actions.append(round.isFinished ? .nextRound(isAnother: false, isEnabled: true) : .endRound(isEnabled: round.wasPlayed))
             }
+            // Offered in warm-up too, unlike ending or drawing a round: it is when people line up.
+            if canPickTeams, !session.pairingOptions().isEmpty { actions.append(.pickTeams) }
         default:
             break
         }

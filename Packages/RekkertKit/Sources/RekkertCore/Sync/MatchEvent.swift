@@ -13,7 +13,11 @@ public enum EventKind: Codable, Sendable, Hashable {
     /// `round` is ignored by traditional matches, which have only one scoreline. In a
     /// tournament it addresses the round explicitly, so an edit to an earlier round
     /// cannot land on the current one just because it arrived late.
-    case point(round: Int, court: Int, team: TeamSide)
+    ///
+    /// `lineup` is how many picks the scoring device had seen standing on a friendly's round,
+    /// absent when none: a point scored without a pick cancels it (spec 010, D-12). Dropped by
+    /// older builds, which never apply a pick, so reading it as 0 is right for them too.
+    case point(round: Int, court: Int, team: TeamSide, lineup: Int? = nil)
     case setScore(round: Int, court: Int, points: BySide<Int>)
     /// Corrects who is serving. Absolute rather than "swap", so two devices fixing it at
     /// once land on the same answer instead of swapping twice.
@@ -51,6 +55,11 @@ public enum EventKind: Codable, Sendable, Hashable {
     /// existed, which are worked out here as they always were, and dropped by older builds,
     /// which work it out themselves.
     case nextRound(after: Int, at: Date? = nil, sitOuts: [PlayerID]? = nil, placed: RoundPlacement? = nil)
+    /// The teams picked by hand for a friendly's round (spec 010): the round in play, replaced
+    /// while nothing has been scored in it, or the next one, once the round in play is over,
+    /// whether or not a draw got there first. Anything else is turned away. `at` starts the clock
+    /// of a round it adds. Older builds read it as `unrecognised`, so they are kept off.
+    case pickRound(round: Int, at: Date? = nil, placed: RoundPlacement)
     /// A timed ladder round's countdown, paused, resumed or snoozed. The whole clock as the
     /// device that changed it worked it out, so two snoozes at once add their minutes once.
     case setRoundClock(round: Int, clock: RoundClock)
@@ -134,7 +143,7 @@ public struct MatchEvent: Codable, Sendable, Hashable, Identifiable {
     /// "undo" always means "take back the last thing that changed the score".
     public var isUndoable: Bool {
         switch kind {
-        case .point, .setScore, .setRoundConfirmed, .setRoundCancelled, .nextRound, .finish, .endRound: true
+        case .point, .setScore, .setRoundConfirmed, .setRoundCancelled, .nextRound, .pickRound, .finish, .endRound: true
         // A serve correction is its own undo — swapping again puts it back — and undo
         // should keep meaning "take back the last thing that changed the score".
         case .configure, .endWarmup, .restore, .undo, .chooseServeSide, .setFirstServer, .setServeOrder, .setRoundClock,
@@ -148,7 +157,7 @@ extension EventKind {
     /// predate `MatchEvent.at`.
     public var payloadDate: Date? {
         switch self {
-        case .configure(_, let at, _), .endRound(_, let at), .nextRound(_, let at, _, _): at
+        case .configure(_, let at, _), .endRound(_, let at), .nextRound(_, let at, _, _), .pickRound(_, let at, _): at
         case .endWarmup(let at): at
         case .point, .setScore, .setFirstServer, .setServeOrder, .chooseServeSide, .setRoundClock,
              .setRoundConfirmed, .setRoundCancelled, .setAway, .finish, .restore, .undo, .unrecognised: nil

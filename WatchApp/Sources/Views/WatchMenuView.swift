@@ -15,6 +15,7 @@ struct WatchMenuView: View {
     @State private var confirmingStopSharing = false
     @State private var confirmingLeave = false
     @State private var joiningAnother = false
+    @State private var pickingTeams = false
 
     private var state: WatchMenuState { WatchMenuState(model: model) }
     private var menu: WatchMenu { state.menu }
@@ -43,7 +44,11 @@ struct WatchMenuView: View {
 
                 ForEach(menu.roundActions) { row in
                     action(row.title, systemImage: row.symbol, tint: tint(row)) {
-                        confirming = state.tap(row)
+                        if row == .pickTeams {
+                            pickingTeams = true
+                        } else {
+                            confirming = state.tap(row)
+                        }
                     }
                     .disabled(!row.isEnabled)
                 }
@@ -143,6 +148,7 @@ struct WatchMenuView: View {
             Button("Cancel", role: .cancel) {}
         }
         .sheet(isPresented: $showingCode) { NavigationStack { WatchCodeView() } }
+        .sheet(isPresented: $pickingTeams) { NavigationStack { WatchPickTeamsList() } }
         .task {
             #if DEBUG
             if WatchDemoLaunch.page == "code" { showingCode = true }
@@ -248,7 +254,7 @@ struct WatchMenuView: View {
         case .endRound: .orange
         case .finish: .red
         case .nextRound: .blue
-        case .pause, .resume, .addTime: nil
+        case .pause, .resume, .addTime, .pickTeams: nil
         }
     }
 }

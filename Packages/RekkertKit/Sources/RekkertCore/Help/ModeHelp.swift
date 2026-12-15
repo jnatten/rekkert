@@ -39,7 +39,7 @@ extension GameMode {
                 points: [
                     "Four or more play doubles, two or three singles. Extras sit out in turn.",
                     "No repeat partners while a fresh one is left. Rules can keep players apart or together.",
-                    "When a round is won the board waits. Start round draws the next.",
+                    "When a round is won the board waits. Start the next, or pick its teams.",
                 ]
             )
         case .americano:

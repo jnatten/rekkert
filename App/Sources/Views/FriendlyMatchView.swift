@@ -10,6 +10,7 @@ struct FriendlyMatchView: View {
     @State private var showingEnd = false
     @State private var showingRounds = false
     @State private var fullscreen = false
+    @State private var pickingTeams = false
 
     var body: some View {
         NavigationStack {
@@ -81,6 +82,7 @@ struct FriendlyMatchView: View {
             .sheet(isPresented: $showingRounds) {
                 if let session { FriendlyRoundsSheet(session: session) }
             }
+            .sheet(isPresented: $pickingTeams) { PickTeamsSheet() }
             .task {
                 #if DEBUG
                 if DemoLaunch.fullscreen { fullscreen = true }
@@ -119,19 +121,15 @@ struct FriendlyMatchView: View {
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.5)
                 }
+                refusedPick
                 if round.isFinished {
                     upNext(session, after: round)
                 } else {
                     if model.store.canRunRounds {
-                        Button {
-                            model.store.endRound()
-                        } label: {
-                            Label("End round \(round.index + 1) now", systemImage: "flag.pattern.checkered")
-                                .frame(maxWidth: .infinity)
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 10) { roundButtons(round) }
+                            VStack(spacing: 10) { roundButtons(round) }
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
-                        .disabled(!round.wasPlayed)
                     }
 
                     bench(session, in: round)
@@ -181,6 +179,48 @@ struct FriendlyMatchView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+            }
+            if model.store.canPickTeams {
+                Button(PickText.pickTeams, systemImage: "person.line.dotted.person") { pickingTeams = true }
+                    .buttonStyle(.borderless)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func roundButtons(_ round: FriendlyRound) -> some View {
+        if model.store.canPickTeams {
+            Button {
+                pickingTeams = true
+            } label: {
+                Label(PickText.pickTeams, systemImage: "person.line.dotted.person")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+        }
+        Button {
+            model.store.endRound()
+        } label: {
+            Label("End round \(round.index + 1) now", systemImage: "flag.pattern.checkered")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+        .disabled(!round.wasPlayed)
+    }
+
+    @ViewBuilder
+    private var refusedPick: some View {
+        if let refused = model.store.refusedPick {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Label(PickText.refused(refused.refusal, round: refused.round), systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Dismiss", systemImage: "xmark.circle.fill") { model.store.dismissRefusedPick() }
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(.secondary)
             }
         }
     }

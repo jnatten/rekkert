@@ -24,6 +24,7 @@ public enum HelpCatalog {
         "plus": "adds a player while setting up",
         "tennisball.fill": "who serves, on the TV's board",
         "xmark": "closes full screen and the iPad's board",
+        "xmark.circle.fill": "dismisses the note that a pick did not take",
     ]
 
     /// README sections about something the help leaves out, and why.
@@ -619,6 +620,13 @@ public enum HelpCatalog {
                     symbol: "play.fill",
                     what: "Ends the warm-up on every device and starts the game's clock.",
                     example: "Everyone's loose. Tap it and the score takes over."
+                ),
+                HelpItem(
+                    "Pick teams",
+                    symbol: "person.line.dotted.person",
+                    what: "Swaps players into the teams on court, before the first point of any round.",
+                    example: "They're warming up as Cy & Bob v Ada & Dan. Pick that; the rotation stays fair.",
+                    only: "Friendly"
                 ),
             ]
         ),
