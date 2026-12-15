@@ -586,3 +586,10 @@ Each step keeps the T002 pins green and `scripts/verify.sh` passing.
   rules, and the watch menu and phone Rounds help pages were already at their nine-item limit.
 - **Order of work.** The test targets compile as a whole, so the engine and store parts of US1
   (T021, T022, T029, T030) were built with Phase 2, before US1's screens.
+
+## Phase 8: Convergence
+
+- [X] T046 Show `PairingText.watchNeedsUpdate` (`applewatch.slash`, footnote, secondary) on `App/Sources/Views/WarmupView.swift` and `App/Sources/Refreshed/Modes/RefreshedWarmupView.swift` when `model.store.pairNeedsUpdate`. A pick made during warm-up holds back an older own watch, and the phone must say so before the board appears, per FR-013 (partial)
+- [X] T047 Show the round's `unkept` notes (`PairingText.unkept(_:in:offered: false)`) under round 1's line-up on `App/Sources/Views/WarmupView.swift` and `App/Sources/Refreshed/Modes/RefreshedWarmupView.swift`, so a pick that breaks a pairing rule says so during warm-up, per FR-010 (partial)
+- [X] T048 After a pick in the classic watch look, return to the score page, as `RefreshedWatchPickTeams` does through `returnToScore`. Do it in `WatchApp/Sources/Views/WatchPickTeamsList.swift` and `WatchApp/Sources/Views/WatchMenuView.swift`, or with a hand-off from `WatchApp/Sources/Views/WatchRootView.swift`, per contracts/screens.md "Apple Watch" (partial)
+- [X] T049 Announce each swap for VoiceOver ("Ada and Cy swapped", built in `RekkertCore/Presentation/PickText.swift` with a test in `CoreTests/PickTextTests.swift`) from `App/Sources/Views/PickTeamsSheet.swift` and `App/Sources/Refreshed/Modes/RefreshedPickTeamsSheet.swift`, per T044 (partial)

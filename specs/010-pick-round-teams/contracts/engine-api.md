@@ -81,6 +81,8 @@ public enum PickText {                                  // RekkertCore/Presentat
     public static func turnsAway(_ count: Int) -> String?   // nil for 0
     public static func refused(_ refusal: PickRefusal, round: Int) -> String
     public static func option(_ option: PairingOption, in session: FriendlySession) -> String
+    public static func swapped(_ one: PlayerID, _ other: PlayerID, in session: FriendlySession) -> String
+                                                        // "Ada and Cy swapped", announced to VoiceOver
     public static func warmupLineup(_ round: FriendlyRound, in session: FriendlySession) -> String
                                                         // "Round 1 · Ada & Bob vs Cy & Dan"
 }

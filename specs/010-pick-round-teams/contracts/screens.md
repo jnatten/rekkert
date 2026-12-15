@@ -13,7 +13,7 @@ Shown only when `canPickTeams`.
 
 | Board state | Classic (`FriendlyMatchView` footer) | New look (`RefreshedFriendlyMatchView` round card) |
 |---|---|---|
-| Warm-up (the phone shows the warm-up screen, not the board) | `WarmupView`: round 1's line-up under the timer ("Round 1 · Ada & Bob vs Cy & Dan", with the bench below if any), and "Pick teams" as a bordered button above "Start game". Once round 1 is picked, "Undo pick" (`arrow.uturn.backward`) in the toolbar, shown only while `currentRound?.isPicked` and `canUndo` | `RefreshedWarmupView`: the same, in its own style |
+| Warm-up (the phone shows the warm-up screen, not the board) | `WarmupView`: round 1's line-up under the timer ("Round 1 · Ada & Bob vs Cy & Dan", with the bench below if any, any rule the round breaks, and the watch-needs-updating line when the phone is holding its watch back), and "Pick teams" as a bordered button above "Start game". Once round 1 is picked, "Undo pick" (`arrow.uturn.backward`) in the toolbar, shown only while `currentRound?.isPicked` and `canUndo` | `RefreshedWarmupView`: the same, in its own style |
 | Round in play, nothing scored (`.inPlay`) | "Pick teams" (`person.line.dotted.person`), bordered, beside the disabled "End round N now" | The same, as a capsule beside End round. In compact height it sits with the notes. |
 | Round over, Up next (`.next`) | "Pick teams" as a borderless secondary button under "Start round N+1" | The same, under the Start button |
 | Round in play with a point | not shown | not shown |
@@ -32,7 +32,8 @@ Shown only when `canPickTeams`.
   only when the friendly has a bench). One row per player.
 - **Swapping**: tapping a row selects it (highlighted, checkmark). Tapping a second row swaps the
   two and clears the selection. Tapping the selected row again clears it. A swap that changes
-  nothing gives no feedback beyond clearing the selection.
+  nothing gives no feedback beyond clearing the selection. A swap that changes something is
+  announced to VoiceOver with `PickText.swapped`, e.g. "Ada and Cy swapped".
 - **Rule notice**: under the sections, any `draft.unkept(in:)`, worded as on the offer
   (`PairingText.unkept(_:in:offered: true)`).
 - **Turned away**: for a host only, `PickText.turnsAway(n)` when
