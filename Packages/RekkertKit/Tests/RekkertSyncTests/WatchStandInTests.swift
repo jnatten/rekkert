@@ -29,6 +29,24 @@ private func points(_ store: MatchStore) -> BySide<Int>? {
     return session.score.points
 }
 
+/// The stand-in's clock in these tests. It moves on by one tick each time the stand-in sleeps one,
+/// however long a busy machine took to wake it, and it sleeps a fiftieth of each tick in real time.
+/// Its waits then count turns the stand-in got, as the join it is timing counts the stores' turns.
+/// A slow runner can't run its `ownWait` out before the host has had the chance to answer (bug
+/// standin-ci-flake), and a deadline that has to pass still passes quickly.
+private final class TickClock: @unchecked Sendable {
+    private let start = ContinuousClock.now
+    private let lock = NSLock()
+    private var elapsed = Duration.zero
+
+    var now: ContinuousClock.Instant { lock.withLock { start + elapsed } }
+
+    func sleep(_ duration: Duration) async {
+        try? await Task.sleep(for: duration / 50)
+        lock.withLock { elapsed += duration }
+    }
+}
+
 /// The watch's Bluetooth: a loopback to the host that is only up between a join and a stop,
 /// the way a dialled central is.
 private final class Radio: SharedLink, @unchecked Sendable {
@@ -128,7 +146,11 @@ private final class Court {
         watchFan.attach(radio.watchEnd, as: .sharedSession)
         watch = MatchStore(device: DeviceID(), transport: watchFan, snapshotInterval: 0, keepsHistory: false)
         sharing = SharedSession(store: watch, link: LocalNetworkTransport(), bluetooth: radio)
-        standIn = WatchStandIn(store: watch, sharing: sharing, timing: timing, tick: .milliseconds(20))
+        let clock = TickClock()
+        standIn = WatchStandIn(
+            store: watch, sharing: sharing, timing: timing, tick: .milliseconds(100),
+            now: { clock.now }, sleep: { await clock.sleep($0) }
+        )
 
         phone.onSharing = { [weak self] in self?.heardOnThePhone.append($0) }
         watch.onSharing = { [standIn] in standIn.heard($0) }
@@ -300,6 +322,7 @@ struct WatchStandInTests {
     @Test func aPhoneThroughOnAnotherCodeIsNotTheJoinLanding() async throws {
         var timing = quick
         timing.phoneWait = .seconds(30)
+        timing.ownWait = .seconds(30)
         let court = Court(timing: timing)
         let tasks = court.run()
         defer { tasks.forEach { $0.cancel() } }
@@ -416,6 +439,32 @@ struct WatchStandInTests {
         #expect(court.radio.stops > 0, "hung up")
         #expect(court.sharing.standbyCode == nil)
         #expect(court.watch.isJoining == false)
+    }
+
+    /// The host's answer was on its way when the wrist gave up its own join. Whatever reaches it
+    /// after that is left over from a join it called off, and taking it as a hand-off would leave
+    /// the watch holding the host's match as its own: no guest, no points either way, and the "not
+    /// found" it has just said contradicted.
+    @Test func aWatchThatGaveUpDoesNotTakeTheHostsLateAnswer() async throws {
+        var timing = quick
+        timing.ownWait = .milliseconds(300)
+        let court = Court(hostIsThere: false, timing: timing)
+        court.phoneGoesAway()
+        let tasks = court.run()
+        defer { tasks.forEach { $0.cancel() } }
+
+        court.standIn.join(code)
+        await eventually { court.standIn.joining == .failed(.notFound) }
+        #expect(court.standIn.joining == .failed(.notFound))
+
+        court.radio.watchEnd.setReachable(true)
+        court.radio.hostEnd.setReachable(true)
+        _ = await court.radio.hostEnd.sendLive(try Wire.snapshot(court.host.log, role: .host).encoded())
+        await quietPeriod()
+
+        #expect(court.watch.log.sessionID != court.host.log.sessionID, "the late answer is not taken")
+        #expect(court.watch.state == nil)
+        #expect(court.standIn.joining == .failed(.notFound), "and what it said stands")
     }
 
     @Test func theWatchStandsInWhenItsPhoneGoesAwayMidMatch() async throws {
@@ -543,6 +592,7 @@ struct WatchStandInTests {
         court.sharing.leave()
         #expect(court.sharing.standbyCode == nil)
         court.phoneGoesAway()
+        await eventually { court.watch.state == nil }
         try await Task.sleep(for: .milliseconds(400))
 
         #expect(court.radio.joined == nil, "nothing to stand in for")

@@ -115,6 +115,10 @@ public final class MatchStore {
     /// step aside when it has been, which the role alone does not say for a guest walking
     /// back in.
     public private(set) var isJoining = false
+    /// A join this end called off while it held nothing. Whatever a link brings from that join
+    /// afterwards is left over, not a match being handed on. Forgotten by the next join, a match
+    /// of its own, or one its pair hands it.
+    private var joinCalledOff = false
     private var joinRefuses: UUID?
     /// Asked for on the wrist and only carried out here, so it began on the watch.
     private var joiningForThePair = false
@@ -284,6 +288,7 @@ public final class MatchStore {
     // MARK: - Local mutations
 
     public func configure(_ setup: SessionSetup, warmup: Bool = false) {
+        joinCalledOff = false
         // Something of this device's own, started on nothing. A guest between two of the host's
         // matches, or one still waiting on a join, is stepping off — as starting a preset is.
         if log.isEmpty, role == .guest || isJoining { startNewSession() }
@@ -757,6 +762,7 @@ public final class MatchStore {
     /// different code: whatever that match still sends is not the answer to this join.
     public func beginJoining(steppingOff: Bool = false, forThePair: Bool = false) {
         isJoining = true
+        joinCalledOff = false
         joiningForThePair = forThePair
         joinRefuses = steppingOff && !log.isEmpty ? log.sessionID : nil
         // Say hello straight away rather than waiting to be spoken to. The counterpart
@@ -766,6 +772,7 @@ public final class MatchStore {
     }
 
     public func cancelJoining() {
+        if isJoining, log.isEmpty { joinCalledOff = true }
         isJoining = false
         joinRefuses = nil
         joiningForThePair = false
@@ -2440,7 +2447,12 @@ public final class MatchStore {
                 // A host between matches keeps its code, and the phones dialling in bring whatever
                 // they have on. That is theirs: the only match a guest can hand a host is the
                 // host's own, taken back.
+            } else if log.isEmpty, joinCalledOff, !packet.isFromPairedDevice {
+                // The host's answer to a join this end has already called off: taken as a
+                // hand-off it would sit here as a match of its own that nobody scores with, under
+                // the "not found" just said.
             } else if log.isEmpty {
+                joinCalledOff = false
                 log = incoming
                 forgetLeaving(incoming.sessionID)
                 // An empty guest is handed the host's next match; that is the code lasting
