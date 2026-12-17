@@ -236,7 +236,6 @@ shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-workout.png" "${SCORE[@]}" -
 shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-workout-paused.png" "${SCORE[@]}" -rekkert-demo-workout-paused -rekkert-demo-watch-page workout
 shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-workout-menu.png" "${SCORE[@]}" -rekkert-demo-workout-paused -rekkert-demo-watch-page menu
 if [ "$DO_STORE" = 1 ]; then
-  shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-menu.png" "${SCORE[@]}" -rekkert-demo-workout -rekkert-demo-watch-page menu
   shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-tournament.png" -rekkert-demo americano -rekkert-demo-points 11
   shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-standings.png" -rekkert-demo americano -rekkert-demo-rounds -rekkert-demo-watch-page standings
   shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-friendly.png" -rekkert-demo friendly -rekkert-demo-points 9
@@ -317,13 +316,14 @@ if [ "$PUBLISH" = 1 ] && [ "$DO_STORE" = 1 ]; then
   cp "$RAW/ipad-player.png" "$STORE/ipad-07-player.png"
   cp "$RAW/ipad-fullscreen.png" "$STORE/ipad-08-fullscreen.png"
   cp "$RAW/ipad-board.png" "$STORE/ipad-09-tv.png"
+  # Both layouts of the score, one after the other.
   cp "$RAW/watch.png" "$STORE/watch-01-scoreboard.png"
-  cp "$RAW/watch-controls.png" "$STORE/watch-02-controls.png"
-  cp "$RAW/watch-workout.png" "$STORE/watch-03-workout.png"
-  cp "$RAW/watch-tournament.png" "$STORE/watch-04-tournament.png"
-  cp "$RAW/watch-standings.png" "$STORE/watch-05-standings.png"
-  cp "$RAW/watch-friendly.png" "$STORE/watch-06-friendly.png"
-  cp "$RAW/watch-menu.png" "$STORE/watch-07-menu.png"
+  cp "$RAW/watch-stacked.png" "$STORE/watch-02-stacked.png"
+  cp "$RAW/watch-controls.png" "$STORE/watch-03-controls.png"
+  cp "$RAW/watch-workout.png" "$STORE/watch-04-workout.png"
+  cp "$RAW/watch-tournament.png" "$STORE/watch-05-tournament.png"
+  cp "$RAW/watch-standings.png" "$STORE/watch-06-standings.png"
+  cp "$RAW/watch-friendly.png" "$STORE/watch-07-friendly.png"
   cp "$RAW/watch-presets.png" "$STORE/watch-08-presets.png"
   cp "$RAW/watch-idle.png" "$STORE/watch-09-start.png"
   cp "$RAW/watch-result.png" "$STORE/watch-10-result.png"
