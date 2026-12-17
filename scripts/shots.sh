@@ -116,18 +116,65 @@ xcrun simctl status_bar "$IPAD" override \
 
 mkdir -p "$RAW"
 
+# A simulator says it has booted a minute or more before it draws anything, and an app's
+# first launch on a fresh one can outlast the settle time: either way the shot comes out a
+# single colour. This exits 0 for such a shot, or for one that is not there at all.
+BLANK="$DD/is-blank"
+swiftc -O -o "$BLANK" - <<'SWIFT'
+import CoreGraphics
+import Foundation
+import ImageIO
+
+guard CommandLine.arguments.count == 2,
+      let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: CommandLine.arguments[1]) as CFURL, nil),
+      let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { exit(0) }
+let width = image.width, height = image.height
+var pixels = [UInt32](repeating: 0, count: width * height)
+let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+    guard let context = CGContext(
+        data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+        bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ) else { return false }
+    context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+    return true
+}
+exit(drawn && pixels.contains { $0 != pixels[0] } ? 1 : 0)
+SWIFT
+
 # A session outlives the app, so the home screen only turns up on a container that
 # has never held one. Reinstalling before each shot is what makes these repeatable.
+# A blank shot is taken again from the top, which is what gets a cold simulator through
+# its first minute. No simulator watch is paired with the shots phone, so both are told
+# to show the other as connected rather than say it is missing.
 shoot() {
   local udid=$1 app=$2 bundle=$3 out=$4
   shift 4
-  xcrun simctl terminate "$udid" "$bundle" >/dev/null 2>&1 || true
-  xcrun simctl uninstall "$udid" "$bundle" >/dev/null 2>&1 || true
-  xcrun simctl install "$udid" "$app"
-  xcrun simctl launch "$udid" "$bundle" "$@" -rekkert-demo-look "$LOOK" >/dev/null
-  sleep "$SETTLE"
-  xcrun simctl io "$udid" screenshot "$out" >/dev/null 2>&1
+  local tries=0
+  while :; do
+    xcrun simctl terminate "$udid" "$bundle" >/dev/null 2>&1 || true
+    xcrun simctl uninstall "$udid" "$bundle" >/dev/null 2>&1 || true
+    xcrun simctl install "$udid" "$app"
+    xcrun simctl launch "$udid" "$bundle" "$@" -rekkert-demo-look "$LOOK" -rekkert-demo-paired >/dev/null
+    sleep "$SETTLE"
+    rm -f "$out"
+    xcrun simctl io "$udid" screenshot "$out" >/dev/null 2>&1 || true
+    "$BLANK" "$out" || break
+    tries=$((tries + 1))
+    if [ "$tries" -ge 20 ]; then
+      echo "FAIL: $out is still blank after $tries tries"
+      exit 1
+    fi
+    echo "  $out came out blank; taking it again"
+  done
   echo "  $out"
+}
+
+# A just-booted simulator is slow in ways a blank shot does not show: the app's voices alone
+# can hold up its first launch, and iOS relaunches the app the last run left open, so the first
+# shot that counts comes out half drawn. A launch drawn once and thrown away is what settles it.
+warm_up() {
+  shoot "$1" "$2" "$3" "$DD/warm-up.png"
 }
 
 # Twenty taps land on 15-15 with the games at 3-0, which is the score the landing
@@ -135,6 +182,7 @@ shoot() {
 SCORE=(-rekkert-demo traditional -rekkert-demo-points 20)
 
 echo "==> iPhone"
+warm_up "$PHONE" "$IOS_APP" "$IOS_ID"
 # Stood up first: the last run ended on its side, and the phone keeps that through a reboot.
 shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/home.png" -rekkert-demo-presets -rekkert-demo-portrait
 shoot "$PHONE" "$IOS_APP" "$IOS_ID" "$RAW/americano.png" -rekkert-demo americano -rekkert-demo-rounds
@@ -169,6 +217,7 @@ if [ "$DO_STORE" = 1 ]; then
 fi
 
 echo "==> Apple Watch"
+warm_up "$WATCH" "$WATCH_APP" "$WATCH_ID"
 shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch.png" "${SCORE[@]}"
 shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-controls.png" "${SCORE[@]}" -rekkert-demo-watch-page controls
 if [ "$LOOK" = refreshed ]; then
@@ -196,9 +245,7 @@ if [ "$DO_STORE" = 1 ]; then
   shoot "$WATCH" "$WATCH_APP" "$WATCH_ID" "$RAW/watch-result.png" "${SCORE[@]}" -rekkert-demo-finished
 
   echo "==> iPad"
-  # A freshly booted iPad takes longer to draw its first launch than the shutter waits,
-  # so the first shot would come out black without one to throw away.
-  shoot "$IPAD" "$IOS_APP" "$IOS_ID" "$RAW/ipad-warmup.png"
+  warm_up "$IPAD" "$IOS_APP" "$IOS_ID"
   # No workouts: an iPad cannot pair a watch, so it never has one to show.
   shoot "$IPAD" "$IOS_APP" "$IOS_ID" "$RAW/ipad-match.png" "${SCORE[@]}"
   shoot "$IPAD" "$IOS_APP" "$IOS_ID" "$RAW/ipad-home.png" -rekkert-demo-presets

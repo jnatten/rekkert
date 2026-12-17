@@ -205,10 +205,10 @@ struct WatchMenuView: View {
         VStack(spacing: 2) {
             // The two links apart (FR-011): its own phone, then the match.
             Label(
-                model.store.isPairReachable ? "iPhone connected" : WatchStandIn.Status.phoneOutOfReach.line,
-                systemImage: model.store.isPairReachable ? "iphone.radiowaves.left.and.right" : "iphone.slash"
+                model.showsPairReachable ? "iPhone connected" : WatchStandIn.Status.phoneOutOfReach.line,
+                systemImage: model.showsPairReachable ? "iphone.radiowaves.left.and.right" : "iphone.slash"
             )
-            .foregroundStyle(model.store.isPairReachable ? .green : .secondary)
+            .foregroundStyle(model.showsPairReachable ? .green : .secondary)
 
             ForEach(state.matchStatuses, id: \.line) { status in
                 Label(status.line, systemImage: "applewatch.radiowaves.left.and.right")

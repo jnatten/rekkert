@@ -38,6 +38,11 @@ enum WatchDemoLaunch {
 
     static var look: Look? { value(after: "-rekkert-demo-look").flatMap(Look.init(rawValue:)) }
 
+    /// `-rekkert-demo-paired` shows the wrist's iPhone as connected on the start screen and the
+    /// settings page, which otherwise takes a booted phone paired to the watch, and that phone
+    /// wakes in the background, keeps the match it is sent and hands it to the next launch.
+    static var paired: Bool { ProcessInfo.processInfo.arguments.contains("-rekkert-demo-paired") }
+
     /// `-rekkert-demo-watch-layout stacked` and `-rekkert-demo-watch-serve boxes`.
     static var watchLayout: String? { value(after: "-rekkert-demo-watch-layout") }
     static var watchServe: String? { value(after: "-rekkert-demo-watch-serve") }

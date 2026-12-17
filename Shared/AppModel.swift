@@ -67,6 +67,19 @@ final class AppModel {
         #endif
         return store.appearance.effectiveLook
     }
+
+    /// The pair's link as the badge and the status lines show it, which a demo switch can put up.
+    /// Anything that acts on the link reads `store.isPairReachable`.
+    var showsPairReachable: Bool {
+        #if DEBUG
+        #if os(watchOS)
+        if WatchDemoLaunch.paired { return true }
+        #else
+        if DemoLaunch.paired { return true }
+        #endif
+        #endif
+        return store.isPairReachable
+    }
     private let sessionStore: SessionStore?
     private var runTask: Task<Void, Never>?
 

@@ -378,11 +378,11 @@ struct WatchIdleView: View {
 
     private var connection: some View {
         Label(
-            model.store.isPairReachable ? "iPhone connected" : "iPhone not reachable",
-            systemImage: model.store.isPairReachable ? "iphone.radiowaves.left.and.right" : "iphone.slash"
+            model.showsPairReachable ? "iPhone connected" : "iPhone not reachable",
+            systemImage: model.showsPairReachable ? "iphone.radiowaves.left.and.right" : "iphone.slash"
         )
         .scaledFont(size: 10)
-        .foregroundStyle(model.store.isPairReachable ? .green : .secondary)
+        .foregroundStyle(model.showsPairReachable ? .green : .secondary)
     }
 }
 

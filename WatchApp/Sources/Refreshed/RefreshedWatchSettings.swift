@@ -126,10 +126,10 @@ struct RefreshedWatchSettings: View {
                     .foregroundStyle(GlassTheme.settled)
             }
             Label(
-                model.store.isPairReachable ? "iPhone connected" : WatchStandIn.Status.phoneOutOfReach.line,
-                systemImage: model.store.isPairReachable ? "iphone.radiowaves.left.and.right" : "iphone.slash"
+                model.showsPairReachable ? "iPhone connected" : WatchStandIn.Status.phoneOutOfReach.line,
+                systemImage: model.showsPairReachable ? "iphone.radiowaves.left.and.right" : "iphone.slash"
             )
-            .foregroundStyle(model.store.isPairReachable ? GlassTheme.settled : GlassTheme.secondary)
+            .foregroundStyle(model.showsPairReachable ? GlassTheme.settled : GlassTheme.secondary)
 
             if isInAMatch {
                 ForEach(state.matchStatuses, id: \.line) { status in

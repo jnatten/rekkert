@@ -14,6 +14,10 @@ enum DemoLaunch {
     /// `-rekkert-demo-look classic|refreshed` draws that look for this launch without choosing it.
     static var look: Look? { value(for: "-rekkert-demo-look").flatMap(Look.init(rawValue:)) }
 
+    /// `-rekkert-demo-paired` shows this phone's watch as connected, which otherwise takes a
+    /// simulator watch paired to it, and every match the phone keeps would then reach that watch.
+    static var paired: Bool { ProcessInfo.processInfo.arguments.contains("-rekkert-demo-paired") }
+
     /// `-rekkert-demo-flip-look` chooses the other look four seconds in, as the switch in
     /// Settings would; `-rekkert-demo-settings-over-board` opens Settings over a match.
     static var flipLook: Bool { ProcessInfo.processInfo.arguments.contains("-rekkert-demo-flip-look") }

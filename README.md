@@ -1004,6 +1004,7 @@ Debug builds accept `-rekkert-demo traditional|winnercourt|friendly|americano|me
 `-rekkert-demo-watch-me <name>|a|b`, `-rekkert-demo-watch-hosting 3/8`, `-rekkert-demo-watch-guest <host>`,
 `-rekkert-demo-watch-sides fixed|followPhone|manual`, `-rekkert-demo-watch-mine orange|blue`, `-rekkert-demo-watch-link reconnecting|down`,
 `-rekkert-demo-watch-layout stacked`, `-rekkert-demo-watch-serve boxes`, `-rekkert-demo-tap-anywhere`, `-rekkert-demo-look classic|refreshed`,
+`-rekkert-demo-paired` (phone or watch: shows the other as connected),
 `-rekkert-demo-fullscreen`, `-rekkert-demo-board`, `-rekkert-demo-courts N`, `-rekkert-demo-tv-shot`, `-rekkert-demo-tv-guide`,
 `-rekkert-demo-blackout`, `-rekkert-demo-settings`, `-rekkert-demo-swap-player`,
 `-rekkert-demo-workouts`, `-rekkert-demo-workout`, `-rekkert-demo-workout-paused`, `-rekkert-demo-effort`,
@@ -1082,6 +1083,14 @@ Docs images are written straight into `docs/images/` at the sizes `docs/index.ht
 declares, and the script fails if the two ever disagree — a wrong size is a crooked page
 that nothing else would catch. App Store images land in `fastlane/screenshots/en-US/`, at
 the simulator's own resolution.
+
+A shot that comes out a single colour is taken again, up to twenty times: a simulator that
+has just booted draws nothing for a minute or more after it says it is ready. Each device
+also gets one launch drawn and thrown away before its first shot, because the first ones
+after that are still slow enough to come out half drawn.
+
+No watch is paired with the shots phone, so every launch gets `-rekkert-demo-paired`.
+Without it the phone shows a crossed-out watch and the watch says its iPhone is out of reach.
 
 The iPhone's scoreboards are all landscape, and the first one leads the listing. Search
 results show a landscape first screenshot on its own instead of three portrait ones.

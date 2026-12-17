@@ -65,7 +65,7 @@ struct RefreshedWatchIdlePage: View {
             canFollowPhone: model.standIn.phonesMatchElsewhere == .canFollow,
             phonesHostName: model.standIn.phonesHostName,
             canJoinAgain: model.standIn.canJoinAgain,
-            isPhoneReachable: model.store.isPairReachable,
+            isPhoneReachable: model.showsPairReachable,
             cannotReachPhoneForHosting: model.standIn.hostingTrouble == .cannotReachPhone,
             workoutAvailable: model.workout.isAvailable,
             workoutTracking: model.workout.isTracking

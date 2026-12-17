@@ -15,11 +15,11 @@ struct ConnectionBadge: View {
     var body: some View {
         // The pair's link alone: any link at all is also every other phone on a shared match.
         if AppModel.canPairWatch {
-            Image(systemName: model.store.isPairReachable
+            Image(systemName: model.showsPairReachable
                   ? "applewatch.radiowaves.left.and.right"
                   : "applewatch.slash")
-                .foregroundStyle(model.store.isPairReachable ? .green : .secondary)
-                .accessibilityLabel(model.store.isPairReachable ? "Watch connected" : "Watch not reachable")
+                .foregroundStyle(model.showsPairReachable ? .green : .secondary)
+                .accessibilityLabel(model.showsPairReachable ? "Watch connected" : "Watch not reachable")
         }
     }
 }
