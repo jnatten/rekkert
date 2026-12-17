@@ -43,7 +43,9 @@ enum GlassTheme {
         .system(size: size, weight: weight, design: .rounded).monospacedDigit()
     }
 
-    static func adaptive(
+    /// Nonisolated, like `RefreshedPalette.color`: SwiftUI resolves a dynamic colour on its render
+    /// thread, and a provider that inherited the target's main-actor default traps there.
+    nonisolated static func adaptive(
         dark: Int, darkOpacity: Double = 1,
         light: Int, lightOpacity: Double = 1
     ) -> Color {
@@ -60,18 +62,18 @@ enum GlassTheme {
 }
 
 extension Color {
-    init(hex: Int) {
+    nonisolated init(hex: Int) {
         self.init(TeamShades.RGB(hex: hex))
     }
 
-    init(_ rgb: TeamShades.RGB) {
+    nonisolated init(_ rgb: TeamShades.RGB) {
         self.init(red: rgb.red, green: rgb.green, blue: rgb.blue)
     }
 }
 
 #if canImport(UIKit) && !os(watchOS)
 extension UIColor {
-    convenience init(rgb: TeamShades.RGB, alpha: Double = 1) {
+    nonisolated convenience init(rgb: TeamShades.RGB, alpha: Double = 1) {
         self.init(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: alpha)
     }
 }
@@ -100,7 +102,7 @@ struct RefreshedPalette: Sendable, Hashable {
         return palette
     }
 
-    func color(_ side: TeamSide) -> Color {
+    nonisolated func color(_ side: TeamSide) -> Color {
         #if os(watchOS)
         Color(shade(side).dark)
         #else
@@ -117,7 +119,7 @@ struct RefreshedPalette: Sendable, Hashable {
 
     func name(_ side: TeamSide) -> String { shade(side).name }
 
-    private func shade(_ side: TeamSide) -> TeamShades.Shade {
+    private nonisolated func shade(_ side: TeamSide) -> TeamShades.Shade {
         let pair = TeamShades.pair(forCourt: court)
         return ((isSwapped != swappedCourts.contains(court)) ? side.other : side) == .a ? pair.a : pair.b
     }
